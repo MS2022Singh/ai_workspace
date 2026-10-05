@@ -134,6 +134,7 @@
                 <li class="nav-item" data-target="panel-devices">🎛️ 18. Device Registry</li>
                 <li class="nav-item" data-target="panel-settings">⚙️ 19. Settings</li>
                 <li class="nav-item" data-target="panel-help">ℹ 20. Help & Shortcuts</li>
+                <li class="nav-item" data-target="panel-registry">🔧 21. Tool Registry</li>
             </ul>
         </aside>
 
@@ -425,6 +426,27 @@
                     <div class="card"><div class="card-title">Keyboard Shortcuts</div><p style="font-size:12px; color:#94a3b8;">• Press Enter to send chat commands.<br>• Use left sidebar to navigate across all 20 command panels.</p></div>
                 </div>
             </div>
+        
+            <!-- 21. Tool Registry -->
+            <div id="panel-registry" class="view-panel">
+                <div class="panel-header"><div class="panel-title">🔧 Tool Registry</div></div>
+                <div class="content-area">
+                    <div class="card">
+                        <div class="card-title">➕ Add Repository / Tool</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                            <input type="text" id="registry-url-input" placeholder="https://github.com/user/repo" style="flex:1;min-width:280px;padding:9px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13px;">
+                            <button class="btn-action" onclick="registryAddTool()" style="padding:9px 18px;">➕ Add</button>
+                            <button class="btn-action" onclick="registryLoadTools()" style="padding:9px 18px;background:#334155;">🔄 Refresh</button>
+                        </div>
+                        <div id="registry-status" style="margin-top:10px;color:#94a3b8;font-size:13px;"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📦 Registered Tools</div>
+                        <input type="text" id="registry-filter" placeholder="🔍 Filter tools..." oninput="registryFilter()" style="width:100%;box-sizing:border-box;padding:8px 12px;margin-top:10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13px;">
+                        <div id="registry-list" style="margin-top:12px;color:#cbd5e1;font-size:13px;"><em>Loading…</em></div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -652,8 +674,50 @@
             document.getElementById('out-devices').innerHTML = html + '</div>';
         }
     </script>
-<script src="action_toolbar.js"></script>
-<script src="tool_add_bar.js"></script>
+<script src="/ui/json_unwrapper.js"></script>
+<script src="/ui/tool_catalog_loader.js"></script>
+<script src="/ui/tool_registry.js"></script>
+<script src="/ui/action_toolbar.js"></script>
+<script src="/ui/image_renderer.js"></script>
+<script src="/ui/scroll_repair.js"></script>
+<script src="/ui/chat_attach_menu.js"></script>
+<script src="/ui/editors.js"></script>
+<script src="/ui/ui_enhancer.js"></script>
+
+<script>
+// Show "thinking" state for long LLM calls
+(function(){
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const url = String(args[0] || '');
+    const isLLMCall = url.includes('/api/chat') || url.includes('/api/research') ||
+                      url.includes('/api/debate') || url.includes('/api/code') ||
+                      url.includes('/api/business') || url.includes('/api/video') ||
+                      url.includes('/api/audio') || url.includes('/api/workflow');
+
+    let loader = null;
+    if (isLLMCall) {
+      loader = document.createElement('div');
+      loader.id = 'ws-loader';
+      loader.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);' +
+        'background:#1e40af;color:white;padding:10px 24px;border-radius:8px;font-family:system-ui;' +
+        'z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;';
+      loader.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> ' +
+        '<span>Processing (local model — may take 30-180s)...</span>' +
+        '<style>@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>';
+      document.body.appendChild(loader);
+    }
+
+    try {
+      const response = await origFetch.apply(this, args);
+      return response;
+    } finally {
+      if (loader) setTimeout(() => loader.remove(), 200);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
 

@@ -5,5 +5,160 @@
     "added": 1790954334.5683527,
     "status": "cloned",
     "path": "ai_workspace\\tools\\ollama"
+  },
+  "Technical-Writing-Resources": {
+    "name": "Technical-Writing-Resources",
+    "url": "https://github.com/CynthiaPeter/Technical-Writing-Resources",
+    "added": 1791093279.3980434,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\Technical-Writing-Resources"
+  },
+  "humanizer": {
+    "name": "humanizer",
+    "url": "https://github.com/blader/humanizer",
+    "added": 1791093456.6091502,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\humanizer"
+  },
+  "wwwreverse.com": {
+    "name": "wwwreverse.com",
+    "url": "https://www.gitreverse.com/",
+    "added": 1791093522.5995648,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\wwwreverse.com"
+  },
+  "JEV-Paper-Radar": {
+    "name": "JEV-Paper-Radar",
+    "url": "https://github.com/Eliot5566/JEV-Paper-Radar",
+    "added": 1791093943.3522718,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\JEV-Paper-Radar"
+  },
+  "hypit": {
+    "name": "hypit",
+    "url": "https://github.com/hypit-ai/hypit",
+    "added": 1791094071.2185707,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\hypit"
+  },
+  "impeccable": {
+    "name": "impeccable",
+    "url": "https://github.com/pbakaus/impeccable",
+    "added": 1791094116.3244255,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\impeccable"
+  },
+  "autoresearch": {
+    "name": "autoresearch",
+    "url": "https://github.com/karpathy/autoresearch",
+    "added": 1791094152.0305629,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\autoresearch"
+  },
+  "motion-web": {
+    "name": "motion-web",
+    "url": "https://github.com/feitangyuan/motion-web",
+    "added": 1791094256.8148968,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\motion-web"
+  },
+  "Compositor": {
+    "name": "Compositor",
+    "url": "https://github.com/robbietilton/Compositor",
+    "added": 1791094318.4051216,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\Compositor"
+  },
+  "orca": {
+    "name": "orca",
+    "url": "https://github.com/stablyai/orca",
+    "added": 1791094343.560458,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\orca"
+  },
+  "OmniChar": {
+    "name": "OmniChar",
+    "url": "https://github.com/omnichar/OmniChar",
+    "added": 1791094408.7601974,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\OmniChar"
+  },
+  "langchain": {
+    "name": "langchain",
+    "url": "https://github.com/langchain-ai/langchain",
+    "added": 1791107409.1395926,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\langchain"
+  },
+  "langflow": {
+    "name": "langflow",
+    "url": "https://github.com/langflow-ai/langflow",
+    "added": 1791107418.2131329,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\langflow"
+  },
+  "Prompt-Engineering-Guide": {
+    "name": "Prompt-Engineering-Guide",
+    "url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
+    "added": 1791107475.210692,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\Prompt-Engineering-Guide"
+  },
+  "nn-zero-to-hero": {
+    "name": "nn-zero-to-hero",
+    "url": "https://github.com/karpathy/nn-zero-to-hero",
+    "added": 1791107484.6050258,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\nn-zero-to-hero"
+  },
+  "OpenHands": {
+    "name": "OpenHands",
+    "url": "https://github.com/All-Hands-AI/OpenHands",
+    "added": 1791107486.1275244,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\OpenHands"
+  },
+  "browser-use": {
+    "name": "browser-use",
+    "url": "https://github.com/browser-use/browser-use",
+    "added": 1791107489.2432988,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\browser-use"
+  },
+  "crawl4ai": {
+    "name": "crawl4ai",
+    "url": "https://github.com/unclecode/crawl4ai",
+    "added": 1791107497.2076197,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\crawl4ai"
+  },
+  "superpowers": {
+    "name": "superpowers",
+    "url": "https://github.com/obra/superpowers",
+    "added": 1791194219.1504774,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\superpowers"
+  },
+  "humanlayer-skills": {
+    "name": "humanlayer-skills",
+    "url": "https://github.com/humanlayer/humanlayer-skills",
+    "added": 1791194221.0428596,
+    "status": "registered",
+    "path": null,
+    "clone_error": "Cloning into 'ai_workspace\\tools\\humanlayer-skills'...\nremote: Repository not found.\nfatal: repository 'https://github.com/humanlayer/humanlayer-skills/' not found\n"
+  },
+  "anthropic-cookbook": {
+    "name": "anthropic-cookbook",
+    "url": "https://github.com/anthropics/anthropic-cookbook",
+    "added": 1791194222.3645353,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\anthropic-cookbook"
+  },
+  "n8n": {
+    "name": "n8n",
+    "url": "https://github.com/n8n-io/n8n",
+    "added": 1791208153.6866167,
+    "status": "registered",
+    "path": null
   }
 }
