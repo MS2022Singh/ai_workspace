@@ -1,60 +1,39 @@
-﻿import os
+import os
 import litellm
-from core.prompts.mode_manager import get_system_prompt
 
-# ─── Small/fast models that don't freeze the system ───
-# These are ~2GB and run on CPU in 10-30s for typical prompts.
-MODEL_MAP = {
-    # Use fastest small model for everything by default
-    "auto":             "ollama/llama3.2:3b",
-    "skill_master":     "ollama/llama3.2:3b",
-    "clarity":          "ollama/llama3.2:3b",
-    "mental_block":     "ollama/llama3.2:3b",
-    "brain_upgrade":    "ollama/llama3.2:3b",
-    "business":         "ollama/llama3.2:3b",
-    "phd":              "ollama/llama3.2:3b",       # smaller reasoning model
-    "genius":           "ollama/llama3.2:3b",
-    "mental_framework": "ollama/llama3.2:3b",
-    "research":         "ollama/llama3.2:3b",
-    "code":             "ollama/qwen2.5-coder:7b",   # code needs bigger, but user-invoked only
-    "coding":           "ollama/qwen2.5-coder:7b",
-    "debate":           "ollama/llama3.2:3b",
-}
-
+# Default to the smallest, fastest local model
 DEFAULT_MODEL = "ollama/llama3.2:3b"
 
-# Hard cap on tokens to prevent runaway generation
-MAX_TOKENS = 1024
+# The 7 Prompt Methodologies from MASTER_BLUEPRINT.md
+PROMPT_MODES = {
+    "genius": "Break down the concept using advanced analogies, real-world applications, counterexamples, and multiple perspectives. Test the user's understanding with expert-level questions.",
+    "skill_master": "Assume you are a master of this skill with 20+ years of experience. Reverse-engineer the process and build a day-by-day plan to reach that level using only free resources.",
+    "mental_blocks": "Analyze this like a cognitive scientist. Identify root causes, behavioral patterns, and design a habit loop to eliminate the issue.",
+    "clarity": "Explain step-by-step using metaphors, visual imagery, and real-world examples. Create a mental shortcut or framework to remember it forever.",
+    "phd": "Teach this from first principles, explain all foundational theories, include historical evolution, and provide key papers/books for further study. Write in full, detailed paragraphs. Do NOT use bullet points.",
+    "mental_frameworks": "Build a custom mental model or decision framework that simplifies how to approach, evaluate, and improve over time like a pro.",
+    "brain_30d": "Design a practical 30-day brain upgrade program including high-IQ routines, mind-expanding prompts, memory techniques, and strategic rest."
+}
 
-
-async def generate_response(user_input: str, mode: str = "auto", context: str = "", model_override: str = None):
-    """Local-only LLM call, optimized for CPU-bound systems."""
-    system_prompt = get_system_prompt(mode)
-    if context and context.strip():
-        system_prompt += (
-            "\n\n=== VERIFIED CONTEXT ===\n"
-            + context[:2000]  # cap context size to prevent huge prompts
-            + "\n=== END ==="
-        )
-    else:
-        system_prompt += (
-            "\n\n[NO VERIFIED CONTEXT PROVIDED — Do not cite any source. "
-            "Say: 'I couldn't verify this from an authoritative source.']"
-        )
-
-    model = model_override or MODEL_MAP.get(mode, DEFAULT_MODEL)
-
+def generate_response(prompt, system_prompt=None, mode="default"):
+    if not system_prompt:
+        system_prompt = "You are the AI Workspace OS. You are calm, highly competent, and technically precise. Answer accurately and cite sources when applicable."
+    
+    # Inject the Prompt Methodology if a mode is selected
+    if mode in PROMPT_MODES:
+        system_prompt += f"\n\nRESPONSE FRAMEWORK ({mode.upper()}):\n{PROMPT_MODES[mode]}"
+    
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": prompt}
+    ]
+    
     try:
-        resp = await litellm.acompletion(
-            model=model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_input}
-            ],
-            timeout=180,
-            temperature=0.7,
-            max_tokens=MAX_TOKENS,
+        response = litellm.completion(
+            model=DEFAULT_MODEL,
+            messages=messages,
+            timeout=300 # 5 minutes to allow for slow CPU generation
         )
-        return resp.choices[0].message.content
+        return response.choices[0].message.content
     except Exception as e:
-        return f"[LLM ERROR] {str(e)[:200]}\nModel: {model}\nTry: ollama serve"
+        return f"[LLM ERROR] {str(e)}\nTry running `ollama serve` if not already running."

@@ -444,5 +444,40 @@
         </div>
     </div>
     <script src="/app.js?v=6"></script>
+
+
+
+
+    
+    
+
+    <script>
+    // FORCE OVERRIDE the broken frontend function
+    window.runDebate = async function() {
+        const topicInput = document.getElementById('debateTopic');
+        const topic = topicInput ? topicInput.value : 'General topic';
+        const outBox = document.getElementById('discussionOutput');
+        
+        if (outBox) outBox.innerHTML = '<span style="color:#94a3b8;">Waiting for agent response...</span>';
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: topic })
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            
+            const data = await res.json();
+            if (outBox) outBox.innerHTML = `<pre style="white-space: pre-wrap; color:#e2e8f0;">${data.response}</pre>`;
+        } catch (err) {
+            if (outBox) outBox.innerHTML = `<span style="color:#ef4444;">Frontend Error: ${err.message}</span>`;
+        }
+    };
+    // Alias for the Start Agent button just in case
+    window.startAgent = window.runDebate;
+    </script>
+    
 </body>
 </html>

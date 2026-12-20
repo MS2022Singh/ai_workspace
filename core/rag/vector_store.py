@@ -1,56 +1,57 @@
-﻿import os
+import os, hashlib
+from datetime import datetime
 import chromadb
+from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 
-DB_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "memory", "vector", "chroma_db")
-os.makedirs(DB_DIR, exist_ok=True)
+STORE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "memory", "vector"))
+os.makedirs(STORE_DIR, exist_ok=True)
 
-class RAGEngine:
-    def __init__(self):
-        self.client = chromadb.PersistentClient(path=DB_DIR)
-        self.collection = self.client.get_or_create_collection(name="workspace_knowledge")
-        self.model = SentenceTransformer('all-MiniLM-L6-v2')
+_client = chromadb.PersistentClient(path=STORE_DIR, settings=Settings(anonymized_telemetry=False))
+_col = _client.get_or_create_collection(name="knowledge")
+_model = SentenceTransformer("all-MiniLM-L6-v2")
 
-    def add_document(self, doc_id: str, text: str, source: str = "web"):
-        embedding = self.model.encode(text).tolist()
-        self.collection.add(
-            ids=[doc_id],
-            embeddings=[embedding],
-            documents=[text],
-            metadatas=[{"source": source}]
-        )
+def _chunk(text, size=800, overlap=100):
+    text = text.strip()
+    if not text:
+        return []
+    chunks, i = [], 0
+    while i < len(text):
+        chunks.append(text[i:i+size])
+        i += size - overlap
+    return [c for c in chunks if c.strip()]
 
-    def query_context(self, query: str, n_results: int = 3, max_distance: float = 1.6) -> str:
-        """Retrieve verified context ONLY if the query is semantically close to ingested content.
+def add_document(source, text, metadata=None):
+    chunks = _chunk(text)
+    if not chunks:
+        return 0
+    ids = [hashlib.sha1((source + ":" + str(i) + ":" + c[:64]).encode()).hexdigest()
+           for i, c in enumerate(chunks)]
+    metas = [{"source": source, "chunk_index": i,
+              "ingested_at": datetime.utcnow().isoformat(),
+              **(metadata or {})} for i in range(len(chunks))]
+    embeddings = _model.encode(chunks, normalize_embeddings=True).tolist()
+    _col.upsert(ids=ids, documents=chunks, embeddings=embeddings, metadatas=metas)
+    return len(chunks)
 
-        max_distance: L2 distance threshold. Lower = stricter. 
-        Chunks with distance > max_distance are discarded to prevent RAG from 
-        hijacking unrelated queries.
-        """
-        if self.collection.count() == 0:
-            return ""
+def query(text, k=4):
+    if not text.strip():
+        return []
+    qv = _model.encode([text], normalize_embeddings=True).tolist()
+    res = _col.query(query_embeddings=qv, n_results=k)
+    return [{"text": d, "meta": m, "score": 1 - s}
+            for d, m, s in zip(res["documents"][0], res["metadatas"][0], res["distances"][0])]
 
-        # Heuristic: skip RAG for very short / conversational queries
-        q = (query or "").strip().lower()
-        if len(q.split()) < 2:
-            return ""
+def count():
+    return _col.count()
 
-        embedding = self.model.encode(query).tolist()
-        results = self.collection.query(
-            query_embeddings=[embedding],
-            n_results=min(n_results * 2, self.collection.count()),
-            include=["documents", "distances"]
-        )
 
-        docs = results.get("documents", [[]])[0]
-        distances = results.get("distances", [[]])[0]
+# ---------------------------------------------------------------
+# Backwards-compat alias - older modules import `rag_engine`.
+# ---------------------------------------------------------------
+class _RagEngine:
+    add_document = staticmethod(add_document)
+    query = staticmethod(query)
+    count = staticmethod(count)
 
-        # Keep only chunks within threshold
-        kept = [d for d, dist in zip(docs, distances) if dist is not None and dist <= max_distance]
-
-        if not kept:
-            return ""
-
-        return "\n---\n".join(kept[:n_results])
-
-rag_engine = RAGEngine()
+rag_engine = _RagEngine()

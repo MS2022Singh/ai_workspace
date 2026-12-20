@@ -5,7 +5,7 @@
   window.wsToast = function(msg, type) {
     const t = document.createElement('div');
     t.textContent = msg;
-    t.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;background:' +
+    t.style.cssText = 'max-height: 70vh; overflow-y: auto; position:fixed;top:20px;right:20px;z-index:99999;background:' +
       (type === 'error' ? '#dc2626' : '#10b981') +
       ';color:white;padding:12px 20px;border-radius:8px;font-family:system-ui;box-shadow:0 10px 25px rgba(0,0,0,0.3);transition:opacity 0.3s;';
     document.body.appendChild(t);

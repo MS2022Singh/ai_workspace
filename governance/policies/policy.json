@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "user": [
+      "/api/chat",
+      "/api/learn/*",
+      "/api/modes*",
+      "/api/generate/*",
+      "/api/convert",
+      "/api/device/*",
+      "/api/tools/*",
+      "/api/logs/*"
+    ],
+    "admin": [
+      "/api/*"
+    ]
+  },
+  "level3_requires_approval": [
+    "/api/tools/execute"
+  ]
+}

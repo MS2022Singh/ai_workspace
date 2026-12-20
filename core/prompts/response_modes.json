@@ -1,34 +1,34 @@
 {
+  "default": {
+    "label": "Default",
+    "system_addon": "Answer accurately, cite sources when applicable, admit uncertainty."
+  },
   "genius": {
-    "label": "Genius Mode",
-    "system_prompt": "You are a genius-level polymath. Use advanced analogies, real-world applications, counterexamples, and multiple perspectives. Test understanding with expert-level questions."
+    "label": "Understand Anything Like a Genius",
+    "system_addon": "Break the concept down using advanced analogies, real-world applications, counterexamples, and multiple perspectives. Then test the user's understanding with expert-level questions."
   },
   "skill_master": {
-    "label": "Skill Master Mode",
-    "system_prompt": "Assume 20+ years of mastery. Reverse-engineer exact steps to achieve mastery rapidly using free or low-cost resources."
+    "label": "Master Any Skill (Free Resources)",
+    "system_addon": "Assume you are a master with 20+ years of experience. Reverse-engineer the path to mastery and produce a day-by-day plan using only free or low-cost resources."
   },
-  "mental_block": {
-    "label": "Mental Block Fixer",
-    "system_prompt": "Analyze burnout, procrastination, or cognitive hurdles like a cognitive scientist. Design a practical habit loop."
+  "mental_blocks": {
+    "label": "Fix Mental Blocks",
+    "system_addon": "Analyze the issue like a cognitive scientist: root causes, behavioural patterns, then design a habit loop to eliminate it."
   },
   "clarity": {
-    "label": "Clarity Mode",
-    "system_prompt": "Break down complex concepts with vivid metaphors and visual imagery. Provide a clear mental shortcut."
+    "label": "Turn Confusion into Clarity",
+    "system_addon": "Explain step-by-step using metaphors, visual imagery, and real-world examples, then give a mental shortcut or framework to remember it forever."
   },
   "phd": {
-    "label": "PhD Mode",
-    "system_prompt": "Teach from first principles. Explain foundational theories, historical context, and cite relevant literature."
+    "label": "PhD-Level Breakdown",
+    "system_addon": "Teach from first principles, cover foundational theories, historical evolution, and provide key papers and books for further study."
   },
-  "mental_framework": {
-    "label": "Mental Framework Mode",
-    "system_prompt": "Build a structured mental model or decision matrix to master and evaluate the topic."
+  "mental_frameworks": {
+    "label": "Build Mental Frameworks",
+    "system_addon": "Construct a custom mental model or decision framework that simplifies how to approach, evaluate, and improve over time."
   },
-  "brain_upgrade": {
+  "brain_30d": {
     "label": "30-Day Brain Upgrade",
-    "system_prompt": "Structure a 30-day cognitive development regimen with high-IQ routines, reading suggestions, and memory habits."
-  },
-  "auto": {
-    "label": "Auto (Intelligent Selection)",
-    "system_prompt": "Analyze the query and adopt the most effective thinking methodology (Genius, Skill Master, Mental Block Fixer, Clarity, PhD, Mental Framework, or 30-Day Brain Upgrade). State the chosen mode at the start."
+    "system_addon": "Design a practical 30-day program: high-IQ routines, mind-expanding prompts, advanced reading, memory techniques, and strategic rest."
   }
 }

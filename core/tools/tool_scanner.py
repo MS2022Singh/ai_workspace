@@ -1,19 +1,44 @@
-import os, json, subprocess, shlex
+import json, subprocess
+from pathlib import Path
 
-TOOLS_DIR = r"C:\AI_Workspace\ai_workspace_core\ai_workspace\tools"
+BASE     = Path(__file__).resolve().parents[2]
+TOOLS_DIR = BASE / "tools"
+REGISTRY  = BASE / "catalog" / "tools_registry.json"
+RUNNABLE  = ("main.py", "cli.py", "app.py", "run.py")
 
-def scan_tools():
-    registry = {}
-    if not os.path.exists(TOOLS_DIR):
-        return registry
-    for root, dirs, files in os.walk(TOOLS_DIR):
-        for file in files:
-            if file in ["main.py", "cli.py", "app.py"]:
-                tool_name = os.path.basename(root)
-                registry[tool_name] = {"entry": os.path.join(root, file), "dir": root}
-    return registry
+def scan():
+    found = []
+    if not TOOLS_DIR.exists():
+        return found
+    for entry in TOOLS_DIR.iterdir():
+        if not entry.is_dir():
+            continue
+        scripts = [s for s in RUNNABLE if (entry / s).exists()]
+        readme  = next((entry / n for n in ("README.md", "readme.md", "README")
+                        if (entry / n).exists()), None)
+        found.append({
+            "name": entry.name,
+            "path": str(entry),
+            "scripts": scripts,
+            "has_readme": bool(readme),
+            "readme": readme.read_text(encoding="utf-8", errors="replace")[:4000] if readme else "",
+        })
+    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    REGISTRY.write_text(json.dumps(found, indent=2), encoding="utf-8")
+    return found
 
-def execute_tool(entry_path, args_str=""):
-    cmd = f'python "{entry_path}" {args_str}'
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    return {"stdout": result.stdout, "stderr": result.stderr, "returncode": result.returncode}
+def execute(name, args, timeout=120):
+    entry = TOOLS_DIR / name
+    if not entry.exists() or not entry.is_dir():
+        return {"status": "error", "msg": "tool not found"}
+    script = next((s for s in RUNNABLE if (entry / s).exists()), None)
+    if not script:
+        return {"status": "error", "msg": "no runnable entrypoint"}
+    cmd = ["python", str(entry / script)] + list(args)
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True,
+                           timeout=timeout, cwd=str(entry))
+        return {"status": "ok", "stdout": p.stdout[-8000:],
+                "stderr": p.stderr[-4000:], "code": p.returncode}
+    except subprocess.TimeoutExpired:
+        return {"status": "timeout"}

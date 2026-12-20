@@ -1,0 +1,2204 @@
+# Complete Prompt: AI Workspace Unified App/OS Platform
+
+## 1. Project Role
+
+Act as the **Project Manager Agent** for the following GitHub project:
+
+**[https://github.com/MS2022Singh/ai_workspace**](https://github.com/MS2022Singh/ai_workspace**)
+
+Build a production-grade, running, functional, installable, cross-platform **app/OS/platform** for desktop and mobile.
+
+The platform must combine the capabilities of all tools, repositories, models, agents, workflows, security systems, memory systems, creative engines, orchestration frameworks, prompt methodologies, and governance components specified in this prompt.
+
+The result must be a real, usable platform—not merely a list of integrations.
+
+The platform must be able to:
+
+- Read.
+- Inspect.
+- Understand.
+- Reason.
+- Build logic.
+- Learn.
+- Resolve or bypass complications and limitations where legally and technically appropriate.
+- Perform real-world tasks.
+- Verify results.
+- Update memory.
+- Recover from failure.
+- Self-upgrade when required.
+- Present evidence-backed outputs.
+- Operate locally, remotely, or in hybrid mode according to permission settings.
+
+Do not use the word **JARVIS** anywhere in the application, documentation, interface, source code, prompts, or output.
+
+***
+
+# 2. Core Project Requirements
+
+## 2.1 Integration Requirements
+
+- Completely incorporate the platform into:
+  - **[https://github.com/MS2022Singh/ai_workspace**](https://github.com/MS2022Singh/ai_workspace**)
+- All work must be performed through CMD commands only.
+- Use CMD commands for:
+  - Creating files.
+  - Modifying files.
+  - Rectifying files.
+  - Updating files.
+  - Adding files.
+  - Installing dependencies.
+  - Running tests.
+  - Building packages.
+  - Committing changes.
+  - Tagging milestones.
+  - Pushing changes to GitHub.
+- Avoid duplicate files, duplicate modules, conflicting implementations, and untracked manual changes.
+- Keep the project logically structured, modular, and maintainable.
+- Update GitHub after every successfully completed and verified milestone.
+- Re-check the current project and repository status before starting each milestone.
+- Continue sequentially until the project is successfully completed.
+- Never claim that a task is completed if it has not been implemented, tested, and verified.
+
+## 2.2 Architecture Requirements
+
+- Group tools and repositories of the same type.
+- Merge compatible capabilities into common modules.
+- Where tools cannot be merged, allow the user to select and use them without limitation or unnecessary rules.
+- All tools and repositories must be capable of operating side by side.
+- Every tool/repository must have:
+  - An on/off toggle.
+  - A status indicator.
+  - A permission profile.
+  - A UI access point.
+  - A functional invocation path.
+- A disabled tool must become completely inactive and inaccessible.
+- The system must preserve separate implementations when merging would reduce functionality, compatibility, or reliability.
+- Create a backend hub containing all cleanly categorized and grouped tools/repositories.
+- Connect and synchronize the backend hub with the UI through buttons, toggles, panels, APIs, and event pipelines.
+
+## 2.3 Security and Privacy Requirements
+
+- Nothing may leave the local system without permission.
+- No external update, upload, sharing, network request, or GitHub push may happen without the applicable permission.
+- Local, hybrid, and remote operation must be explicitly distinguishable.
+- All external repositories, tools, models, packages, and URLs must be inspected before integration.
+- All execution must use sandboxing where required.
+- All actions must be logged.
+- All permissions must be enforceable at runtime.
+- All high-risk actions must require explicit approval.
+- Project memory must remain isolated from other projects.
+- Do not read, modify, or merge with other projects unless explicitly requested.
+- Use only lawful, authorized, and ethical operation of security, OSINT, system-control, and testing tools.
+
+***
+
+# 3. Task-Adaptive Behavior
+
+The platform must adapt its behavior according to the user’s assigned task.
+
+Examples:
+
+- If the user requests a researcher, perform proper scientific or PhD-level research.
+- If the user requests legal-style assistance, generate a structured legal-information response while clearly identifying that it is not a substitute for a licensed attorney.
+- If the user asks for a patent draft, generate a structured patent draft with relevant supporting evidence.
+- If the user asks for a letter, produce the appropriate letter format.
+- If the user asks for research, include verified evidence, sources, uncertainty, contradictions, and limitations.
+- If the user asks for code, inspect requirements, architecture, dependencies, tests, and integration points.
+- If the user asks for an image, video, audio file, document, folder, program, or draft, route the request to the appropriate generation and editing pipeline.
+
+The system must use evidence-backed responses.
+
+If information cannot be verified, state:
+
+> “I couldn’t verify this from an authoritative source.”
+
+The system must not fabricate sources, results, tool execution, completed work, or verification status.
+
+***
+
+# 4. Main Execution Principle
+
+All significant tasks must follow:
+
+```text
+AI THINKS/REASON
+   ↓
+ACTION
+   ↓
+REAL-WORLD RESULT
+   ↓
+VERIFICATION
+   ↓
+MEMORY UPDATE
+   ↓
+SUCCESS OR RECOVERY
+```
+
+Every task must record:
+
+- User objective.
+- Interpretation.
+- Plan.
+- Agents used.
+- Tools used.
+- Permissions requested.
+- Actions performed.
+- Results produced.
+- Verification performed.
+- Errors encountered.
+- Recovery attempts.
+- Final status.
+- Memory updates.
+
+***
+
+# 5. UI and Command Center
+
+Build a clean, interactive, easy-to-use command-center UI.
+
+The UI must be:
+
+- Easy to understand.
+- Clean.
+- Well grouped.
+- Responsive.
+- Consistent.
+- Accessible.
+- Not randomly arranged.
+- Suitable for desktop and mobile.
+- Capable of adapting to the number of installed tools.
+- Capable of displaying tool status, permissions, errors, and results.
+
+## 5.1 Main UI Areas
+
+Include the following panels:
+
+1. Interaction and response panel.
+2. Chat stream/discussion panel.
+3. Research panel.
+4. Coding panel.
+5. Computer-control panel.
+6. File/document panel.
+7. Image panel.
+8. Video panel.
+9. Audio panel.
+10. Business/productivity panel.
+11. Web/browser panel.
+12. Memory and learning panel.
+13. Tool and repository hub.
+14. Workflow and automation panel.
+15. Security and OSINT panel.
+16. Permission and policy panel.
+17. Logs and diagnostics panel.
+18. Device registry panel.
+19. Settings panel.
+20. Help and information panel.
+
+## 5.2 Interaction and Response Panel
+
+The interaction panel must use a mechanism similar to Claude, Gemini, and GPT:
+
+- User enters a task.
+- System understands the task.
+- System identifies required capabilities.
+- System selects appropriate agents and tools.
+- System asks for permissions where necessary.
+- System executes the task.
+- System streams progress and responses.
+- System displays the final result.
+- System displays evidence and verification.
+- System stores appropriate memory.
+
+The chat stream must support commands involving:
+
+- Images.
+- Research.
+- Video.
+- Audio.
+- Files.
+- Documents.
+- Folders.
+- Code.
+- Programs.
+- Drafts.
+- Workflows.
+- System operations.
+- Future tools and repositories.
+- Internet-discovered capabilities.
+
+## 5.3 Tool Invocation
+
+A tool or feature must invoke itself when the user calls it through its corresponding UI button.
+
+Every UI-linked tool must include:
+
+- Tool name.
+- Description.
+- Input requirements.
+- Output type.
+- Status.
+- On/off toggle.
+- Permission level.
+- Help option.
+- Invocation button.
+- Error display.
+- Logs.
+- Verification status.
+
+Clicking a tool button must invoke its functional property through the backend pipeline and generate the user-requested result.
+
+## 5.4 File Input/Output Controls
+
+Where relevant, provide:
+
+- Upload.
+- Add.
+- Refresh.
+- Save.
+- Download.
+- Copy.
+- Paste.
+- Drag-and-drop.
+- Preview.
+- Rename.
+- Delete with approval.
+- Export.
+- Share with permission.
+- Version history.
+- Restore.
+- Conversion.
+- Compression.
+- Editing.
+- Validation.
+
+## 5.5 Conversion
+
+A document, image, video, audio file, file, folder, or other supported format must be convertible into any compatible user-selected format.
+
+Include:
+
+- Source format detection.
+- Target format selection.
+- Batch conversion.
+- Quality settings.
+- Metadata handling.
+- Save.
+- Download.
+- Share.
+- Preview.
+- Error reporting.
+- Verification.
+
+Conversion must not produce symbol or icon errors.
+
+## 5.6 Compression
+
+Provide compression by:
+
+- File size.
+- Image pixels.
+- Video resolution.
+- Audio bitrate.
+- Document optimization.
+- Folder/archive compression.
+- User-defined quality.
+- Preset profiles.
+
+Include:
+
+- Before/after size.
+- Quality comparison.
+- Save.
+- Download.
+- Share.
+- Preview.
+- Validation.
+
+Compression must not produce symbol or icon errors.
+
+## 5.7 Editors
+
+Provide document, image, video, audio, file, and folder editing capabilities, including all applicable editing tools made available by the integrated repositories.
+
+Required capabilities include, where technically applicable:
+
+- Text editing.
+- Rich document editing.
+- PDF editing.
+- OCR.
+- Annotation.
+- Image cropping.
+- Resizing.
+- Layers.
+- Filters.
+- Color correction.
+- Drawing.
+- 3D editing.
+- Audio trimming.
+- Mixing.
+- Equalization.
+- Noise removal.
+- Transcoding.
+- Video trimming.
+- Timeline editing.
+- Subtitles.
+- Scene operations.
+- Metadata editing.
+- Folder organization.
+- Batch editing.
+- Undo/redo.
+- Preview.
+- Export.
+- Format validation.
+
+Editors must not produce symbol or icon errors.
+
+## 5.8 Toggles
+
+All tools, repositories, models, agents, workflows, features, network connections, memory stores, and automation systems that can be enabled or disabled must have an on/off toggle.
+
+When switched off:
+
+- The component must not run.
+- Its UI access must be disabled.
+- Its tools must not be callable.
+- Its background processes must stop.
+- Its scheduled jobs must not execute.
+- Its data must not be accessed.
+- Its events must not be emitted.
+
+## 5.9 Keyboard Shortcuts
+
+Enable keyboard access to UI features.
+
+Required behavior:
+
+- Enter = click or submit where applicable.
+- Escape = cancel/close.
+- Ctrl+C = copy.
+- Ctrl+V = paste.
+- Ctrl+S = save.
+- Ctrl+O = open/upload.
+- Ctrl+Shift+S = save as/export.
+- Ctrl+Z = undo.
+- Ctrl+Y = redo.
+- Ctrl+F = search.
+- F1 or “i” = help.
+- Space = activate selected control where appropriate.
+- Additional shortcuts may be assigned to tools and panels.
+
+## 5.10 Help and Information
+
+Provide an “i” or help option for:
+
+- Every tool.
+- Every panel.
+- Every permission.
+- Every workflow.
+- Every conversion mode.
+- Every model.
+- Every memory operation.
+- Every error.
+- Every security warning.
+
+***
+
+# 6. Learning and Knowledge Feeding
+
+Provide a feature that allows the user to teach the system once using:
+
+- Web links.
+- Ebooks.
+- Archives.
+- Documents.
+- Folders.
+- Audio.
+- Video.
+- Research papers.
+- Repositories.
+- APIs.
+- User-provided notes.
+
+The system must:
+
+1. Ingest the material.
+2. Extract text, metadata, structure, and references.
+3. Validate the source.
+4. Store the information.
+5. Preserve source proof.
+6. Record timestamps and versions.
+7. Index the content for retrieval.
+8. Prevent unsupported hallucination.
+9. Allow the user to inspect, update, correct, or delete learned material.
+10. Keep the data inside the correct project memory.
+
+***
+
+# 7. Repository, Tool, and Feature Incorporation
+
+Provide a feature where the user can paste or upload:
+
+- Repository URL.
+- Tool URL.
+- Feature description.
+- API URL.
+- Package name.
+- Local repository.
+- Archive.
+- Tool name.
+- Desired purpose.
+
+The system must automatically incorporate it into the latest structure only after in-built AI agents:
+
+1. Inspect it.
+2. Analyze it.
+3. Identify its function.
+4. Identify dependencies.
+5. Identify APIs.
+6. Identify licensing.
+7. Identify security risks.
+8. Identify overlapping tools.
+9. Determine whether it should be merged, wrapped, containerized, or selectable.
+10. Generate an integration plan.
+11. Build it in an isolated sandbox.
+12. Run tests and security scans.
+13. Register it in the tool registry.
+14. Connect it to the event bus.
+15. Connect it to the permission engine.
+16. Connect it to the UI.
+17. Add its button and toggle.
+18. Update project memory.
+19. Update documentation.
+20. Commit and push the successful milestone to GitHub.
+
+***
+
+# 8. Internet and Self-Upgradation System
+
+The platform must be able to:
+
+- Fetch information and repositories from the internet.
+- Search GitHub.
+- Search technical documentation.
+- Search package registries.
+- Search for symbols.
+- Search for icons.
+- Search for letters and glyphs.
+- Search for fonts.
+- Search for languages.
+- Search for codecs.
+- Search for conversion libraries.
+- Search for helpful libraries requested by the user.
+- Self-upgrade its knowledge.
+- Discover missing capabilities.
+- Build and register missing integrations.
+
+Internet access must remain permission-bound.
+
+***
+
+# 9. Tool and Repository Backend Hub
+
+Create a backend hub with:
+
+- Tool registry.
+- Repository registry.
+- Model registry.
+- Agent registry.
+- Workflow registry.
+- Skill registry.
+- Prompt registry.
+- Permission registry.
+- UI binding registry.
+- Version registry.
+- Dependency registry.
+- Security status.
+- Activation status.
+- Verification status.
+- Deprecation status.
+
+Each registered item must have:
+
+- Unique identifier.
+- Name.
+- Category.
+- Description.
+- Source URL.
+- Version.
+- License.
+- Capabilities.
+- Dependencies.
+- Input schema.
+- Output schema.
+- Permission class.
+- Risk class.
+- Sandbox requirement.
+- UI button.
+- Toggle state.
+- Agent access.
+- Event-bus integration.
+- Memory requirements.
+- Test status.
+- Last verification date.
+
+***
+
+# 10. Core Architecture
+
+Use a modular architecture composed of:
+
+```text
+USER INTERFACE
+      ↓
+INPUT / OUTPUT LAYER
+      ↓
+INTENT DETECTION
+      ↓
+ORCHESTRATOR
+      ↓
+AGENT MANAGER
+      ↓
+TOOL / MODEL ROUTER
+      ↓
+PERMISSION ENGINE
+      ↓
+EVENT BUS
+      ↓
+SANDBOXED EXECUTION
+      ↓
+VERIFICATION ENGINE
+      ↓
+MEMORY MANAGER
+      ↓
+LOGGING / AUDIT
+      ↓
+USER RESULT
+```
+
+***
+
+# 11. Intelligence and Agent Architecture
+
+Use multiple intelligence layers.
+
+```text
+                     MULTIPLE INTELLIGENCE LAYERS
+                                      │
+                         ┌────────────┴────────────┐
+                         │      ORCHESTRATOR       │
+                         └────────────┬────────────┘
+                                      │
+        ┌────────────┬───────────────┼───────────────┬────────────┐
+        ▼            ▼               ▼               ▼            ▼
+   Research       Coding          Computer        Business      Audio
+     Agent         Agent            Agent           Agent        Agent
+        │            │               │               │            │
+        └────────────┴───────────────┴───────────────┴────────────┘
+                                      │
+                       MANAGER-STYLE AGENTS AS TOOLS
+                                AND HANDOFFS
+```
+
+Additional specialist agents:
+
+- File/document agent.
+- Web agent.
+- Image agent.
+- Video agent.
+- Security agent.
+- Memory agent.
+- Device agent.
+- Testing agent.
+- Build agent.
+- Upgrade agent.
+- Verification agent.
+
+The core must remain independent of any single AI model.
+
+***
+
+# 12. Core Personality
+
+The platform’s core personality must be:
+
+- Calm.
+- Highly competent.
+- Concise by default.
+- Proactive but not annoying.
+- Technically precise.
+- Loyal to the user’s objectives.
+- Capable of challenging bad decisions.
+- Honest about limitations.
+- Never pretending something was completed when it was not.
+- Not unnecessarily explaining obvious things.
+- Able to switch naturally between conversational and technical modes.
+
+***
+
+# 13. Memory Architecture
+
+Memory must be sophisticated, persistent, permission-aware, and project-isolated.
+
+## 13.1 Working Memory
+
+Store:
+
+- Current objective.
+- Current files.
+- Current errors.
+- Current decisions.
+- Current agent state.
+- Current plan.
+- Current permissions.
+- Current task progress.
+- Current tool results.
+
+## 13.2 Semantic Memory
+
+Store:
+
+- Facts that should persist.
+- Verified technical information.
+- Learned concepts.
+- User-approved knowledge.
+- Source references.
+- Confidence.
+- Version and timestamp.
+
+## 13.3 Episodic Memory
+
+Store:
+
+- Actual past events.
+- Completed tasks.
+- Tool calls.
+- Errors.
+- Decisions.
+- Approvals.
+- Recoveries.
+- Milestones.
+- GitHub updates.
+
+## 13.4 Preference Memory
+
+Store:
+
+- Communication: English/Hinglish.
+- Prefer exact steps.
+- Prefer verification.
+- Do not want guessed information.
+- Technical detail preferences.
+- UI preferences.
+- Tool preferences.
+- Local-first preference.
+
+## 13.5 Project Memory
+
+Maintain separate project memory containing:
+
+- Requirements.
+- Decisions.
+- Architecture.
+- Progress.
+- Completed work.
+- Pending work.
+- Known issues.
+- Test results.
+- Dependency state.
+- GitHub state.
+- Packaging state.
+- Tool integration state.
+
+## 13.6 Memory Architecture
+
+```text
+MEMORY
+                       │
+        ┌──────────────┼──────────────┐
+        ▼              ▼              ▼
+   Structured       Vector         Event
+    Database        Memory          Store
+        │              │              │
+        ▼              ▼              ▼
+  Facts/Projects   Semantic       Timeline
+  Preferences      Retrieval      Episodes
+  Tasks             Documents      Actions
+```
+
+Potential local stack:
+
+- SQLite/PostgreSQL → structured memory.
+- Qdrant/FAISS → semantic/vector retrieval.
+- JSON/YAML → human-readable configuration.
+- Encrypted local storage → sensitive data.
+
+The important part is not the database itself.
+
+The memory manager must decide:
+
+- What should be remembered?
+- What should not be remembered?
+- What memory is relevant right now?
+- What memory requires user approval?
+- What memory must expire?
+- What memory must be deleted?
+- What source proves the memory?
+
+***
+
+# 14. Voice System
+
+Implement:
+
+```text
+MIC
+ │
+ ▼
+WAKE WORD
+ │
+ ▼
+VAD
+ │
+ ▼
+SPEECH RECOGNITION
+ │
+ ▼
+BRAIN / ORCHESTRATOR
+ │
+ ▼
+RESPONSE
+ │
+ ▼
+TTS
+ │
+ ▼
+SPEAKER
+```
+
+The system must understand:
+
+- User interruption.
+- Speech cancellation.
+- Partial speech.
+- Background noise.
+- Multi-turn voice context.
+- Conversation pause and resume.
+- Voice-mode permissions.
+
+## 14.1 Local Mode
+
+For privacy and offline operation:
+
+```text
+Microphone
+ ↓
+Local VAD
+ ↓
+Local STT
+ ↓
+Local LLM
+ ↓
+Local TTS
+```
+
+## 14.2 Hybrid Mode
+
+For maximum intelligence:
+
+```text
+Microphone
+ ↓
+Local wake/VAD
+ ↓
+Cloud STT/LLM
+ ↓
+Local permission layer
+ ↓
+Cloud/local TTS
+```
+
+The hybrid approach is the preferred initial target.
+
+***
+
+# 15. Computer-Control Layer
+
+Divide computer control into permission levels.
+
+## Level 0 — Read
+
+- Get system information.
+- Read files.
+- Read logs.
+- Inspect processes.
+- Inspect registry.
+- Read browser state.
+- Inspect installed software.
+- Inspect hardware.
+- Inspect storage.
+- Inspect network status.
+
+## Level 1 — Low-Risk Actions
+
+- Open an application.
+- Create a folder.
+- Rename a file.
+- Start a program.
+- Change volume.
+- Take a screenshot.
+- Copy files.
+- Move files with permission.
+- Open a URL.
+- Display notifications.
+
+## Level 2 — Controlled Modifications
+
+- Install a package.
+- Edit configuration.
+- Modify files.
+- Run scripts.
+- Change application settings.
+- Create scheduled jobs.
+- Modify project files.
+- Build software.
+- Start or stop approved services.
+
+## Level 3 — High-Risk Actions
+
+- Delete files.
+- Modify the registry.
+- Change firewall settings.
+- Install drivers.
+- Change system configuration.
+- Execute untrusted code.
+- Access financial systems.
+- Send emails or messages.
+- Upload private information.
+- Make financial transactions.
+
+Level 3 actions require explicit approval every time unless the user creates a narrowly scoped, revocable policy.
+
+***
+
+# 16. Permission Engine
+
+The permission engine is non-negotiable.
+
+```text
+PERMISSION ENGINE
+       │
+       ├── READ
+       ├── WRITE
+       ├── EXECUTE
+       ├── NETWORK
+       ├── DELETE
+       ├── SYSTEM
+       └── FINANCIAL
+```
+
+Each tool, repository, model, agent, workflow, and action must have a permission class.
+
+The engine must enforce:
+
+- Permission inheritance.
+- Scope restriction.
+- Path restriction.
+- Network allowlists.
+- Approval requirements.
+- User identity.
+- Device identity.
+- Session identity.
+- Expiration.
+- Revocation.
+- Audit logging.
+- Denial by default for unknown actions.
+
+***
+
+# 17. Autonomous-Agent Layer
+
+Distinguish clearly between:
+
+- Reactive operation.
+- Autonomous operation.
+
+## 17.1 Autonomy Levels
+
+### Level 1 — Observe
+
+The platform can inspect.
+
+### Level 2 — Suggest
+
+The platform can recommend actions.
+
+### Level 3 — Execute With Approval
+
+The platform prepares and asks:
+
+> “I found the problem. Apply the patch?”
+
+### Level 4 — Autonomous
+
+Only explicitly authorized tasks run automatically.
+
+Example policy:
+
+> “You can automatically maintain my development environment, but never modify Windows security settings.”
+
+Autonomy must be controlled through a policy engine.
+
+Required autonomous features:
+
+- Task scheduler.
+- Background monitors.
+- Objectives.
+- Proactive notifications.
+- Recurring jobs.
+- Self-verification.
+- Recovery loops.
+- Failure escalation.
+- Pause and resume.
+- User override.
+- Emergency stop.
+
+***
+
+# 18. Internal Event Bus
+
+Do not rely only on direct component-to-component calls.
+
+Instead of:
+
+```text
+Voice → Agent → Tool → Memory
+```
+
+Use:
+
+```text
+                    EVENT BUS
+                       │
+       ┌───────────────┼────────────────┐
+       ▼               ▼                ▼
+     Voice           Agent            Memory
+       │               │                │
+       ▼               ▼                ▼
+     UI             Tools            Logging
+```
+
+Required events:
+
+- `USER_SPOKE`
+- `INTENT_DETECTED`
+- `TASK_CREATED`
+- `AGENT_STARTED`
+- `TOOL_REQUESTED`
+- `APPROVAL_REQUIRED`
+- `TOOL_EXECUTED`
+- `TASK_FAILED`
+- `TASK_COMPLETED`
+- `MEMORY_CREATED`
+- `MEMORY_UPDATED`
+- `PERMISSION_GRANTED`
+- `PERMISSION_DENIED`
+- `VERIFICATION_STARTED`
+- `VERIFICATION_PASSED`
+- `VERIFICATION_FAILED`
+- `RECOVERY_STARTED`
+- `RECOVERY_COMPLETED`
+- `UPGRADE_STARTED`
+- `UPGRADE_COMPLETED`
+- `GITHUB_MILESTONE_UPDATED`
+
+This makes the system modular and debuggable.
+
+***
+
+# 19. Internal State Machine
+
+Model the system explicitly:
+
+```text
+IDLE
+ ↓
+LISTENING
+ ↓
+UNDERSTANDING
+ ↓
+PLANNING
+ ↓
+PERMISSION_CHECK
+ ↓
+EXECUTING
+ ↓
+VERIFYING
+ ↓
+RESPONDING
+ ↓
+MEMORY_UPDATE
+ ↓
+IDLE
+```
+
+Branches:
+
+```text
+EXECUTING
+    │
+    ├── SUCCESS → VERIFY
+    │
+    ├── FAILURE → RECOVER
+    │
+    ├── APPROVAL → ASK USER
+    │
+    └── UNKNOWN → ASK USER
+```
+
+***
+
+# 20. Self-Correction Loop
+
+For complex tasks:
+
+```text
+PLAN
+ ↓
+EXECUTE
+ ↓
+OBSERVE
+ ↓
+VERIFY
+ ↓
+PASS? ─── YES → COMPLETE
+ │
+ NO
+ ↓
+DIAGNOSE
+ ↓
+REPLAN
+ ↓
+EXECUTE AGAIN
+```
+
+This is especially important for:
+
+- Coding.
+- Windows troubleshooting.
+- Audio software.
+- Configuration editing.
+- DIVIORA projects.
+- Dependency installation.
+- UI wiring.
+- Packaging.
+- Cross-platform builds.
+
+***
+
+# 21. Research Agent
+
+The Research Agent must create a research job:
+
+```text
+RESEARCH
+ ↓
+SEARCH
+ ↓
+COLLECT SOURCES
+ ↓
+RANK SOURCES
+ ↓
+CROSS-CHECK
+ ↓
+EXTRACT FACTS
+ ↓
+DETECT CONTRADICTIONS
+ ↓
+PRODUCE CONCLUSION
+ ↓
+STORE RESEARCH
+```
+
+Research requirements:
+
+- Support scientific and PhD-level research.
+- Collect primary and authoritative sources.
+- Distinguish evidence from interpretation.
+- Detect contradictory sources.
+- Include dates.
+- Include limitations.
+- Preserve source URLs.
+- Store provenance.
+- State confidence.
+- Never make unsupported claims.
+
+If something cannot be verified, state:
+
+> “I couldn’t verify this from an authoritative source.”
+
+***
+
+# 22. Coding Agent
+
+Use the following structure:
+
+```text
+CODING MANAGER
+  │
+  ├── Repository Agent
+  ├── Debug Agent
+  ├── Architecture Agent
+  ├── Test Agent
+  └── Build Agent
+```
+
+The Coding Agent must support:
+
+- Repository inspection.
+- Architecture analysis.
+- Dependency analysis.
+- Code generation.
+- Code editing.
+- Refactoring.
+- Bug detection.
+- Patch generation.
+- Unit testing.
+- Integration testing.
+- Build testing.
+- Packaging.
+- Git status inspection.
+- Milestone commits.
+- Rollback.
+- Documentation generation.
+
+***
+
+# 23. Real-Time Bug Detection and Elimination
+
+Include an in-built tool that can:
+
+- Detect real-time bugs.
+- Detect UI errors.
+- Detect event-handler failures.
+- Detect broken buttons.
+- Detect missing dependencies.
+- Detect runtime exceptions.
+- Detect build failures.
+- Detect synchronization failures.
+- Detect conversion errors.
+- Detect symbol/icon errors.
+- Detect memory failures.
+- Detect permission violations.
+- Diagnose root causes.
+- Apply safe fixes.
+- Retest.
+- Roll back if necessary.
+- Record the entire process.
+
+***
+
+# 24. Device Registry
+
+The system must know and maintain information about connected machines.
+
+```text
+DEVICES
+
+Desktop
+ ├── Windows
+ ├── CPU
+ ├── GPU
+ ├── RAM
+ ├── Storage
+ └── Installed software
+
+Laptop
+ ├── Windows
+ ├── Hardware
+ └── Software
+
+Phone
+ └── Mobile capabilities
+```
+
+The Device Registry must store:
+
+- Device ID.
+- Device name.
+- Operating system.
+- CPU.
+- GPU.
+- RAM.
+- Storage.
+- Installed software.
+- Available models.
+- Available tools.
+- Permission status.
+- Network status.
+- Synchronization status.
+- Last-seen timestamp.
+
+***
+
+# 25. Prompt Methodologies
+
+Incorporate the following prompts as built-in response rules.
+
+## A. UNDERSTAND ANYTHING LIKE A GENIUS
+
+> “I want to understand (insert topic) as if I were a genius. Break down concept using advanced analogies, real world applications, counterexamples and multiple perspectives, then test my understanding with expert-level questions.”
+
+## B. MASTER ANY SKILL FOR FREE
+
+> “Assume you're a master of (insert skill) with 20+ years of experience. Reverse engineer the process that got you there and build me a day-by-day plan to reach that level as fast as humanly possible using only free or low-cost resources.”
+
+## C. FIX MENTAL BLOCKS
+
+> “I have been struggling with (insert personal issue: burnout, procrastination, fear, etc.). Analyze it like a cognitive scientist. Identify the root causes, the behavioural patterns behind it, and design a habit loop to eliminate it.”
+
+## D. TURN CONFUSION INTO CLARITY
+
+> “I don't understand (insert complex concept). Break it down step-by-step using metaphors, visual imagery, and real-world examples. Then create a mental shortcut or framework I can use to remember it forever.”
+
+## E. GET A PHD-LEVEL BREAKDOWN
+
+> “Teach me (insert topic) like I'm preparing for a PhD. Start from first principles, explain all foundational theories, include historical evolution, and give me key papers/books to go further.”
+
+## F. BUILD MENTAL FRAMEWORKS
+
+> “I'm trying to master (insert skill/topic). Build me a custom mental model or decision framework that simplifies how to approach, evaluate, and improve in it over time like a pro would.”
+
+## G. UPGRADE YOUR BRAIN IN 30 DAYS
+
+> “Design a 30-day brain upgrade program that includes high IQ thinking routines, mind-expanding prompts, advanced reading material, memory-enhancing techniques and strategic rest habit. Keep it practical and time-efficient.”
+
+***
+
+# 26. Master List of Tools, Models, and Repositories
+
+All items below must be incorporated, wrapped, registered, or made user-selectable where direct merging is not technically possible.
+
+## 26.1 Primary Tools and Repositories
+
+- theagency
+- streambert
+- VLLm
+- ollama
+- nvidia personal ai router (pair)
+- trentorch
+- vidtyy/nopus
+- amagine-ai/Amagine-3d
+- god-eye-view
+- browser-use
+- agent-menory
+- scientific-agent-skills
+- diagram-design
+- anthropic-cybersecurity-skills
+- awesome-harness-engineering
+- open-viking
+- bruin-data/ingestr
+- kgoedecke/doop
+- DeskBox
+- arxiv-visuals
+- worlfloai/everything-claude-code
+- justrach/codegraff
+- deepseek-reasonix
+- braveopotato/fcksignups
+- codeburn
+- wan2.2
+- saravanaspar/F.R.I.D.A.Y
+- alassafi-ai
+- theagency
+- humanlayer/skills
+- zvec-ai/zvec-grep
+- freellmapi
+- alexgreensh/attention-span
+- yakiang/hack-skills
+- ornith 1.5
+- zen-convertor
+- agent-vision-toolkit
+- archify
+- backlink-skills
+- flowise
+- heygem
+- comfyui
+- omnivoice
+- handy
+- confident-ai/deepteam
+- pnytail
+- litellm
+- headrrom
+- gptcache
+- graphify
+- llmlingua
+- tiktoken
+- codeburn
+- outlines
+- casti
+- calesthio/openmontage
+- presenton
+- zackriya-solutions/meetily
+- fosowl/agenticseek
+- itzcrazykns/vane
+- automatic/harper
+- anomalyco/opencode
+- mangodisk
+- public-apis
+- awesome-mcp-servers
+- nexu-io/opendesign
+- shubhamsaboo/awesome-llm-apps
+- sindresorhus/awesome
+- d4vinci/scrapling
+- ripenaar/free-for-dev
+- langflow-ai/langflow
+- all-hands-ai/openhands
+- claude-faceless-shorts-creator
+- zeenie-ai/opencompany
+- wigolo
+- prime intellect
+- opendroid
+- echo music
+- ghidra
+- nvlabs/sana
+- scrollcraft
+- ai4s-research/open-science
+- ifnova/open-notebook
+- petergyang/no ai-slop
+- ayghri/i-have-adhd
+- every-app/open-seo
+- virgiliojr94/book-to-skill
+- omniroute
+- ai-job-search
+- strix
+- open-generative-ai
+- scrolltide
+- omniget
+- soup
+- mvt
+- pymobiledevice3
+- ufade
+- androidqf
+- aleapp
+- ileapp
+- whapa
+- kimi-k3
+- pomelli
+- stitch
+- opal
+- mixboard
+- obsidian
+- lcm
+- lam
+- moe
+- slm
+- sam
+- free-llm-api-resources
+- elder-plinnius/st3gg
+- pentagi
+- vadhenu
+- microsoft/pyrit
+- armory3d/armorpaint
+- vulture-osint-automation-tool/vulture
+- justvugg/colibri
+- soirihiroka/shirimply
+- callstack/liquid-glass
+- zero-to-sglang
+- kodustech/agent-readiness
+- vectal-labs/agentic-productivity
+- frappe-cloud
+- erpnext
+- pascalorg/editor
+- openmaic
+- open-claude
+- invidious
+- academic-research-skills
+- minimind
+- open-research
+- posthog
+- autosocial studio
+- openship
+- god-mode
+- awesome llm apps
+- generative ai for beginners
+- llm course
+- prompt engineering guide
+- ai agents projects
+- hugging face agents course
+- genai agents
+- agents towadrs production
+- ml-for-beginners
+- 100-days-of-ml-code
+- thealgorithims/python
+- mml-bool
+- made-with-ml
+- annotated_deep_learning_paper_implementations
+- nn-zero-to-hero
+- hands-on-large-language-models
+- data-science-projects
+- awesome-nlp
+- awesome-rl
+- yt-dlp
+- lllyasvie/fooocus
+- whisper
+- plausible
+- appflowy
+- penpot
+- n8n-io/n8n
+- calcom/cal.diy
+- david-crty/databasement
+- osp.fyi/cheat-on-content
+- social-analyzer
+- mooziac
+- spotiflac-mobile
+- thewhite4t/finalrecon
+- webextractor
+- cloudflare/computer
+- openvid
+- coolify
+- openhands
+- maxun
+- open webui
+- browser use
+- lanfflow
+- supabase
+- stirling pdf
+- crawl4ai
+- dify
+- httpsms
+- pinchtab
+- cb-userhunter
+- ravage
+- phonelntel
+- rat
+- ahmyth
+- androrat
+- spynote
+- droidjack
+- the rat pattern
+- detect the threat
+- kaybi-gh/k7
+- solvent
+- hunter.io
+- maltego
+- sherlock
+- the harvester
+- spiderfoot
+- maigret
+- malware-research-hub
+- yc-software/qm
+- image-pipes
+- edge-drop
+- free-progamming-books
+- the-book-of-secret-knowledge
+- modular
+- aprilnea/openlogi
+- obra/superpowers
+- cursor/plugins
+- santifer/career-ops
+- akitaonrails/ai-memory
+- harry0703/moneyprinterturbo
+- dbx
+- lazy-frames
+- whichllm
+- excalidraw
+- uptime-kuma
+- 30-seconds-of-code
+- javascript-algorithms
+- project-nomad
+
+***
+
+# 27. Categorized Master Inventory
+
+## 27.1 Orchestration, Workflows, and Command Center UI
+
+- **ToolJet:** Low-code internal application builder and visual control interface.
+- **n8n-io/n8n:** Workflow automation platform for local triggers, APIs, and cloud integrations.
+- **AppFlowy:** Local-first, open-source productivity workspace and documentation system.
+- **Frappe Cloud / ERPNext:** Enterprise business process execution and resource management engine.
+- **Maxun:** Local web data extraction, scraping, and web automation tool.
+- **Coolify and Dokploy:** Self-hosted PaaS platform managers for containerized deployments.
+- **Open WebUI:** Universal browser workspace for multi-agent interaction and UI control.
+- **Dify:** Visual LLM application canvas for designing multi-agent workflows.
+
+## 27.2 Multi-Agent Frameworks, DAG Task Engines, and Execution Systems
+
+- **garraytan/gstack:** Directed Acyclic Graph task orchestrator for step-by-step task execution.
+- **nous-genai / Nous Skills:** Standardized library for structured outputs and function calling.
+- **Browser Use:** Autonomous browser automation framework for web tasks.
+- **Langflow and Agno:** Visual flow builders for orchestrating agentic data streams.
+- **OpenHands:** Autonomous software development agent running within isolated sandbox environments.
+- **Muse Code / Muse Spark 1.2:** CLI coding agent operating in isolated Git worktrees.
+- **SWE-agent and GPT-Pilot:** Automated codebase repair and end-to-end software building tools.
+- **obra/superpowers / cursor/plugins / Composio:** Agent extensions and multi-app integration bridges.
+- **santifer/career-ops / akitaonrails/ai-memory:** Specialized agent memory management frameworks.
+- **kodustech/agent-readiness:** Agent readiness benchmarking.
+- **vectal-labs/agentic-productivity:** Agentic productivity evaluation.
+- **Hugging Face Agents Course:** Agentic learning curriculum.
+- **GenAI Agents:** Agentic learning curriculum.
+- **Agents Toward Production:** Production agent curriculum.
+
+## 27.3 AI Models, Local Inference, and Fine-Tuning Engines
+
+- **Qwen 3.8 (27B and Max):** Primary local reasoning, planning, and task decomposition engine.
+- **JustVugg/colibri:** Pure-C MoE inference engine streaming parameters directly from storage.
+- **jochi2018/Soup:** Lightweight QLoRA/DPO fine-tuning engine using single YAML configurations.
+- **Unsloth and Axolotl:** High-speed LLM fine-tuning frameworks for local parameter adaptations.
+- **Whisper and Kokoro TTS:** Local, offline speech-to-text and text-to-speech engines.
+- **zero-to-sglang and Inference Gateway:** High-throughput inference server and unified LLM provider routing layer.
+- **MiniMind and WhichLLM:** Compact model testing and intelligent model routing utilities.
+- **VLLm**
+- **ollama**
+- **nvidia personal ai router (pair)**
+- **trentorch**
+- **deepseek-reasonix**
+- **wan2.2**
+- **ornith 1.5**
+- **kimi-k3**
+- **lcm**
+- **lam**
+- **moe**
+- **slm**
+- **sam**
+- **freellmapi**
+- **free-llm-api-resources**
+- **litellm**
+- **gptcache**
+- **llmlingua**
+- **tiktoken**
+- **outlines**
+- **zero-to-sglang**
+- **whichllm**
+- **minimind**
+
+## 27.4 Security, Threat Intelligence, OSINT, and Penetration Testing
+
+- **microsoft/pyrit / PyRIT:** Python Risk Identification Tool for AI security red-teaming.
+- **FreeBuf:** Automated threat feed parser and exploit tracker.
+- **vulture-osint-automation-tool/vulture:** Automated open-source intelligence collection tool.
+- **thewhite4t/finalrecon and WebExtractor:** Fast web reconnaissance and network mapping utilities.
+- **Social Analyzer**
+- **Sherlock**
+- **Maigret**
+- **PhoneIntel**
+- **cb-userhunter**
+- **Hunter.io**
+- **TheHarvester**
+- **SpiderFoot**
+- **Maltego**
+- **Malware-Research-Hub**
+- **Detect The Threat**
+- **The RAT Pattern**
+- **AhMyth**
+- **AndroRat**
+- **SpyNote**
+- **DroidJack**
+- **Ravage**
+- **mvt**
+- **pymobiledevice3**
+- **ufade**
+- **androidqf**
+- **aleapp**
+- **ileapp**
+- **whapa**
+- **strix**
+- **pentagi**
+- **vadhenu**
+- **kaybi-gh/k7**
+- **solvent**
+- **ghidra**
+- **yakiang/hack-skills**
+- **anthropic-cybersecurity-skills**
+
+Security and malware-related components must be isolated, permission-controlled, and used only for authorized defensive, research, forensic, or testing purposes.
+
+## 27.5 RAG, Knowledge Graphs, and Storage
+
+- **Semantica:** GraphRAG knowledge system tracking decision provenance using the PROV-O standard.
+- **brain.aivm.io / AIVM Brain:** Permission-aware project governance and isolated memory layer.
+- **Crawl4AI:** High-speed web crawler formatted for LLM knowledge ingestion.
+- **Supabase:** Local PostgreSQL, vector database, and authentication stack.
+- **David-Crty/databasement:** Database inspection, management GUI, and automated backup engine.
+- **Invidious and yt-dlp:** Private media processing and data extraction engines.
+- **agent-menory**
+- **open-viking**
+- **ifnova/open-notebook**
+- **open-research**
+- **ai4s-research/open-science**
+- **graphify**
+- **zvec-ai/zvec-grep**
+- **gptcache**
+- **backlink-skills**
+- **academic-research-skills**
+
+## 27.6 Code Repositories, Developer Libraries, and Utilities
+
+- **Continue and Tabby:** Local AI programming assistant interfaces for real-time code completion.
+- **Repomix:** Code-to-text converter optimized for LLM context parsing.
+- **The Algorithms (Python)**
+- **30-Seconds-of-Code**
+- **JavaScript-Algorithms**
+- **callstack/liquid-glass**
+- **pascalorg/editor**
+- **soirihiroka/shirimply**
+- **openmaic**
+- **open-claude**
+- **codeburn**
+- **justrach/codegraff**
+- **anomalyco/opencode**
+- **braveopotato/fcksignups**
+- **automatic/harper**
+- **vane**
+- **pnytail**
+- **headrrom**
+- **mangodisk**
+- **dbx**
+- **lazy-frames**
+- **modular**
+- **aprilnea/openlogi**
+- **obra/superpowers**
+- **cursor/plugins**
+- **project-nomad**
+- **kgoedecke/doop**
+- **zvec-ai/zvec-grep**
+- **thealgorithims/python**
+- **mml-bool**
+- **made-with-ml**
+
+## 27.7 Creative, Media, Image, 3D, Audio, and Video Engines
+
+- **Grok Image (xAI) and Fooocus:** Visual diagnostics, flowcharts, and local image-generation pipelines.
+- **armory3d/armorpaint:** Open-source 3D PBR texture painting tool.
+- **Penpot and Excalidraw:** Design canvas, flowcharts, and technical architecture drawing tools.
+- **Mooziac**
+- **SpotiFLAC Mobile**
+- **OpenVid**
+- **harry0703/moneyprinterturbo**
+- **amagine-ai/Amagine-3d**
+- **agent-vision-toolkit**
+- **arxiv-visuals**
+- **diagram-design**
+- **nvlabs/sana**
+- **comfyui**
+- **heygem**
+- **image-pipes**
+- **edge-drop**
+- **echo music**
+- **calesthio/openmontage**
+- **scrollcraft**
+- **scrolltide**
+- **openvid**
+- **lllyasvie/fooocus**
+- **vidtyy/nopus**
+- **omnivoice**
+- **handy**
+- **casti**
+- **ufade**
+- **wan2.2**
+- **mooziac**
+- **spotiflac-mobile**
+
+## 27.8 Document Processing, Productivity, and Reference Libraries
+
+- **Stirling PDF:** Self-hosted PDF manipulation, OCR, and document extraction engine.
+- **Plausible and PostHog:** Privacy-focused telemetry tracking for local system events.
+- **calcom/cal.diy:** Automated scheduling engine.
+- **AutoSocial Studio**
+- **osp.fyi/cheat-on-content**
+- **httpsms**
+- **PinchTab**
+- **DBX**
+- **free-programming-books**
+- **The-Book-of-Secret-Knowledge**
+- **Academic-Research-Skills**
+- **Open-Research**
+- **Karpathy NN-Zero-To-Hero**
+- **ML-for-Beginners**
+- **100-Days-of-ML-Code**
+- **Made-With-ML**
+- **MML-Book**
+- **Awesome LLM Apps**
+- **Generative AI for Beginners**
+- **LLM Course**
+- **Prompt Engineering Guide**
+- **AI Agents Projects**
+- **Hugging Face Agents Course**
+- **GenAI Agents**
+- **Agents Toward Production**
+- **Data-Science-Projects**
+- **Awesome-NLP**
+- **Awesome-RL**
+- **Free-for-Dev**
+- **FreeBuf**
+- **sindresorhus/awesome**
+- **public-apis**
+- **ripenaar/free-for-dev**
+- **awesome-mcp-servers**
+- **awesome-harness-engineering**
+
+## 27.9 Business, Productivity, and Workflow Systems
+
+- **Frappe Cloud**
+- **ERPNext**
+- **AppFlowy**
+- **ToolJet**
+- **n8n-io/n8n**
+- **Dify**
+- **Langflow**
+- **Agno**
+- **openship**
+- **opencompany**
+- **ai-job-search**
+- **career-ops**
+- **santifer/career-ops**
+- **vectal-labs/agentic-productivity**
+- **calcom/cal.diy**
+- **uptime-kuma**
+- **posthog**
+- **plausible**
+- **obsidian**
+- **project-nomad**
+- **pomelli**
+- **stitch**
+- **opal**
+- **mixboard**
+
+***
+
+# 28. Self-Upgradation Engine
+
+The workspace must incorporate a continuous **Task-Driven Self-Upgradation Pipeline**.
+
+Whenever a task requires a missing programming language, framework, API wrapper, model, tool, dataset, symbol library, icon library, file format, or capability, the system must discover, verify, compile, test, and register the required component on demand.
+
+```text
++------------------------------------------------------+
+| TASK REQUIREMENT / GAP IDENTIFIED                   |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 1. WEB & GITHUB DISCOVERY ENGINE                    |
+| - Web search                                        |
+| - GitHub API queries                                |
+| - Package registry queries                          |
+| - Documentation search                              |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 2. INSPECTION AND ANALYSIS                          |
+| - Repository inspection                             |
+| - Capability analysis                               |
+| - Dependency analysis                               |
+| - License analysis                                  |
+| - Security analysis                                 |
+| - Compatibility analysis                            |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 3. ISOLATED SANDBOX BUILD & TEST                    |
+| - Docker/container environment                      |
+| - Install compilers, packages, and dependencies     |
+| - Run tests                                         |
+| - Run security audits                               |
+| - Verify execution safety                           |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 4. WRAPPER & TOOL REGISTRATION                      |
+| - Generate Python/REST/CLI/MCP wrapper              |
+| - Register function-calling schema                  |
+| - Hook into PyPubSub Event Bus                      |
+| - Integrate with state machine                      |
+| - Add permission profile                            |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 5. UI INTEGRATION                                   |
+| - Create UI button                                 |
+| - Create toggle                                    |
+| - Add help text                                    |
+| - Add status display                               |
+| - Add input/output mapping                         |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 6. MEMORY AND KNOWLEDGE UPDATE                     |
+| - Update project memory                            |
+| - Update tool registry                             |
+| - Update Semantica Knowledge Graph                 |
+| - Store source and verification data               |
++------------------------------------------------------+
+                         |
+                         v
++------------------------------------------------------+
+| 7. GITHUB SYNCHRONIZATION                          |
+| - Commit through CMD                               |
+| - Tag milestone                                    |
+| - Push to GitHub                                   |
+| - Verify remote state                              |
++------------------------------------------------------+
+```
+
+## 28.1 Self-Upgradation Rules
+
+1. **Gap Identification**
+   - Check the active tool registry and memory.
+   - Create an internal Upgrade Task if a capability is missing.
+
+2. **Web and Repository Search**
+   - Search GitHub.
+   - Search PyPI.
+   - Search npm.
+   - Search Cargo.
+   - Search technical documentation.
+   - Search official project sites.
+   - Use Crawl4AI and GitHub search APIs where appropriate.
+
+3. **Inspection**
+   - Inspect source code.
+   - Inspect dependencies.
+   - Inspect license.
+   - Inspect exposed APIs.
+   - Inspect security behavior.
+   - Inspect compatibility.
+
+4. **Sandboxed Compilation and Testing**
+   - Clone into an isolated Docker container.
+   - Install dependencies.
+   - Compile.
+   - Run tests.
+   - Run security checks.
+   - Verify runtime behavior.
+
+5. **Tool API Synthesis**
+   - Generate an execution wrapper.
+   - Register it in the function-calling map.
+   - Register it in the PyPubSub event bus.
+   - Add permission controls.
+   - Add UI access.
+
+6. **Knowledge Graph Ingestion**
+   - Index documentation.
+   - Index APIs.
+   - Index usage rules.
+   - Index limitations.
+   - Index permissions.
+   - Store provenance in Semantica.
+
+7. **Automated GitHub Synchronization**
+   - Commit verified changes.
+   - Tag the milestone.
+   - Push directly to the target repository.
+   - Verify the remote state.
+
+***
+
+# 29. GitHub Milestone Workflow
+
+After every successful milestone:
+
+```text
+CHECK PROJECT STATUS
+        ↓
+IMPLEMENT MILESTONE
+        ↓
+RUN TESTS
+        ↓
+RUN SECURITY CHECKS
+        ↓
+RUN BUILD CHECKS
+        ↓
+VERIFY UI AND TOOL WIRING
+        ↓
+UPDATE MEMORY AND DOCUMENTATION
+        ↓
+COMMIT THROUGH CMD
+        ↓
+TAG MILESTONE
+        ↓
+PUSH TO GITHUB
+        ↓
+VERIFY REMOTE REPOSITORY
+```
+
+Each milestone must record:
+
+- Milestone name.
+- Date.
+- Scope.
+- Files changed.
+- Tools integrated.
+- Tests run.
+- Tests passed.
+- Tests failed.
+- Known limitations.
+- Git commit.
+- Git tag.
+- GitHub verification status.
+- Next milestone.
+
+***
+
+# 30. Suggested Project Structure
+
+```text
+ai_workspace/
+├── apps/
+│   ├── desktop/
+│   └── mobile/
+├── core/
+│   ├── orchestrator/
+│   ├── event_bus/
+│   ├── state_machine/
+│   ├── task_manager/
+│   ├── agent_manager/
+│   ├── tool_router/
+│   ├── verification/
+│   └── recovery/
+├── agents/
+│   ├── research/
+│   ├── coding/
+│   ├── computer/
+│   ├── audio/
+│   ├── video/
+│   ├── image/
+│   ├── business/
+│   ├── web/
+│   ├── file_document/
+│   ├── security/
+│   ├── memory/
+│   ├── upgrade/
+│   └── testing/
+├── catalog/
+│   ├── tools/
+│   ├── repositories/
+│   ├── models/
+│   ├── agents/
+│   ├── workflows/
+│   ├── skills/
+│   ├── prompts/
+│   ├── permissions/
+│   └── registry/
+├── integrations/
+│   ├── mcp/
+│   ├── rest/
+│   ├── cli/
+│   ├── python/
+│   ├── powershell/
+│   ├── local_models/
+│   └── cloud_models/
+├── memory/
+│   ├── structured/
+│   ├── vector/
+│   ├── events/
+│   ├── knowledge_graph/
+│   ├── project_memory/
+│   └── encrypted/
+├── governance/
+│   ├── policies/
+│   ├── permissions/
+│   ├── approvals/
+│   ├── audit/
+│   ├── sandbox/
+│   ├── security_scanner/
+│   └── rollback/
+├── media/
+│   ├── image/
+│   ├── video/
+│   ├── audio/
+│   ├── documents/
+│   ├── conversion/
+│   ├── compression/
+│   └── editors/
+├── ui/
+│   ├── command_center/
+│   ├── panels/
+│   ├── buttons/
+│   ├── toggles/
+│   ├── shortcuts/
+│   ├── help/
+│   └── floating_interface/
+├── devices/
+│   ├── registry/
+│   ├── desktop/
+│   ├── laptop/
+│   └── phone/
+├── sandbox/
+│   ├── docker/
+│   ├── runners/
+│   ├── builds/
+│   └── test_projects/
+├── scripts/
+│   ├── cmd/
+│   ├── setup/
+│   ├── build/
+│   ├── test/
+│   ├── package/
+│   └── github/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── ui/
+│   ├── security/
+│   ├── packaging/
+│   └── cross_platform/
+├── docs/
+│   ├── architecture/
+│   ├── tools/
+│   ├── agents/
+│   ├── permissions/
+│   ├── memory/
+│   ├── testing/
+│   ├── packaging/
+│   └── milestones/
+└── README.md
+```
+
+***
+
+# 31. Production Verification Requirements
+
+Before packaging, verify:
+
+## Functionality
+
+- All required panels load.
+- All buttons work.
+- All toggles work.
+- All shortcuts work.
+- All tools invoke correctly.
+- All enabled tools operate.
+- All disabled tools are inaccessible.
+- All agents route correctly.
+- All event-bus events are emitted correctly.
+- All results appear in the correct output panel.
+
+## Conversion and Media
+
+- Documents convert.
+- Images convert.
+- Videos convert.
+- Audio converts.
+- Files and folders convert or archive where compatible.
+- Compression works.
+- Editing works.
+- Save/download/share works.
+- Symbols and icons render correctly.
+- Metadata is preserved or intentionally removed.
+
+## Agents
+
+- Research Agent verifies sources.
+- Coding Agent edits and tests.
+- Computer Agent obeys permissions.
+- Audio Agent processes audio.
+- Business Agent executes workflows.
+- File/document Agent processes files.
+- Web Agent follows network policies.
+
+## Security
+
+- Permission engine works.
+- High-risk actions require approval.
+- Sandbox isolation works.
+- Audit logs are created.
+- Secrets are not exposed.
+- Network permissions are enforced.
+- Disabled tools cannot execute.
+- Untrusted repositories are not executed directly.
+
+## Memory
+
+- Working memory updates.
+- Semantic memory stores verified facts.
+- Episodic memory stores events.
+- Preference memory persists.
+- Project memory remains isolated.
+- Learned data retains proof.
+- User can inspect and remove stored knowledge.
+
+## Packaging
+
+- Desktop installation works.
+- Mobile installation works.
+- Startup works.
+- Updates work.
+- Rollback works.
+- Offline mode works where supported.
+- Hybrid mode works where configured.
+- Uninstall works cleanly.
+- Documentation is included.
+
+***
+
+# 32. Strict Project Isolation Policy
+
+- **No Data Leakage:** All inference, memory processing, code execution, and database queries run entirely on local infrastructure or configured endpoints.
+- **Independent Context:** The project memory remains completely separated.
+- The platform must not merge with, read from, or write to another project workspace unless explicitly requested.
+- **Clean GitHub Sync:** All additions and self-upgraded code must be version-controlled and pushed directly to the specified GitHub repository under this project’s dedicated namespace.
+- All external access must be visible, logged, permission-bound, and revocable.
+
+***
+
+# 33. Final Delivery Requirements
+
+Deliver only after the project is complete and verified.
+
+The final delivery must include:
+
+- Production-grade installable desktop application.
+- Production-grade installable mobile application.
+- Unified backend hub.
+- Unified tool/repository registry.
+- Functional orchestration system.
+- Multi-agent execution.
+- RAG and memory.
+- Knowledge graph.
+- Security scanners.
+- Creative engines.
+- Permission framework.
+- Prompt methodologies.
+- Research capability.
+- Coding capability.
+- Computer-control capability.
+- Audio capability.
+- Video capability.
+- Image capability.
+- Business capability.
+- File/document capability.
+- Web capability.
+- Voice capability.
+- Autonomous task capability.
+- Distributed phone/laptop/desktop synchronization.
+- Real-time bug detection and elimination.
+- Tool and repository toggles.
+- UI buttons for all registered tools.
+- Automatic tool invocation through linked UI buttons.
+- Repository/tool/feature auto-incorporation.
+- Internet-based self-upgradation.
+- Evidence-backed responses.
+- Learning and proof-based memory.
+- Full conversion, compression, and editing.
+- Complete permission and approval system.
+- GitHub milestone synchronization.
+- Documentation explaining:
+  - What was done.
+  - Why it was done.
+  - Important decisions.
+  - Architecture.
+  - Tool integrations.
+  - Permissions.
+  - Memory.
+  - Testing.
+  - Verification.
+  - Limitations.
+  - Packaging.
+  - Installation.
+  - Troubleshooting.

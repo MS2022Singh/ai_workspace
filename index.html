@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workspace OS</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <h1 class="logo">AI WORKSPACE OS</h1>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">1. Interaction & Chat</a>
+                <a href="#" class="nav-item">2. Discussion Stream</a>
+                <a href="#" class="nav-item">3. Research Agent</a>
+                <a href="#" class="nav-item">4. Coding Agent</a>
+                <a href="#" class="nav-item">13. Tool Hub & Registry</a>
+                <a href="#" class="nav-item">16. Permission Policy</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot connected"></span> Connected
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="settings">Autonomy: 1 | Methodology: Auto</div>
+            </header>
+
+            <div class="chat-container" id="chat-container">
+                <div class="message system">
+                    <span class="sender">ORCHESTRATOR</span>
+                    <p>Welcome to AI Workspace OS. Backend systems are operational.</p>
+                </div>
+            </div>
+
+            <footer class="input-area">
+                <button class="upload-btn">+</button>
+                <input type="text" id="user-input" placeholder="Enter command or task... Press Enter to execute.">
+                <button id="send-btn">Send</button>
+            </footer>
+        </main>
+
+        <aside class="right-panel">
+            <div class="panel-box">
+                <h3>Backend Connection Test</h3>
+                <button id="test-connection">Force POST to /api/chat</button>
+                <p id="test-status">Waiting for test...</p>
+            </div>
+        </aside>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

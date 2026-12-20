@@ -1,0 +1,1111 @@
+As a project manager agent- by using/combining/merging/implementing below given tools/repos/requirements/conditions logically and systematically be arranged as a combined working architecture/module in a clean and interactive manner- design and build- a production grade real time/world running/functional installable package (for different platforms mobile and desktop) - build a core execution engine platform/application/software (that can function like brain- read-inspect-understand-can reason and build logic-learn-can resolve/by-pass complications /limitations to deliver task) -  incorporated into the provided GitHub project : https://github.com/MS2022Singh/ai_workspace . this ai workspace should ab able to function according to the task assigned for example if user needs a researcher then it should do a proper scientific/phd level research and present the output accordingly, if user ask to be an attorney then it shall be able to generate response like one , if it is asked to draft a patent, letter, research then it should be able to generate output with relevant real evidences to back/prove authencity of the information provided.
+
+NOTHING PAID SHOULD BE INCULDED WITHOUT ASKING
+
+There shall be only one main folder for the project (PS C:\AI_Workspace - all related to this project should be inside is without duplicates). Auto-inspect via cmd commands and If duplicates found merge/delete the contents as per project requirements.
+
+NEVER FORGET/CHANGE PREVIOUS BUILT DESIGN UNLESS NEW DESIGN APPROVED.
+THIS PROJECT IS TO BE BUILD VIA CMD COMMANDS ONLY (NO MANUAL COMMANDS) TO AVOID ERRORS/DUPLICACY.
+DO NOT DELETE/CHANGE COMPLETE DESIGN/ARCHITECTURE/FEATURE/OPTION UNLESS NEEDED, FOR MODIFICATIONS JUST UPGRADE/REPLACE THE MENT CHANGES.
+
+all provided repo/tools methodology/logic/code shall be extracted and then applied in this app/platform by merging all orchestration tools, multi-agent execution pipelines, RAG stores, security scanners, creative engines, permission frameworks, and prompt methodologies into a cohesive, logically synchronized application.
+group same types of tools/repos and let the user select (if cannot me merged) opt for on/off of that via toggle button.
+
+
+rely on a multi-stage execution pipeline rather than plain text completion.
+To make your AI workspace execute tasks and return real media outputs (like images or interactive code), your backend needs four core components:
+
+[ User Input ] ──► [ LLM with Function Calling ] ──► [ Tool Execution Handler ]
+                                                             │
+[ Rich Media Output ] ◄── [ Frontend Renderer ] ◄─── [ API Response / Media Payload ]
+
+
+
+Always remember everything related project (written/rectified/modified/updated/added...everything) shall be done via cmd commands only to avoid generation of error and duplicate file in the project.
+you can redesign anything if needed keeping security tact that nothing goes out .
+always remember everything and act as the project manager agent and complete the project sequentially one by one and simultaously updating on github after every successful achievement. so you can re check the current status of the project until it is completed successfully.
+
+
+Generate interactive UI/frontend with all features needed (USE all REPOS REQUIRED PROVIDED BELOW TO FULLFILL and merge/compile together for better functioning):
+
+	interaction/response chat panel just like other available ai's with same kind of backend mechanism (where like claude,gemini,gpt user input task and the response is generated in 	the same manner) to generate a valid, real world reasonable response with legit source of information extracted. capabilities to generate/chat/stream/discuss/reason/generate every 	response according to the command whether image, research, video, audio, file, document, folder, code, program, draft, build website or software pr application....etc.ensure every module performs genuine logic, real parsing, or structured data transformations rather than returning static placeholder strings.
+
+	THERE SHOULD BE AN FEATURE/OPTION TO PASTE/UPLOAD ANY REPO/TOOL/FEATURE/URL AND NAME THAT SHALL AUTO INCORPORATE/IMPLEMENTED/MERGED INTO THE LATEST STRUCTURE ANYTIME WITH CONDITION 	NOTHING IS DUPLCATED. that should be able to fetch all info/repo automatically from net and self upgrade with knowledge. OR
+	search web/github to add libraries to incorporate symbols and icons and letters and languages or anything.
+	THERE SHOULD BE A FEATURE/OPTION TO FEED/UPLOAD INFORAMTION SOURCE (URL,PFD,TXT,VIDEO,AUDIO, ANYTHING) WHICH SHALL BE LEARNED BY THIS PLATFORM AI.where i can make it learn/feed 	some data (from the weblink/ebooks/archives/or any other method) once and it stays to prevent hallucinations with 	proof.
+
+	a feature/option- to convert any format type of : document/image/video/audio/file/folder - into any other user desired format type along with an option to save/download/share 	(should not generate symbol/icon error upon conversion).
+	a feature/option- to compress/resize any format type of : document/image/video/audio/file/folder  in any of the desired format type (pixel or size) and with an option to 	save/download/share(should not generate symbol/icon error upon compression/resizing)
+	a feature/option - editing tool- for document/image/video/audio editor with all editing tools capabilities 
+	
+	all the repos/tools/features/options shall have there access linked to the access-buttons mentioned on the UI/frontend via pipeline/proper wiring.
+	UI should be easy to use, not complicated to understand.
+	well-grouped without missing anything
+	clean and useful and properly designed.
+	all the options/features that can have on/off state shall have on/off toggle option.
+	the options/features where there is input/output methodology shall have options to upload/add/refresh/save/download/copy/past/drag-drop.	
+	there should be "i" or help
+	
+	As for look make display live and active.
+	
+
+there should be proper input and output display panel. Also all repos/tools incorporated should have on/off toggle option.
+enable keyboard input effect on the UI button like enter=click and other shortcuts.
+
+UI should not be bound to color themes .
+
+
+always check all UI wiring/sync/buttons/scrollbar are fulfilled according to the needs and are functional. UI components should be placed in easy and clean manner not randomly.
+
+THERE SHALL BE A TOOL TO INBUILT TO AUTO DETECT REAL TIME BUGS AND ELEMINATE THEM.
+# ALL OPENSOURCE REPOS MUST BE INCLUDED (there are more llm models other then ollama that are also needed to be active alongside.)
+make all repos active side by side.
+
+THIS SHALL BE STRICTLY PERMISSION POLICY BOUND (only active as per user permission), until permitted shall be inactive completely (after off nothing shall be accessible or active for this option) or for now keep it last thing to complete before packaging. UI should consist buttons (a way to access) all repos for usage. option/feature to add/paste/upload to access repos/tools links for updation/implementation/incorporation is still missing. you can use all the repos/tools listed to upgrade current UI as per requirements and availability of the repos/tools for interactive UI. all stated repos shall be active and can be accessed upon click as per requirement. also there shall be keyboard shortcuts features active to access over UI. also screenshot. 
+
+
+For combining/merging/implementing/incorporating the below given tools/repos - you may first need to reverse engineer each separately or similar ones - then you can proceed with the process of executing as desired after understanding it.
+
+1) i want to first understand what each of the the following work and how? after that add/implement/merge/compile/use together the capabilites of the following tools (mostly avilable on github repos or web search) to built this app/os in a logical and useful manner : theagency- streambert - VLLm - ollama - nvidia personal ai router (pair) - trentorch - vidtyy/nopus - amagine-ai/Amagine-3d - god-eye-view -  browser-use - agent-memory - scientific-agent-skills - diagram-design - anthropic-cybersecurity-skills - awesome-harness-engineering - open-viking - bruin-data/ingestr - kgoedecke/doop - DeskBox - arxiv-visuals - worlfloai/everything-claude-code - justrach/codegraff - deepseek-reasonix - braveopotato/fcksignups - codeburn - wan2.2 - saravanaspar/F.R.I.D.A.Y - alassafi-ai - theagency - humanlayer/skills - zvec-ai/zvec-grep - freellmapi - alexgreensh/attention-span - yakiang/hack-skills - ornith 1.5 - zen-convertor - agent-vision-toolkit - archify - backlink-skills - flowise - heygem - comfyui - omnivoice - handy - confident-ai/deepteam - pnytail - litellm - headrrom - gptcache - graphify - llmlingua - tiktoken - codeburn - outlines - casti - calesthio/openmontage - presenton - zackriya-solutions/meetily - fosowl/agenticseek - itzcrazykns/vane - automatic/harper - anomalyco/opencode - mangodisk - public-apis - awesome-mcp-servers - nexu-io/opendesign - shubhamsaboo/awesome-llm-apps - sindresorhus/awesome - d4vinci/scrapling - ripenaar/free-for-dev - langflow-ai/langflow - all-hands-ai/openhands - claude-faceless-shorts-creator - zeenie-ai/opencompany - wigolo - prime intellect - opendroid - echo music - ghidra - nvlabs/sana - scrollcraft - ai4s-research/open-science - ifnova/open-notebook - petergyang/ no ai-slop - ayghri/i-have-adhd - every-app/open-seo - virgiliojr94/book-to-skill - omniroute - ai-job-search - strix - open-generative-ai - scrolltide - omniget - soup - mvt - pymobiledevice3 - ufade - androidqf - aleapp - ileapp - whapa - kimi-k3 - pomelli - stitch - opal - mixboard - obsidian - lcm - lam - moe- slm - sam - free-llm-api-resources - elder-plinnius/st3gg - pentagi - vadhenu - microsoft/pyrit - armory3d/armorpaint - vulture-osint-automation-tool/vulture - justvugg/colibri - soirihiroka/shirimply - callstack/liquid-glass - zero-to-sglang - kodustech/agent-readiness - vectal-labs/agentic-productivity - frappe-cloud - erpnext -pascalorg/editor - openmaic - open-claude - invidious - academic-research-skills - minimind - open-research - posthog - autosocial studio - openship - god-mode - awesome llm apps- generative ai for beginners - llm course - prompt engineering guide - ai agents projects - hugging face agents course - genai agents - agents towadrs production - ml-for-beginners - 100-days-of-ml-code - thealgorithims/python - mml-bool -made-with-ml - annotated_deep_learning_paper_implementations - nn-zero-to-hero - hands-on-large-language-models -data-science-projects - awesome-nlp - awesome-rl - yt-dlp - lllyasvie/fooocus - whisper - plausible - appflowy - penpot - n8n-io/n8n -calcom/cal.diy - david-crty/databasement - osp.fyi/cheat-on-content - social-analyzer - mooziac - spotiflac-mobile - thewhite4t/finalrecon - webextractor - cloudflare/computer - openvid - coolify - openhands - maxun - open webui - browser use - lanfflow - supabase - stirling pdf - crawl4ai - dify - httpsms - pinchtab - cb-userhunter - ravage - phonelntel - rat - ahmyth - androrat - spynote - droidjack - the rat pattern - detect the threat - kaybi-gh/k7 - solvent - hunter.io - maltego - sherlock - the harvester - spiderfoot - maigret - malware-research-hub - yc-software/qm - image-pipes - edge-drop - free-progamming-books - the-book-of-secret-knowledge - modular - aprilnea/openlogi - obra/superpowers - cursor/plugins- santifer/career-ops - akitaonrails/ai-memory - harry0703/moneyprinterturbo -dbx - lazy-frames - whichllm -excalidraw - uptime-kuma - 30-seconds-of-code - javascript-algorithms - project-nomad . 
+
+you need to extract and merge/combine all the repo/tools codes into one logically and systematically categorized/grouped into a organized running/working to make this function like an app/os.
+you can create a hub in the backend where all the cleanly categorized and grouped tools/repos related to backend can be placed and then you can connect/sync/link them to UI via buttons/toggles through a pipeline that invokes its functional properties and generates a user desired result.
+interconnect them all.
+
+
+a). AI models, inference & local AI
+Tool / Project	What it is	Main use
+vLLM	High-performance LLM inference/serving engine	Run LLMs efficiently, especially GPU servers; OpenAI-compatible API
+Ollama	Local LLM runtime	Download/run models locally and expose an API
+NVIDIA Personal AI Router (PAIR)	Local-network inference router	Route AI requests between multiple PCs running Ollama/LM Studio; useful for a home AI cluster
+TensorRT / Torch-TensorRT	NVIDIA inference optimization	Optimize PyTorch/LLM models for NVIDIA GPUs
+Wan 2.2	Generative video model family	Text/image-to-video generation and video generation workflows
+DeepSeek Reasonix	Reasoning-model/project reference	Experimentation around reasoning LLMs; exact repo should be verified
+Ornith 1.5	AI/model name	Exact project/model URL needed
+Kimi K3	Large language model reference	General reasoning/coding/long-context AI; exact repository/model page should be verified
+MiniMind	Small educational LLM project	Learn how a miniature LLM is trained/built
+MoE	Mixture-of-Experts architecture	Build models where only selected expert networks activate per token
+SLM	Small Language Model category	Run capable language models with lower hardware requirements
+SAM	Usually Segment Anything Model	Image segmentation/object masking
+LCM	Latent Consistency Models	Fast image generation with fewer diffusion steps
+Sana / NVLabs Sana	NVIDIA generative image model	Efficient high-resolution text-to-image generation
+Fooocus	Stable Diffusion UI	Easy image generation without complicated node graphs
+Whisper	Speech-recognition model	Audio → text transcription
+OmniVoice	Speech/voice AI project	Voice generation/voice interaction; exact repo should be checked
+HeyGem	AI avatar/video project	Create talking-head/AI-avatar videos
+ComfyUI	Node-based generative AI UI	Build advanced image/video/audio generation pipelines
+Open WebUI	Local AI web interface	Chat with Ollama and other OpenAI-compatible models
+FreeLLMAPI	Free/low-cost LLM API resource	Find API access to language models; verify provider terms before production use
+Free LLM API Resources	Curated resource list	Find free/cheap model APIs
+WhichLLM	LLM comparison/resource	Compare available LLMs/providers
+GPTCache	LLM response cache	Avoid repeating expensive API/model calls
+LiteLLM	LLM gateway	Give many model providers one OpenAI-compatible interface
+LLMLingua	Prompt compression	Reduce tokens/cost while retaining useful information
+tiktoken	Tokenizer library	Count/encode tokens for OpenAI-style models
+Outlines	Structured generation library	Force LLM output into JSON, regex, schemas, constrained formats
+Zvec	Vector database/search technology	Fast vector similarity search for RAG/AI memory
+zvec-grep	Vector-aware search utility	Semantic/vector search over content/code; exact repo should be checked
+GraphRAG/Graphify-type tools	Knowledge-graph tooling	Turn documents/data into relationships usable by agents
+
+For your local AI/JARVIS architecture, the most relevant group here is:
+
+Ollama → vLLM → LiteLLM → PAIR → Open WebUI → GPTCache → Zvec/vector DB → agent layer.
+
+PAIR is particularly interesting if you eventually have several PCs: NVIDIA documents it as a proxy/router that chooses an eligible machine for each independent request and encrypts inter-machine traffic.
+
+b). AI agents, agent frameworks & autonomous systems
+Project	Main use
+TheAgency	AI-agent/agentic system project; search on web because multiple projects use this name
+Browser-use / browser-use	Let AI agents control a browser to navigate websites and perform tasks
+OpenHands	Autonomous software-development agent; can inspect, modify and run code
+All-Hands / OpenHands	Same project/reference; coding agent platform
+AgenticSeek (fosowl/agenticseek)	Local/private AI agent capable of reasoning and tool use
+God Mode	Multi-agent/agent orchestration environment; exact implementation should be checked
+Omniroute	AI model/provider routing project; exact repo should be verified
+Flowise	Visual LLM/agent workflow builder
+Langflow	Visual framework for building LLM/RAG/agent applications
+Dify	Full-stack LLM application platform: workflows, agents, RAG, APIs
+n8n	Workflow automation with AI-agent support
+OpenClaw/Open-Claude-type tools	Agent/CLI automation around coding assistants; exact repo needed for some names
+HumanLayer Skills	Agent skills for human-in-the-loop workflows and reliable AI coding/operations
+Superpowers	Agentic software-development methodology/skills framework
+Agent Readiness	Framework/checklist for making products/codebases suitable for AI agents
+Agentic Productivity	Tools/methodology for using agents in productivity workflows
+AI Agents Projects	Collection of agent projects/examples
+GenAI Agents	Learning/reference material around generative AI agents
+Agents Towards Production	Production-oriented agent engineering resources
+Hugging Face Agents Course	Learn agent fundamentals, tools, frameworks and deployment
+Scientific Agent Skills	Skills/resources enabling AI agents to perform scientific/research workflows
+Agent Memory	Memory/context persistence for agents
+Agent Vision Toolkit	Computer-vision capabilities for agents
+OpenMAIC	AI-agent/interactive-agent project; exact repo should be verified
+OpenDroid	Android/AI automation project; exact repo should be verified
+OpenCompany	Agentic company/organization automation concept/project
+FRIDAY	Personal AI assistant/agent project; exact repo matters
+PentAGI	Autonomous penetration-testing/security agent; authorized security testing only
+Vadhenu	AI/security/agent project; search on web
+DeepTeam	LLM red-team/evaluation framework
+Kodustech Agent Readiness	Agent-readiness engineering resources
+Vectal Labs Agentic Productivity	Agent-powered productivity tooling
+Open Research	AI-assisted research workflows/resources
+Academic Research Skills	Skills for literature review/research agents
+Book-to-Skill	Convert books/knowledge into reusable AI-agent skills
+Backlink Skills	SEO/backlink-related agent skills
+Career Ops	AI-assisted career/job-search automation
+AI Job Search	Automated job discovery/application research
+AutoSocial Studio	Social-media content/automation
+Claude Faceless Shorts Creator	Automated faceless short-video creation
+MoneyPrinterTurbo	Automated video/content-generation workflow
+OpenCompany	Agentic business/company automation
+Project NOMAD	Offline-first knowledge server + optional local AI assistant
+
+Hugging Face's Agents Course is particularly useful if your objective is understanding how agent frameworks fit together; its curriculum covers agent fundamentals, frameworks such as smolagents/LangGraph/LlamaIndex, use cases and evaluation.
+
+c). Agent memory, context & reliability
+Tool	Main use
+Agent Memory	Persistent agent memory/context
+GPTCache	Cache previous LLM responses
+LLMLingua	Compress prompts/context
+tiktoken	Token counting/tokenization
+Headroom	Context-window management/compression; exact repo should be verified
+Zvec	Vector storage/retrieval for semantic memory
+Akitaonrails/AI-Memory	AI memory implementation/reference
+Open-Viking	AI-agent context/memory infrastructure; exact implementation should be verified
+HumanLayer/skills	Reliable agent workflows with human approval/intervention
+Superpowers	Agent development workflow and reusable skills
+Awesome Harness Engineering	Collection of agent harnesses, memory/context, evaluation and reliability tools
+
+The Awesome Harness Engineering project currently describes harness engineering as designing the environment, constraints, feedback loops and tooling around AI agents, and its collection spans agent frameworks, evaluation, CI/CD, skills, memory, context, testing and security.
+
+d). Coding agents & software engineering
+Project	Use
+OpenHands	Autonomous coding/software-engineering agent
+OpenCode (anomalyco/opencode)	Open-source coding-agent CLI
+Superpowers	Structured agentic software-development workflow
+Everything Claude Code	Collection of Claude Code configurations/skills/workflows
+Cursor Plugins	Plugins/skills extending Cursor
+HumanLayer Skills	Human-in-loop coding/agent workflows
+Claude Code skills	Reusable instructions/tools for Claude Code
+Awesome Harness Engineering	Agent harness engineering resources
+CodeGraff	Code visualization/graph-oriented tooling; exact repo needed
+Codeburn	Code-development/automation project; exact repo needed
+Vulture	Python dead-code detection
+30 Seconds of Code	Short JavaScript/code snippets
+JavaScript Algorithms	Algorithms/data structures implemented in JavaScript
+TheAlgorithms/Python	Python implementations of algorithms
+NN Zero to Hero	Build neural networks/LLMs from fundamentals
+Hands-on Large Language Models	Practical LLM learning/projects
+Annotated Deep Learning Paper Implementations	Learn papers through implementations
+Made With ML	Production ML engineering education
+ML-for-Beginners	Beginner machine-learning curriculum
+100 Days of ML Code	Structured ML learning practice
+MML Book	Exact resource needs verification
+LLM Course	LLM fundamentals, scientist and engineer tracks
+Prompt Engineering Guide	Prompting techniques/reference
+Free Programming Books	Free programming-book collection
+Book of Secret Knowledge	Large technical reference/cheat-sheet collection
+Project Nomad	Offline technical/knowledge resource + optional AI
+
+The Hugging Face Agents Course and LLM courses are useful as learning resources, rather than runtime components.
+
+e). Data engineering, databases & backend
+Tool	Use
+ingestr (bruin-data/ingestr)	Copy/ingest data between databases and warehouses with one CLI command
+Supabase	PostgreSQL backend + auth + storage + APIs + realtime
+ERPNext	Open-source ERP
+Frappe Cloud	Hosting/platform for Frappe applications
+Mongo/“mangodisk”	Exact project unclear; likely Mongo/database-related, needs repo
+DatabaseMent / databasement	Database-related project; exact repo needed
+PostHog	Product analytics, feature flags, session replay, experimentation
+Plausible	Privacy-focused web analytics
+AppFlowy	Open-source Notion-like productivity/workspace
+OpenCompany	Business automation/agent architecture
+Maxun	Web/data extraction/automation
+Public APIs	Directory of public APIs
+Free-for-dev	Directory of free developer services
+Cal.com / cal.diy	Scheduling infrastructure
+Uptime Kuma	Self-hosted uptime/service monitoring
+Coolify	Self-hosted deployment platform
+Frappe	Framework behind ERPNext
+DBX	Ambiguous; exact repo needed
+
+ingestr is particularly straightforward: its official repository describes it as a CLI for copying data between sources and destinations without writing ingestion code, including incremental loading.
+
+f). Web scraping, browser automation & information extraction
+Tool	Use
+Browser Use	AI browser automation
+Scrapling	Fast web scraping/data extraction
+Crawl4AI	AI-friendly web crawling
+WebExtractor	Extract structured data from websites
+Invidious	Alternative/private front-end for YouTube
+yt-dlp	Download/inspect media from supported sites
+Pinchtab	Browser/tab automation; exact implementation should be verified
+Cloudflare Computer	Browser/computer-use infrastructure
+OpenVid	Video/web capture project; exact repo needed
+OmniGet	Data/resource retrieval project; exact repo needed
+EdgeDrop	File/data transfer project; exact repo needed
+FinalRecon	Web reconnaissance/security OSINT
+Hunter.io	Email/business contact discovery
+TheHarvester	OSINT information gathering
+Sherlock	Search usernames across social platforms
+Maigret	Username/account OSINT
+SpiderFoot	Automated OSINT
+Social-Analyzer	Social-profile discovery/analysis
+Maltego	Graph-based OSINT/investigation
+Vulture OSINT Automation Tool	OSINT automation
+Scrapling	Web scraping
+Crawl4AI	LLM-ready web crawling
+
+g). Design, UI, diagrams & visual creation
+Project	Use
+Diagram Design	AI/agent-assisted diagram creation; exact repo needed
+Doop	Multiplayer design canvas where humans and AI agents design together
+Excalidraw	Whiteboard/diagramming
+Penpot	Open-source UI/UX design/prototyping
+Presenton	AI-assisted presentation generation
+OpenDesign (nexu-io/opendesign)	Open design/AI design tooling
+Archify	Architecture/design-related tool; exact repo needed
+OpenMontage	Montage/video composition
+ArmorPaint	3D texture painting
+Armory3D	Open-source 3D game engine
+Mixboard	Visual/moodboard/design tool
+Stitch	UI/design generation/reference; exact project should be identified
+Opal	AI/app/prototyping tool; exact project needed
+Arxiv Visuals	Visualizations/figures for research papers
+Liquid Glass	UI visual/design effect/tooling; exact repo needed
+Scrollcraft	Scroll/visual storytelling project
+Scrolltide	Scroll/content UI project
+Graphify	Graph visualization/project; exact repo needed
+Paper/design alternatives	Design-agent ecosystem
+
+Doop is particularly interesting for your AI-project work: it combines a collaborative design canvas, AI agents, MCP, live editing and design memory. Its repository explicitly describes agents editing frames through MCP and humans/agents working simultaneously.
+
+h). AI video, audio & media
+Project	Use
+Wan 2.2	AI video generation
+HeyGem	AI talking-head/avatar generation
+Fooocus	Simplified AI image generation
+Whisper	Speech-to-text
+OmniVoice	Voice/audio AI
+OpenMontage	Video montage/composition
+Echo Music	AI/music project; exact repo needed
+Spotiflac Mobile	Music/audio utility; exact repo needed
+Mooziac	Music-related project; exact repo needed
+AI Faceless Shorts Creator	Automated short-form video creation
+MoneyPrinterTurbo	Automated video creation
+YT-DLP	Media downloading/extraction
+Wan	Generative video
+Sana	Generative image
+Whisper	Audio transcription
+
+For your DIVIORA Audio Engine, the most relevant from this entire list are Whisper, OmniVoice, vLLM/Ollama, LiteLLM, GPTCache, tiktoken, browser-use, ComfyUI and agent-memory tooling.
+
+i). Research & scientific AI
+Project	Use
+Scientific Agent Skills	Give AI agents structured scientific/research abilities
+AI4S Research / Open Science	AI-for-science research ecosystem
+Open Research	Research automation/AI research workflows
+Academic Research Skills	Literature/research-agent skills
+Arxiv Visuals	Visual representation of research papers
+Annotated Deep Learning Paper Implementations	Learn research papers by implementation
+LLM Course	Learn LLM research/engineering
+Hands-on Large Language Models	Practical LLM development
+NN Zero-to-Hero	Neural-network/LLM fundamentals
+Hugging Face Agents Course	Agent engineering education
+Generative AI for Beginners	Beginner GenAI course
+ML-for-Beginners	Machine-learning fundamentals
+100 Days of ML Code	Structured ML practice
+Made With ML	Production ML
+Awesome NLP	NLP resources
+Awesome RL	Reinforcement-learning resources
+Open Science	Open scientific research/tools
+Book-to-Skill	Convert technical knowledge into agent skills
+10. Cybersecurity / DFIR / OSINT
+
+This section needs a distinction: these are useful for authorized security research, defensive security, digital forensics and lab environments.
+
+Tool	Main use
+Anthropic Cybersecurity Skills	Large collection of structured cybersecurity skills for AI agents
+DeepTeam	LLM red-team/evaluation
+PentAGI	Autonomous penetration-testing agent
+Ghidra	Reverse engineering/disassembly
+MVT	Mobile Verification Toolkit; mobile compromise analysis
+pymobiledevice3	Communicate with Apple mobile devices programmatically
+ALEAPP	Android forensic artifact extraction
+ILEAPP	iOS forensic artifact extraction
+AndroidQF	Android forensic acquisition
+WHAPA	WhatsApp forensic analysis
+FinalRecon	Web reconnaissance
+Hunter.io	Email/domain intelligence
+Maltego	OSINT graph investigation
+Sherlock	Username investigation
+TheHarvester	Domain/email/host OSINT
+SpiderFoot	Automated OSINT
+Maigret	Username OSINT
+Social-Analyzer	Social account discovery
+Vulture OSINT	Automated OSINT
+Malware Research Hub	Malware analysis resources
+Detect the Threat	Threat/security resource
+K7	Security/malware-related project; exact repo needed
+Solvent	Security project; exact repo needed
+PyRIT (microsoft/pyrit)	Microsoft framework for red-teaming generative AI systems
+Ghidra	Reverse engineering
+The RAT Pattern	Malware/RAT research reference
+RAT / AhMyth / AndroRAT / SpyNote / DroidJack	Android RAT/malware families/tools; use only for defensive malware analysis/lab research
+
+The Anthropic Cybersecurity Skills repository is a community project containing hundreds of structured security skills mapped to security frameworks such as MITRE ATT&CK and NIST CSF; it is useful as an AI-agent security knowledge/skills layer rather than as a standalone security product.
+
+11. Mobile forensics
+
+These are especially useful if you're building a mobile-forensics lab:
+
+Tool	Use
+pymobiledevice3	Programmatic Apple-device communication
+MVT	Detect/analyze indicators of compromise on mobile devices
+ALEAPP	Android forensic artifact parsing
+ILEAPP	iOS forensic artifact parsing
+AndroidQF	Android forensic acquisition
+WHAPA	WhatsApp forensic analysis
+AndroRAT	Android RAT/malware research
+AhMyth	Android RAT/malware research
+SpyNote	Android RAT/malware research
+DroidJack	Android RAT/malware research
+12. Business / ERP / productivity
+Project	Use
+ERPNext	Full open-source ERP
+Frappe Cloud	Hosting for Frappe applications
+Frappe	Framework used to build ERPNext
+AppFlowy	Open-source workspace/Notion alternative
+Obsidian	Local-first knowledge management
+PostHog	Product analytics/feature flags
+Plausible	Privacy-focused analytics
+Cal.diy / Cal.com	Scheduling
+Uptime Kuma	Monitoring
+Coolify	Self-hosted application deployment
+OpenCompany	AI-powered company/operations concept
+AI Job Search	Job discovery/application assistance
+Career Ops	Career automation
+AutoSocial Studio	Social-media workflow automation
+13. Automation / workflow infrastructure
+Project	Use
+n8n	Visual workflow automation
+Flowise	Visual LLM/agent workflows
+Langflow	Visual LLM application builder
+Dify	LLM application/agent platform
+Supabase	Backend/database/auth/storage
+Cal.com	Scheduling
+Coolify	Deployment
+Uptime Kuma	Monitoring
+Presenton	Presentation generation
+Open WebUI	AI interface
+OpenHands	Coding-agent environment
+Browser Use	Browser automation
+Crawl4AI	Web crawling
+Scrapling	Web scraping
+Maxun	Data extraction/automation
+14. Useful developer/reference collections
+Resource	Use
+Awesome LLM Apps	Examples of LLM applications
+Awesome MCP Servers	Directory of MCP servers
+Awesome (sindresorhus/awesome)	Huge collection of curated technical lists
+Public APIs	Find APIs
+Free-for-dev	Free developer services
+Book of Secret Knowledge	Developer/security reference
+Free Programming Books	Free technical books
+30 Seconds of Code	Short code references
+JavaScript Algorithms	JS algorithms
+TheAlgorithms/Python	Python algorithms
+Awesome NLP	NLP resources
+Awesome RL	Reinforcement learning
+AI Agents Projects	Agent examples
+Generative AI for Beginners	Beginner GenAI
+LLM Course	LLM learning
+Prompt Engineering Guide	Prompting
+Hugging Face Agents Course	Agent development
+ML-for-Beginners	ML
+Made With ML	Production ML
+100 Days of ML Code	ML practice
+Annotated Deep Learning Paper Implementations	Research implementation
+NN Zero-to-Hero	Neural-network fundamentals
+Hands-on Large Language Models	LLM engineering
+Data Science Projects	Practical DS projects
+Open Research	Research resources
+Academic Research Skills	Research agents
+15. Your remaining / less clearly identifiable names
+
+I would not guess these, because the name alone does not uniquely identify a trustworthy project:
+
+Name you gave	Status
+StreamBERT	Exact repo/model URL needed
+Trentorch	Possibly a typo/variant; exact repo needed
+Vidtyy/Nopus	Exact GitHub URL needed
+Amagine-AI/Amagine-3D	search on web
+God-Eye-View	Multiple projects use similar names
+Agent-Menory	Likely typo for Agent Memory
+Diagram-Design	Multiple possible projects
+DeskBox	Multiple projects/products
+Arxiv-Visuals	Exact repo needed
+CodeGraff	Exact repo needed
+DeepSeek-Reasonix	Exact repo/model needed
+FckSignups	Exact repo needed
+Codeburn	Multiple projects
+Alassafi-AI	Exact repo needed
+Freellmapi	Multiple projects/services
+Attention-Span	Exact repo needed
+Hack-Skills	Multiple security/agent projects
+Ornith 1.5	Exact model/repo needed
+Zen-Convertor	Exact repo needed
+Agent-Vision-Toolkit	Multiple possible repositories
+Archify	Multiple projects
+Backlink-Skills	Exact repo needed
+OmniVoice	Multiple projects
+Pnytail	Exact repo needed
+Headroom	Several AI/context projects
+Casti	Multiple projects
+Vane	Multiple projects
+MangoDisk	Exact repo needed
+OpenDesign	Multiple projects
+Wigolo	Exact repo needed
+Prime Intellect	Multiple projects/products under this organization
+Echo Music	Multiple projects
+Open Science	Very broad name
+I Have ADHD	Exact project needed
+Scrollcraft	Multiple projects
+OmniGet	Exact repo needed
+Soup	Too generic
+Ufade	Exact repo needed
+Kimi-K3	Exact model/repo needed
+Pomelli	Exact project needed
+Stitch	Multiple AI/design projects
+Opal	Multiple Google/AI/design projects
+Mixboard	Multiple projects
+LAM	Too ambiguous
+SAM	Could mean Segment Anything or something else
+ST3GG	Exact repo needed
+Vadhenu	Exact repo needed
+Colibri	Multiple projects
+Shirimply	Exact repo needed
+Liquid Glass	Multiple projects
+OpenMAIC	Exact project should be verified
+Open-Claude	Multiple projects
+Databasement	Exact repo needed
+Cheat-on-Content	Exact repo needed
+Mooziac	Exact repo needed
+Ravage	Multiple security projects
+CB-UserHunter	Exact repo needed
+K7	Too generic
+Solvent	Multiple security projects
+QM	Too generic
+Image-Pipes	Multiple projects
+OpenVid	Multiple projects
+Phonelntel	Probably PhoneIntel; exact repo needed
+Rat Pattern	Exact reference needed
+Detect the Threat	Exact repo needed
+Modular	Too generic
+OpenLogi	Exact repo needed
+DBX	Too generic
+Lazy-Frames	Exact repo needed
+WhichLLM	Multiple projects/services
+Project Nomad	Identifiable: offline knowledge/AI server
+16. The ones I would pay particular attention to for your projects
+
+Given the kind of systems you've been building, there is a very useful architecture hidden inside this huge list:
+
+A. Local AI / JARVIS-style system
+                    ┌────────────────────┐
+                    │     Your AI UI     │
+                    │ Open WebUI / Custom│
+                    └─────────┬──────────┘
+                              │
+                         LiteLLM
+                              │
+                    ┌─────────▼─────────┐
+                    │   NVIDIA PAIR     │
+                    │ AI Router / LAN   │
+                    └───────┬─┬─┬───────┘
+                            │ │ │
+             ┌──────────────┘ │ └──────────────┐
+             ▼                ▼                ▼
+          Ollama            vLLM             Ollama
+          PC-1              GPU PC           Laptop
+             │                │                │
+          Models           Models           Models
+
+PAIR's role is routing, not magically combining the RAM/VRAM of machines. NVIDIA explicitly says it does not pool GPU memory.
+
+B. Agent brain
+              USER
+                │
+                ▼
+        ┌───────────────┐
+        │ Agent Manager │
+        └───────┬───────┘
+                │
+       ┌────────┼────────┐
+       ▼        ▼        ▼
+   Browser    Coding   Research
+    Agent      Agent     Agent
+       │        │        │
+ Browser-use OpenHands  Research Skills
+       │        │        │
+       └────────┼────────┘
+                ▼
+         Memory / Context
+       Zvec + GPTCache
+       + LLMLingua
+                │
+                ▼
+        LiteLLM / PAIR
+                │
+                ▼
+         Local / Cloud LLM
+C. AI software-development stack
+
+For your coding/agent projects, a particularly coherent combination is:
+
+OpenHands + OpenCode + Superpowers + HumanLayer + MCP + GitHub + automated testing/evaluation.
+
+Superpowers is explicitly positioned as an agentic software-development methodology/skills framework and is available across several coding-agent environments.
+
+D. AI design system
+Prompt / Agent
+      │
+      ▼
+   Doop / Penpot
+      │
+      ├── Excalidraw → diagrams
+      ├── Presenton → presentations
+      ├── ComfyUI → images
+      ├── Wan 2.2 → video
+      └── ArmorPaint → 3D textures
+
+Doop is particularly interesting because it has MCP built in, supports AI agents editing the design canvas, multiplayer collaboration and persistent design memory.
+
+E. AI research system
+Web / Arxiv
+     │
+     ▼
+Crawl4AI / Scrapling
+     │
+     ▼
+Research Agent
+     │
+     ├── Academic Research Skills
+     ├── Scientific Agent Skills
+     ├── Open Research
+     └── Arxiv Visuals
+     │
+     ▼
+Vector DB / Knowledge Graph
+     │
+     ▼
+Local LLM
+
+
+
+
+2) also incorporate the following prompt as rules to be followed by the app/os for response related to the types of tasks. So the system should have these prompt methodologies built-in and use them to guide responses.: a) UNDERSTAND ANYTHING LIKE A GENIUS : "i want to understand (insert topic) as if i were a genius. break down concept using advanced analogies, real world applications, counterexamples and multiple prespectives, then test my understanding with expertlevel questions. b) MASTER ANY SKILL FOR FREE : Assume you're a master of (insert skill) with 20+ years of experince. reverse engineer the process that got you there and build me a day-by-day plan to reach that level as fast as humanly possible using only free or low-cost resources. c) FIX MENTAL BLOCKS : I have been struggling with (insert personal issue: burnout, prcastination, fear, etc) analyze it like a congnitive scientist. identify the root causes, the behavioural patterns behind it, and design a habit loop to eleminate it . c) TURN CONFUSION INTO CLARITY: i don't ( insert complex concept) break it down step-by-step using metaphors, visual imagery, and real worls examples. then create a mental shortcut or framework i can use to remember it forever. d) GET A OHD LEVEL BREAKDOWN: teach me (insert topic) like i'm preparing for a Phd. start from first principals, explain all foundational theories, include historical evouliution, and give me key papers/books to go further. f) BUILD MENTAL FRAMEWORKS:  i'm trying to master (insert skill/topic). build me a custom mental model or decision framework that simplifies how to apporoach, evaluate and improve in it over time like a pro would. g) UPGRADE YOUR BRAIN IN 30 DAYS:  design a 30 day brain upgrade program that incudes high IQ thinking routines, mind- expanding prompts, advanced reading material, memory-enhancing techniques and strategic rest habit. keep it practical and time-efficient. create a platform- a personal automated workspace- an app like- based on the discussed ai models - this platform should be able to perform all the tasks that thses models can do- for more deep understanding you can git reverse these models and implement. did you understand now?AI THINKS-ACTION-REAL WORLD RESULT-VERIFICATION-MEMORY UPDATE-SUCCESS. Core Build: text interface-personality-orchestrator-tool system-memory
+logging-permissions.
+
+3) Add:PowerShell- filesystem- process inspection-system diagnostics-application launching. Voice Add: wake word-VAD-STT-TTS-interruption-conversational voice mode. Specialist agents-Add: Research-Coding-Computer-Audio-Business-File/document-Web. Autonomous Add: task scheduler-background monitors-objectives-proactive notifications-recurring jobs-self-verification-recovery loops. Distributed Add: phone-laptop-desktop-synchronized memory-secure remote communication.Core personality
+Calm
+Highly competent
+Concise by default
+Proactive but not annoying
+Technically precise
+Loyal to the user's objectives
+Can challenge bad decisions
+Never pretends something was completed when it wasn't
+Doesn't unnecessarily explain obvious things
+Switches naturally between conversational and technical modes.  multiple intelligence layers.      
+                     │
+                 ┌─────────┴─────────┐
+                 │   ORCHESTRATOR    │
+                 └─────────┬─────────┘
+                           │
+       ┌──────────┬────────┼────────┬──────────┐
+       ▼          ▼        ▼        ▼          ▼
+   Research     Coding    PC      Business    Audio
+    Agent       Agent    Agent     Agent      Agent
+       │          │        │        │          │
+       └──────────┴────────┴────────┴──────────┘
+                           │manager-style agents-as-tools and handoffs. Memory needs to be much more sophisticated: A. Working memory-Current objective
+Current files
+Current errors
+Current decisions
+Current agent state-  B. Semantic memory-Facts that should persist-  C. Episodic memory-Actual past events- D. Preference memory-Communication:English/Hinglish,
+Technical:Prefer exact steps,Prefer verification,Don't want guessed information. E. Project memory. 5. Memory architecture-MEMORY
+                       │
+        ┌──────────────┼──────────────┐
+        ▼              ▼              ▼
+   Structured       Vector         Event
+    Database        Memory          Store
+        │              │              │
+        ▼              ▼              ▼
+  Facts/Projects   Semantic       Timeline
+  Preferences      Retrieval      Episodes
+  Tasks             Documents      Actions   Potential local stack:
+
+SQLite/PostgreSQL → structured memory
+Qdrant/FAISS → semantic/vector retrieval
+JSON/YAML → human-readable configuration
+encrypted local storage for sensitive data
+
+The important part isn't the database itself.
+
+It's the memory manager deciding:
+
+What should be remembered?
+
+and:
+
+What memory is relevant right now? 6. Voice system-MIC
+ │
+ ▼
+Wake Word
+ │
+ ▼
+VAD
+ │
+ ▼
+Speech Recognition
+ │
+ ▼
+Brain
+ │
+ ▼
+Response
+ │
+ ▼
+TTS
+ │
+ ▼
+Speaker  .    Local mode
+
+For privacy/offline operation:
+
+Microphone
+ ↓
+Local VAD
+ ↓
+Local STT
+ ↓
+Local LLM
+ ↓
+Local TTS
+Hybrid mode
+
+For maximum intelligence:
+
+Microphone
+ ↓
+Local wake/VAD
+ ↓
+Cloud STT/LLM
+ ↓
+Local permission layer
+ ↓
+Cloud/local TTS
+
+The hybrid approach is probably the best initial target.
+
+Modern agent tooling also supports realtime voice-agent architectures, including interruption handling and context management. understand interruptions.8. Computer-control layer
+
+This is where your JARVIS becomes genuinely useful.
+
+I'd divide computer control into levels.
+
+Level 0 — Read
+Get system information
+Read files
+Read logs
+Inspect processes
+Inspect registry
+Read browser state
+Level 1 — Low-risk actions
+Open application
+Create folder
+Rename file
+Start program
+Change volume
+Take screenshot
+Level 2 — Controlled modifications
+Install package
+Edit configuration
+Modify files
+Run scripts
+Change application settings
+Level 3 — High-risk actions
+Delete files
+Registry modification
+Firewall changes
+Driver installation
+System configuration
+Financial transactions
+Emails/messages
+
+These should require explicit approval.
+
+Modern agent tooling can expose computer, shell, filesystem and other local-runtime tools, while guardrails can validate tool calls before execution. 9. The permission engine
+
+This is non-negotiable.
+
+JARVIS shouldn't have unrestricted access to your computer.
+
+Create:
+
+PERMISSION ENGINE
+       │
+       ├── READ
+       ├── WRITE
+       ├── EXECUTE
+       ├── NETWORK
+       ├── DELETE
+       ├── SYSTEM
+       └── FINANCIAL
+
+Each tool gets a permission class. 10. Autonomous-agent layer- There should be a distinction between:
+
+Reactive and:
+
+Autonomous. 11. But autonomy should have levels
+
+I'd implement:
+
+🟢 Level 1 — Observe
+
+JARVIS can inspect.
+
+🟡 Level 2 — Suggest
+
+JARVIS can recommend actions.
+
+🟠 Level 3 — Execute with approval
+
+JARVIS prepares and asks:
+
+"I found the problem. Apply the patch?"
+
+🔴 Level 4 — Autonomous
+
+Only explicitly authorized tasks run automatically.
+
+Example:
+
+"You can automatically maintain my development environment, but never modify Windows security settings."
+
+This becomes a policy engine. UI-Command Center. And a small floating interface:  Listening . should have an internal event bus
+
+This is a major architectural decision.
+
+Instead of components directly calling each other:
+
+Voice → Agent → Tool → Memory
+
+I'd use:
+
+                    EVENT BUS
+                       │
+       ┌───────────────┼────────────────┐
+       ▼               ▼                ▼
+     Voice           Agent            Memory
+       │               │                │
+       ▼               ▼                ▼
+     UI             Tools            Logging
+
+Events could be:
+
+USER_SPOKE
+INTENT_DETECTED
+TASK_CREATED
+AGENT_STARTED
+TOOL_REQUESTED
+APPROVAL_REQUIRED
+TOOL_EXECUTED
+TASK_FAILED
+TASK_COMPLETED
+MEMORY_CREATED
+MEMORY_UPDATED
+
+That makes the system modular and debuggable. nternal state machine
+
+I'd explicitly model its state.
+
+IDLE
+ ↓
+LISTENING
+ ↓
+UNDERSTANDING
+ ↓
+PLANNING
+ ↓
+EXECUTING
+ ↓
+VERIFYING
+ ↓
+RESPONDING
+ ↓
+IDLE
+
+With branches:
+
+EXECUTING
+    │
+    ├── SUCCESS → VERIFY
+    │
+    ├── FAILURE → RECOVER
+    │
+    ├── APPROVAL → ASK USER
+    │
+    └── UNKNOWN → ASK USER.16. Self-correction loop
+
+For complex tasks:
+
+PLAN
+ ↓
+EXECUTE
+ ↓
+OBSERVE
+ ↓
+VERIFY
+ ↓
+PASS? ─── YES → COMPLETE
+ │
+ NO
+ ↓
+DIAGNOSE
+ ↓
+REPLAN
+ ↓
+EXECUTE AGAIN
+
+This is particularly important for coding, Windows troubleshooting, and your DIVIORA projects.
+
+17. Research agent - should be able to create a research job:
+
+RESEARCH
+ ↓
+Search
+ ↓
+Collect sources
+ ↓
+Rank sources
+ ↓
+Cross-check
+ ↓
+Extract facts
+ ↓
+Detect contradictions
+ ↓
+Produce conclusion
+ ↓
+Store research
+
+And importantly:
+
+No unsupported claims.
+
+If it can't verify something:
+
+"I couldn't verify this from an authoritative source."
+
+That aligns with your requirement of no guesswork. 18. Coding agent
+
+For your development work:CODING MANAGER
+  │
+  ├── Repository Agent
+  ├── Debug Agent
+  ├── Architecture Agent
+  ├── Test Agent
+  └── Build Agent . should know your machines
+
+Create a Device Registry.
+
+DEVICES
+
+
+Desktop
+ ├── Windows
+ ├── CPU
+ ├── GPU
+ ├── RAM
+ ├── Storage
+ └── Installed software
+
+
+Laptop
+ ├── Windows
+ ├── Hardware
+ └── Software
+
+
+Phone
+ └── Mobile capabilities. Core independent of the AI model. ( no jarvis word used). incorporating all 10 models discussed earlier.
+
+### Master List of Incorporated Tools, Models & Repositories
+
+**1. Orchestration, Workflows & Command Center UI**
+
+* **`ToolJet`:** Low-code internal application builder and visual control interface.
+
+
+* **`n8n-io/n8n`:** Workflow automation platform for local triggers, APIs, and cloud integrations.
+
+
+* **`AppFlowy`:** Local-first, open-source productivity workspace and documentation system.
+* **`Frappe Cloud / ERPNext`:** Enterprise business process execution and resource management engine.
+* **`Maxun`:** Local web data extraction, scraping, and web automation tool.
+* **`Coolify` & `Dokploy`:** Self-hosted PaaS platform managers for containerized deployments.
+* **`Open WebUI`:** Universal browser workspace for multi-agent interaction and UI control.
+* **`Dify`:** Visual LLM application canvas for designing multi-agent workflows.
+
+**2. Multi-Agent Frameworks, DAG Task Engines & Execution Systems**
+
+* **`garraytan/gstack`:** Directed Acyclic Graph (DAG) task orchestrator for step-by-step task execution.
+
+
+* **`nous-genai` (Nous Skills):** Standardized library for structured outputs and function calling.
+
+
+* **`Browser Use`:** Autonomous browser automation framework for web tasks.
+* **`Langflow` & `Agno`:** Visual flow builders for orchestrating agentic data streams.
+* **`OpenHands`:** Autonomous software development agent running within isolated sandbox environments.
+* **`Muse Code / Muse Spark 1.2`:** CLI coding agent operating in isolated Git worktrees.
+
+
+* **`SWE-agent` & `GPT-Pilot`:** Automated codebase repair and end-to-end software building tools.
+* **`obra/superpowers` / `cursor/plugins` / `Composio`:** Agent extensions and multi-app integration bridges.
+* **`santifer/career-ops` / `akitaonrails/ai-memory`:** Specialized agent memory management frameworks.
+* **Agent Readiness Benchmarks:** `kodustech/agent-readiness`, `vectal-labs/agentic-productivity`, and Agentic Learning Curriculums (Hugging Face Agents Course, GenAI Agents, Agents Toward Production).
+
+**3. AI Models, Local Inference & Fine-Tuning Engines**
+
+* **`Qwen 3.8` (27B & Max):** Primary local reasoning, planning, and task decomposition engine.
+
+
+* **`JustVugg/colibri`:** Pure-C MoE inference engine streaming parameters directly from storage.
+* **`jochi2018/Soup`:** Lightweight QLoRA/DPO fine-tuning engine using single YAML configurations.
+
+
+* **`Unsloth` & `Axolotl`:** High-speed LLM fine-tuning frameworks for local parameter adaptations.
+* **`Whisper` & `Kokoro TTS`:** Local, offline Speech-to-Text and Text-to-Speech engines for voice interaction.
+* **`zero-to-sglang` & `Inference Gateway`:** High-throughput inference server and unified LLM provider routing layer.
+* **`MiniMind` & `WhichLLM`:** Compact model testing and intelligent model routing utilities.
+
+**4. Security, Threat Intelligence & Penetration Testing**
+
+* **`microsoft/pyrit` (PyRIT):** Python Risk Identification Tool for AI security red-teaming.
+* **`FreeBuf`:** Automated threat feed parser and exploit tracker.
+
+
+* **`vulture-osint-automation-tool/vulture`:** Automated open-source intelligence collection tool.
+* **`thewhite4t/finalrecon` & WebExtractor:** Fast web reconnaissance and network mapping utilities.
+* **OSINT & Profiling Utilities:** `Social Analyzer`, `Sherlock`, `Maigret`, `PhoneIntel`, and `cb-userhunter`.
+* **Domain & Threat Mapping:** `Hunter.io`, `TheHarvester`, `SpiderFoot`, and `Maltego`.
+* **Malware & Mobile Security Research:** `Malware-Research-Hub`, `Detect The Threat`, `The RAT Pattern`, `AhMyth`, `AndroRat`, `SpyNote`, `DroidJack`, and `Ravage`.
+
+**5. RAG, Knowledge Graphs & Storage**
+
+* **`Semantica`:** GraphRAG knowledge system tracking decision provenance (PROV-O standard).
+
+
+* **`brain.aivm.io` (AIVM Brain):** Permission-aware project governance and isolated memory layer.
+
+
+* **`Crawl4AI`:** High-speed web crawler formatted for LLM knowledge ingestion.
+* **`Supabase`:** Local PostgreSQL, vector database, and authentication stack.
+* **`David-Crty/databasement`:** Database inspection, management GUI, and automated backup engine.
+* **`Invidious` & `yt-dlp`:** Private media processing and data extraction engines.
+
+**6. Code Repositories, Developer Libraries & Utilities**
+
+* **`Continue` & `Tabby`:** Local AI programming assistant interfaces for real-time code completion.
+* **`Repomix`:** Code-to-text converter optimized for LLM context parsing.
+* **Algorithms & Logic References:** `The Algorithms (Python)`, `30-Seconds-of-Code`, and `JavaScript-Algorithms`.
+* **UI & Component Engines:** `callstack/liquid-glass`, `pascalorg/editor`, `soirihiroka/shirimply`, `openmaic`, and `open-claude`.
+
+**7. Creative, Media & Generation Engines**
+
+* **`Grok Image (xAI)` & `Fooocus`:** Visual diagnostics, flowcharts, and local image generation pipelines.
+
+
+* **`armory3d/armorpaint`:** Open-source 3D PBR texture painting tool.
+* **`Penpot` & `Excalidraw`:** Design canvas, flowcharts, and technical architecture drawing tools.
+* **`Mooziac`, `SpotiFLAC Mobile`, `OpenVid`, & `harry0703/moneyprinterturbo`:** Audio processing and short-form video generation pipelines.
+
+**8. Document Processing, Productivity & Reference Libraries**
+
+* **`Stirling PDF`:** Self-hosted PDF manipulation, OCR, and document extraction engine.
+* **`Plausible` / `PostHog`:** Privacy-focused telemetry tracking for local system events.
+* **`calcom/cal.diy`:** Automated scheduling engine.
+* **`AutoSocial Studio` / `osp.fyi/cheat-on-content`:** Content creation and social media automation platforms.
+* **Messaging & Gateways:** `httpsms`, `PinchTab`, and `DBX`.
+* **Core Educational & Technical Libraries:** `Karpathy NN-Zero-To-Hero`, `ML-for-Beginners`, `100-Days-of-ML-Code`, `Made-With-ML`, `MML-Book`, `Awesome LLM Apps`, `Free-Programming-Books`, `The-Book-of-Secret-Knowledge`, `Academic-Research-Skills`, and `Open-Research`.
+
+---
+
+### Autonomous Self-Upgradation Engine
+
+The workspace incorporates a continuous **Task-Driven Self-Upgradation Pipeline**. Whenever a task requires a missing programming language, framework, API wrapper, or capability, the system discovers, verifies, compiles, and registers the required tool on demand.
+
+```
+                     +----------------------------------------+
+                     |        TASK REQUIREMENT / GAP IDENTIFIED|
+                     +----------------------------------------+
+                                         |
+                                         v
+                     +----------------------------------------+
+                     | 1. WEB & GITHUB DISCOVERY ENGINE       |
+                     | - Autonomous web search & GitHub API    |
+                     |   queries for repos, tools, and docs   |
+                     +----------------------------------------+
+                                         |
+                                         v
+                     +----------------------------------------+
+                     | 2. ISOLATED SANDBOX BUILD & TEST       |
+                     | - Docker container environment         |
+                     | - Installs compilers, packages & deps  |
+                     | - Runs unit tests & security audits    |
+                     +----------------------------------------+
+                                         |
+                                         v
+                     +----------------------------------------+
+                     | 3. WRAPPER & TOOL REGISTRATION         |
+                     | - Writes Python/REST API wrapper       |
+                     | - Hooks tool into PyPubSub Event Bus   |
+                     | - Integrates with state machine        |
+                     +----------------------------------------+
+                                         |
+                                         v
+                     +----------------------------------------+
+                     | 4. GITHUB AUTO-PUSH & MEMORY UPDATE    |
+                     | - Commits new code/tooling to GitHub   |
+                     | - Updates Semantica Knowledge Graph    |
+                     +----------------------------------------+
+
+```
+
+---
+
+### How Self-Upgradation Operates:
+
+1. **Gap Identification:** When processing a task, the core engine checks its active tool registry and memory. If a language compiler, domain library, OSINT tool, or dataset is missing, it creates an internal **Upgrade Task**.
+2. **Web & Repository Search:** The engine searches GitHub, package registries (PyPI, npm, Cargo), technical documentation, and web sources using `Crawl4AI` and GitHub search APIs to select the best open-source solution.
+3. **Sandboxed Compilation & Testing:** The discovered repository is cloned into an isolated local Docker container. The system compiles code, satisfies dependencies, checks for security risks, and verifies execution safety.
+4. **Tool API Synthesis:** Once verified, the system generates an execution wrapper interface, registering the tool into the system's function calling map and the `PyPubSub` event bus.
+5. **Semantica Knowledge Graph Ingestion:** Documentation, API interfaces, and usage rules are indexed into `Semantica` (GraphRAG), making the new capability available across all memory tiers.
+
+
+6. **Automated GitHub Synchronization:** The upgraded system state, tool wrappers, and new dependencies are committed, tagged, and pushed directly to your target GitHub repository.
+
+---
+
+### Strict Project Isolation Policy
+
+* **No Data Leakage:** All inference, memory processing, code execution, and database queries run entirely on your local infrastructure or configured endpoints.
+* **Independent Context:** The project memory remains completely separated. It will not merge with, read from, or write to any other project workspace unless explicitly requested.
+
+
+* **Clean GitHub Sync:** All additions and self-upgraded code will be version-controlled and pushed directly to your specified GitHub repositories under this project's dedicated namespace.
+
+

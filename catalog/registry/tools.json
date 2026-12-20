@@ -1,17 +1,52 @@
 {
-  "ollama": {
-    "name": "ollama",
-    "url": "https://github.com/ollama/ollama",
-    "added": 1790954334.5683527,
+  "agency-agents": {
+    "name": "agency-agents",
+    "url": "https://github.com/agency-agents/agency-agents",
+    "path": "ai_workspace\\tools\\agency-agents",
     "status": "cloned",
-    "path": "ai_workspace\\tools\\ollama"
+    "added": 1791875105.2865882
   },
-  "Technical-Writing-Resources": {
-    "name": "Technical-Writing-Resources",
-    "url": "https://github.com/CynthiaPeter/Technical-Writing-Resources",
-    "added": 1791093279.3980434,
+  "anthropic-cookbook": {
+    "name": "anthropic-cookbook",
+    "url": "https://github.com/anthropics/anthropic-cookbook",
+    "added": 1791194222.3645353,
     "status": "cloned",
-    "path": "ai_workspace\\tools\\Technical-Writing-Resources"
+    "path": "ai_workspace\\tools\\anthropic-cookbook"
+  },
+  "autoresearch": {
+    "name": "autoresearch",
+    "url": "https://github.com/karpathy/autoresearch",
+    "added": 1791094152.0305629,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\autoresearch"
+  },
+  "browser-use": {
+    "name": "browser-use",
+    "url": "https://github.com/browser-use/browser-use",
+    "added": 1791107489.2432988,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\browser-use"
+  },
+  "claude-skills": {
+    "name": "claude-skills",
+    "url": "https://github.com/claude-skills/claude-skills",
+    "path": "ai_workspace\\tools\\claude-skills",
+    "status": "cloned",
+    "added": 1791875105.2879
+  },
+  "Compositor": {
+    "name": "Compositor",
+    "url": "https://github.com/robbietilton/Compositor",
+    "added": 1791094318.4051216,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\Compositor"
+  },
+  "crawl4ai": {
+    "name": "crawl4ai",
+    "url": "https://github.com/unclecode/crawl4ai",
+    "added": 1791107497.2076197,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\crawl4ai"
   },
   "humanizer": {
     "name": "humanizer",
@@ -19,20 +54,6 @@
     "added": 1791093456.6091502,
     "status": "cloned",
     "path": "ai_workspace\\tools\\humanizer"
-  },
-  "wwwreverse.com": {
-    "name": "wwwreverse.com",
-    "url": "https://www.gitreverse.com/",
-    "added": 1791093522.5995648,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\wwwreverse.com"
-  },
-  "JEV-Paper-Radar": {
-    "name": "JEV-Paper-Radar",
-    "url": "https://github.com/Eliot5566/JEV-Paper-Radar",
-    "added": 1791093943.3522718,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\JEV-Paper-Radar"
   },
   "hypit": {
     "name": "hypit",
@@ -48,40 +69,12 @@
     "status": "cloned",
     "path": "ai_workspace\\tools\\impeccable"
   },
-  "autoresearch": {
-    "name": "autoresearch",
-    "url": "https://github.com/karpathy/autoresearch",
-    "added": 1791094152.0305629,
+  "JEV-Paper-Radar": {
+    "name": "JEV-Paper-Radar",
+    "url": "https://github.com/Eliot5566/JEV-Paper-Radar",
+    "added": 1791093943.3522718,
     "status": "cloned",
-    "path": "ai_workspace\\tools\\autoresearch"
-  },
-  "motion-web": {
-    "name": "motion-web",
-    "url": "https://github.com/feitangyuan/motion-web",
-    "added": 1791094256.8148968,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\motion-web"
-  },
-  "Compositor": {
-    "name": "Compositor",
-    "url": "https://github.com/robbietilton/Compositor",
-    "added": 1791094318.4051216,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\Compositor"
-  },
-  "orca": {
-    "name": "orca",
-    "url": "https://github.com/stablyai/orca",
-    "added": 1791094343.560458,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\orca"
-  },
-  "OmniChar": {
-    "name": "OmniChar",
-    "url": "https://github.com/omnichar/OmniChar",
-    "added": 1791094408.7601974,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\OmniChar"
+    "path": "ai_workspace\\tools\\JEV-Paper-Radar"
   },
   "langchain": {
     "name": "langchain",
@@ -97,12 +90,19 @@
     "status": "cloned",
     "path": "ai_workspace\\tools\\langflow"
   },
-  "Prompt-Engineering-Guide": {
-    "name": "Prompt-Engineering-Guide",
-    "url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
-    "added": 1791107475.210692,
+  "motion-web": {
+    "name": "motion-web",
+    "url": "https://github.com/feitangyuan/motion-web",
+    "added": 1791094256.8148968,
     "status": "cloned",
-    "path": "ai_workspace\\tools\\Prompt-Engineering-Guide"
+    "path": "ai_workspace\\tools\\motion-web"
+  },
+  "n8n": {
+    "name": "n8n",
+    "url": "https://github.com/n8n-io/n8n",
+    "added": 1791208153.6866167,
+    "status": "registered",
+    "path": null
   },
   "nn-zero-to-hero": {
     "name": "nn-zero-to-hero",
@@ -111,6 +111,20 @@
     "status": "cloned",
     "path": "ai_workspace\\tools\\nn-zero-to-hero"
   },
+  "ollama": {
+    "name": "ollama",
+    "url": "https://github.com/ollama/ollama",
+    "added": 1790954334.5683527,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\ollama"
+  },
+  "OmniChar": {
+    "name": "OmniChar",
+    "url": "https://github.com/omnichar/OmniChar",
+    "added": 1791094408.7601974,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\OmniChar"
+  },
   "OpenHands": {
     "name": "OpenHands",
     "url": "https://github.com/All-Hands-AI/OpenHands",
@@ -118,19 +132,19 @@
     "status": "cloned",
     "path": "ai_workspace\\tools\\OpenHands"
   },
-  "browser-use": {
-    "name": "browser-use",
-    "url": "https://github.com/browser-use/browser-use",
-    "added": 1791107489.2432988,
+  "orca": {
+    "name": "orca",
+    "url": "https://github.com/stablyai/orca",
+    "added": 1791094343.560458,
     "status": "cloned",
-    "path": "ai_workspace\\tools\\browser-use"
+    "path": "ai_workspace\\tools\\orca"
   },
-  "crawl4ai": {
-    "name": "crawl4ai",
-    "url": "https://github.com/unclecode/crawl4ai",
-    "added": 1791107497.2076197,
+  "Prompt-Engineering-Guide": {
+    "name": "Prompt-Engineering-Guide",
+    "url": "https://github.com/dair-ai/Prompt-Engineering-Guide",
+    "added": 1791107475.210692,
     "status": "cloned",
-    "path": "ai_workspace\\tools\\crawl4ai"
+    "path": "ai_workspace\\tools\\Prompt-Engineering-Guide"
   },
   "superpowers": {
     "name": "superpowers",
@@ -139,6 +153,20 @@
     "status": "cloned",
     "path": "ai_workspace\\tools\\superpowers"
   },
+  "Technical-Writing-Resources": {
+    "name": "Technical-Writing-Resources",
+    "url": "https://github.com/CynthiaPeter/Technical-Writing-Resources",
+    "added": 1791093279.3980434,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\Technical-Writing-Resources"
+  },
+  "wwwreverse.com": {
+    "name": "wwwreverse.com",
+    "url": "https://www.gitreverse.com/",
+    "added": 1791093522.5995648,
+    "status": "cloned",
+    "path": "ai_workspace\\tools\\wwwreverse.com"
+  },
   "humanlayer-skills": {
     "name": "humanlayer-skills",
     "url": "https://github.com/humanlayer/humanlayer-skills",
@@ -146,19 +174,5 @@
     "status": "registered",
     "path": null,
     "clone_error": "Cloning into 'ai_workspace\\tools\\humanlayer-skills'...\nremote: Repository not found.\nfatal: repository 'https://github.com/humanlayer/humanlayer-skills/' not found\n"
-  },
-  "anthropic-cookbook": {
-    "name": "anthropic-cookbook",
-    "url": "https://github.com/anthropics/anthropic-cookbook",
-    "added": 1791194222.3645353,
-    "status": "cloned",
-    "path": "ai_workspace\\tools\\anthropic-cookbook"
-  },
-  "n8n": {
-    "name": "n8n",
-    "url": "https://github.com/n8n-io/n8n",
-    "added": 1791208153.6866167,
-    "status": "registered",
-    "path": null
   }
 }

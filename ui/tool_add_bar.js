@@ -1,1 +1,1 @@
-(function(){'use strict';/* disabled - UI layout reverted */})();
+/* disabled - logic moved to inline script */

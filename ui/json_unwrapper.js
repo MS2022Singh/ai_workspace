@@ -1,98 +1,79 @@
-
 (function() {
   'use strict';
 
-  // Keys to try when unwrapping a JSON response object
-  const RESPONSE_KEYS = ['response', 'result', 'report', 'output', 'storyboard', 'content', 'text', 'message', 'answer', 'data'];
-
-  function unwrap(value) {
-    if (value == null) return value;
-
-    // If it's a JSON string that parses to an object, recurse
-    if (typeof value === 'string') {
-      const t = value.trim();
-      if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']'))) {
-        try {
-          const parsed = JSON.parse(t);
-          if (typeof parsed === 'object') return unwrap(parsed);
-        } catch (e) { /* not JSON, return as-is */ }
+  function extractFromJson(raw) {
+    if (!raw) return null;
+    var s = String(raw);
+    if (s.indexOf('"response"') === -1 && s.indexOf('"result"') === -1) return null;
+    var keys = ['response','result','report','code','output','storyboard','debate','text','message'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      // Match "key":"..." allowing escaped quotes
+      var re = new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"');
+      var m = s.match(re);
+      if (m && m[1] && m[1].length > 5) {
+        try { return JSON.parse('"' + m[1] + '"'); }
+        catch(e) { return m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"'); }
       }
-      return value;
     }
-
-    // If it's an object, try known keys
-    if (typeof value === 'object') {
-      // Filter out internal metadata
-      const obj = { ...value };
-      delete obj.mode_used;
-      delete obj.rag_context_used;
-      delete obj.context_chars;
-      delete obj.status;
-
-      for (const k of RESPONSE_KEYS) {
-        if (obj[k] != null && obj[k] !== '') {
-          return unwrap(obj[k]);
-        }
-      }
-
-      // If nothing matched but there's exactly one remaining key, use it
-      const keys = Object.keys(obj);
-      if (keys.length === 1) return unwrap(obj[keys[0]]);
-
-      return JSON.stringify(obj, null, 2);
-    }
-
-    return String(value);
+    return null;
   }
 
-  function cleanBoxes() {
-    const selectors = [
-      '.output-box', '.result-box', '.response-box', '.report-box',
-      '[class*="output"]', '[class*="result"]', '[class*="response"]'
-    ];
-    selectors.forEach(sel => {
-      document.querySelectorAll(sel).forEach(box => {
-        if (box.dataset.wsUnwrapped) return;
-        const txt = (box.innerText || '').trim();
-        if (!txt) return;
-        if (!txt.startsWith('{')) return;
-
-        try {
-          const parsed = JSON.parse(txt);
-          const clean = unwrap(parsed);
-          if (typeof clean === 'string' && clean !== txt) {
-            box.innerText = clean;
-            box.dataset.wsUnwrapped = '1';
-            console.log('[WS-UNWRAP] Cleaned JSON → text');
-          }
-        } catch (e) { /* not JSON */ }
-      });
+  function unwrapAll() {
+    // Grab every element that might hold text
+    var candidates = document.querySelectorAll(
+      'pre, code, div, span, p, td'
+    );
+    var count = 0;
+    candidates.forEach(function(el) {
+      if (el.dataset.wsUnwrapped) return;
+      var txt = el.textContent || '';
+      // Only look at elements whose text STARTS with {"response" or similar
+      var trimmed = txt.trim();
+      if (trimmed.length < 40) return;
+      if (trimmed.indexOf('{"') === 0 && trimmed.indexOf('"response"') > 0) {
+        var clean = extractFromJson(trimmed);
+        if (clean) {
+          el.textContent = clean;
+          el.dataset.wsUnwrapped = '1';
+          count++;
+        }
+      } else if (txt.indexOf('{"response"') > 0 && txt.indexOf('{"response"') < txt.length - 100) {
+        // Embedded JSON within longer text - preserve the prefix
+        var idx = txt.indexOf('{"response"');
+        var prefix = txt.substring(0, idx).trim();
+        var clean2 = extractFromJson(txt.substring(idx));
+        if (clean2) {
+          el.textContent = (prefix ? prefix + '\n\n' : '') + clean2;
+          el.dataset.wsUnwrapped = '1';
+          count++;
+        }
+      }
     });
+    if (count > 0) console.log('[unwrap] cleaned ' + count + ' element(s)');
   }
 
-  // Hook fetch to unwrap automatically
-  const _fetch = window.fetch;
-  window.fetch = async function(...args) {
-    const res = await _fetch.apply(this, args);
-    const url = String(args[0] || '');
-    if (url.includes('/api/')) {
-      try {
-        const clone = res.clone();
-        const data = await clone.json();
-        if (data && typeof data === 'object' && !data.image && !Array.isArray(data)) {
-          // In case caller reads it as JSON, leave as-is; we handle display
-        }
-      } catch(e) { /* not json */ }
-    }
-    return res;
+  // Debounced - only run after DOM changes, never in a loop
+  var pending = null;
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function() {
+      pending = null;
+      try { unwrapAll(); } catch(e) { console.warn('[unwrap]', e); }
+    }, 400);
+  }
+
+  var origFetch = window.fetch;
+  window.fetch = function() {
+    var p = origFetch.apply(this, arguments);
+    p.then(function() { setTimeout(schedule, 100); setTimeout(schedule, 800); });
+    return p;
   };
 
-  const obs = new MutationObserver(() => setTimeout(cleanBoxes, 300));
   function boot() {
-    obs.observe(document.body, { childList: true, subtree: true });
-    setTimeout(cleanBoxes, 800);
-    setInterval(cleanBoxes, 2000); // periodic sweep
-    console.log('[WS] JSON unwrapper active');
+    setTimeout(schedule, 300);
+    setTimeout(schedule, 1200);
+    console.log('[WS] JSON unwrapper v4 active');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
