@@ -132,7 +132,8 @@ def health_check():
 def global_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"status": "error", "output": str(exc)})
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+_cors = [o.strip() for o in os.environ.get("AIWS_CORS_ORIGINS", "").split(",") if o.strip()] or ["http://localhost:8000", "http://127.0.0.1:8000"]
+app.add_middleware(CORSMiddleware, allow_origins=_cors, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 os.makedirs("ui", exist_ok=True)
 os.makedirs("workspace_downloads", exist_ok=True)
@@ -241,6 +242,9 @@ def get_devices():
 
 @app.post("/api/computer")
 def computer_cmd(payload: dict):
+    perms = get_permissions()
+    if not perms.get("execute", False):
+        return {"status": "denied", "output": "Permission Denied. Enable Allow Command Execution in the Permission Policy tab to run host commands."}
     res = subprocess.run(payload.get("command", "dir"), shell=True, capture_output=True, text=True)
     return {"status": "ok", "output": res.stdout + res.stderr}
 

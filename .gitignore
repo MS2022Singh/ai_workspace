@@ -7,3 +7,20 @@ dist/
 build/
 .jdk17/
 .jdk21/
+
+# --- runtime/build artifacts ---
+dist/
+build/
+venv/
+.venv/
+backend/.venv/
+.jdk17/
+.jdk21/
+__pycache__/
+*.pyc
+workspace_downloads/
+storage_outputs/
+memory/vector/
+data/chroma_db/
+*.db
+*.log

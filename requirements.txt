@@ -1,2 +1,25 @@
-fastapi
-uvicorn
+﻿# --- Web server ---
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+python-multipart>=0.0.6
+pydantic>=2.0.0
+httpx>=0.27.0
+
+# --- Local LLM + RAG (fully local / offline) ---
+litellm>=1.40.0
+chromadb>=0.4.22
+sentence-transformers>=2.2.2
+
+# --- System / networking ---
+requests>=2.31.0
+psutil>=5.9.0
+PyPubSub>=4.0.3
+
+# --- Documents, media, scraping ---
+pillow>=10.0.0
+fpdf2>=2.7.0
+python-docx>=0.8.11
+pypdf>=3.10.0
+beautifulsoup4>=4.12.0
+trafilatura>=1.6.0
+imageio-ffmpeg>=0.4.9
