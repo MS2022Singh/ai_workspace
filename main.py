@@ -265,9 +265,6 @@ def scrape(payload: dict): return {"status": "ok", "output": generate_response(f
 @app.get("/")
 def root(): return FileResponse("ui/index.html")
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
 
 @app.get("/api/tools")
 def get_tools():
@@ -503,3 +500,55 @@ async def security_scan(payload: dict):
         return {"result": f"Recon queued for: {target}\n\nAvailable tools (install to activate):\n- subfinder (subdomain discovery)\n- nmap (port scan)\n- theHarvester (email/domain OSINT)\n- sherlock (username search)\n- spiderfoot (automated OSINT)\n\nTo activate, install: pip install sherlock-project theHarvester"}
     return {"result": f"Scan type '{scan_type}' queued for {target}"}
 
+
+
+# === WEB-GROUNDED ANSWERS (optional, permission-gated, privacy-hardened) =====
+# Added by aiws_web_browse.ps1. Outbound web access runs ONLY when the user's
+# permissions.json 'network' flag is true; the app stays fully local otherwise.
+# Privacy and SSRF protections live in core/web/browse.py.
+@app.post("/api/web/search")
+async def web_search_api(payload: dict):
+    perms = get_permissions()
+    if not perms.get("network", False):
+        return {"status": "denied", "results": [],
+                "error": "Permission Denied. Enable 'Allow Network Access' in the Permission Policy tab."}
+    try:
+        from core.web.browse import search as _web_search
+    except Exception as e:
+        return {"status": "error", "results": [], "error": "Web module unavailable: %s" % e}
+    q = (payload.get("query") or payload.get("q") or "").strip()
+    k = int(payload.get("k", 5) or 5)
+    return {"status": "ok", "query": q, "results": _web_search(q, k)}
+
+
+@app.post("/api/web/answer")
+async def web_answer(payload: dict):
+    perms = get_permissions()
+    if not perms.get("network", False):
+        return {"status": "denied", "grounded": False, "sources": [],
+                "answer": "Permission Denied. Enable 'Allow Network Access' in the Permission Policy tab to use web browsing."}
+    query = (payload.get("query") or payload.get("prompt") or payload.get("message") or "").strip()
+    if not query:
+        return {"status": "error", "grounded": False, "sources": [], "answer": "No query provided."}
+    try:
+        from core.web.browse import gather_context
+    except Exception as e:
+        return {"status": "error", "grounded": False, "sources": [], "answer": "Web module unavailable: %s" % e}
+    k = int(payload.get("k", 5) or 5)
+    ctx = gather_context(query, k=k)
+    if not ctx["context"].strip():
+        return {"status": "ok", "grounded": False, "sources": [], "backend": ctx["backend"],
+                "answer": "No usable web sources were found (search backend: %s). Try rephrasing, or answer without the web." % ctx["backend"]}
+    system = ("You are the AI Workspace OS. Answer the user's question USING ONLY the "
+              "numbered web sources provided. Cite sources inline as [1], [2]. If the sources "
+              "do not contain the answer, say so plainly - do NOT invent facts.")
+    grounded = ("Question: %s\n\nWEB SOURCES:\n%s\n\nAnswer the question grounded in the sources "
+                "above, with inline [n] citations." % (query, ctx["context"]))
+    answer = generate_response(grounded, system_prompt=system, mode="default")
+    return {"status": "ok", "grounded": True, "backend": ctx["backend"],
+            "sources": ctx["sources"], "answer": answer}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)
