@@ -585,6 +585,38 @@ async def bugs_scan(payload: dict = None):
         return {"status": "error", "issues_detected": 0, "issues_eliminated": 0, "details": ["Bug detector unavailable: %s" % e]}
 
 
+# === LLM MODEL STATUS / SWITCHER (local; auto-selects best installed by default) =====
+# The engine already picks the best installed Ollama model per task; this surfaces
+# that choice and lets the user pin one. A pin is an in-process AIWS_LLM_MODEL that
+# select_model() reads per call, so it takes effect on the next generation. Empty /
+# "auto" clears the pin and restores automatic best-fit selection. Stays local.
+def _model_snapshot():
+    from core.llm.engine import get_status
+    st = get_status()
+    st["status"] = "ok"
+    st["pinned"] = os.environ.get("AIWS_LLM_MODEL") or None
+    return st
+
+@app.get("/api/model")
+def get_model():
+    try:
+        return _model_snapshot()
+    except Exception as e:
+        return {"status": "error", "reachable": False, "installed_models": [], "pinned": None, "msg": str(e)}
+
+@app.post("/api/model")
+def set_model(payload: dict):
+    model = (payload.get("model") or "").strip()
+    try:
+        if not model or model.lower() == "auto":
+            os.environ.pop("AIWS_LLM_MODEL", None)
+        else:
+            os.environ["AIWS_LLM_MODEL"] = model
+        return _model_snapshot()
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)

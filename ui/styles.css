@@ -186,6 +186,7 @@ select option{background:var(--solid)}
   background:linear-gradient(0deg,rgba(14,22,40,.55),rgba(14,22,40,0))}
 .composer .iconbtn{width:44px;height:44px;flex:0 0 auto;border-radius:11px;background:var(--panel);
   border:1px solid var(--line);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:1.3rem}
+.composer .iconbtn svg{width:19px;height:19px}
 .composer input{flex:1;padding:14px 16px}
 
 /* permissions */
@@ -257,6 +258,18 @@ select option{background:var(--solid)}
 .modal label{font-size:.76rem;color:var(--muted);display:block;margin:10px 0 5px}
 .modal input{width:100%}
 .modal .actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+
+.iconbtn.on{background:rgba(56,189,248,.18)!important;border-color:rgba(56,189,248,.45)!important;color:var(--sky)!important}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(8,14,28,.45);margin-bottom:6px}
+.mrow:hover{background:rgba(56,189,248,.12)}
+.mrow.sel{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.12)}
+.mrow .nm{flex:1;min-width:0;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .badge{font-size:.62rem;padding:2px 8px;border-radius:999px;background:rgba(52,211,153,.16);color:var(--good)}
+.msg .sources{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.msg .sources .lbl{font-size:.64rem;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);margin-bottom:3px}
+.msg .sources a{display:block;font-size:.76rem;color:var(--sky-2);text-decoration:none;padding:2px 0}
+.msg .sources a:hover{text-decoration:underline}
 
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:60;
   background:var(--solid);border:1px solid var(--line-2);border-radius:12px;padding:12px 18px;

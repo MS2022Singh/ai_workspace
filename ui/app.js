@@ -114,13 +114,30 @@
     m.innerHTML = `<span class="who">${esc(who)}</span><p>${esc(text)}</p>`;
     chat.appendChild(m); chat.scrollTop = chat.scrollHeight; return m;
   }
+  let ground = false;
+  $("ground-toggle").onclick = () => {
+    ground = !ground; $("ground-toggle").classList.toggle("on", ground);
+    toast(ground ? "Web grounding ON — answers cite sources (needs Network permission)" : "Web grounding OFF");
+  };
   async function sendChat() {
     const inp = $("user-input"), text = inp.value.trim(); if (!text) return;
     addMsg(text, "user", "You"); inp.value = "";
-    const load = addMsg("Processing…", "system", "System"); setBusy("Orchestrating"); logEvent("chat", text.slice(0, 40));
+    const load = addMsg("Processing…", "system", "System"); setBusy(ground ? "Web-grounded" : "Orchestrating"); logEvent("chat", text.slice(0, 40));
     try {
-      const d = await api.post("/api/orchestrate", { prompt: text });
-      load.remove(); addMsg(d.response || d.message || d.output || "Done.", "system", "Orchestrator");
+      if (ground) {
+        const d = await api.post("/api/web/answer", { query: text });
+        load.remove();
+        const m = addMsg(d.answer || "No answer.", "system", d.grounded ? "Grounded" : "Orchestrator");
+        if (d.sources && d.sources.length) {
+          const s = document.createElement("div"); s.className = "sources";
+          s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">[${esc(x.n)}] ${esc(x.title || x.url)}</a>`).join("");
+          m.appendChild(s);
+        }
+        if (d.status === "denied") switchTab("permissions");
+      } else {
+        const d = await api.post("/api/orchestrate", { prompt: text });
+        load.remove(); addMsg(d.response || d.message || d.output || "Done.", "system", "Orchestrator");
+      }
     } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
     finally { clearBusy(); }
   }
@@ -374,6 +391,28 @@
     BG().setTheme(next); refreshThemeName(); logEvent("theme", next);
   };
 
+  // ---------- model switcher (local Ollama; Auto = best installed) ----------
+  const mov = $("model-overlay");
+  let modelData = null;
+  const shortM = (s) => (s || "").replace(/^ollama\//, "") || "model";
+  function paintModelPill() {
+    const d = modelData || {};
+    $("model-name").textContent = !d.reachable ? "LLM · offline" : (d.pinned ? shortM(d.pinned) : "Auto · " + shortM(d.selected_default || ""));
+  }
+  async function loadModel() { try { modelData = await api.get("/api/model"); } catch (e) { modelData = { reachable: false }; } paintModelPill(); }
+  function renderModelList() {
+    const d = modelData || {}, installed = d.installed_models || [], cur = d.pinned || null, list = $("model-list");
+    let html = `<div class="mrow ${!cur ? "sel" : ""}" data-m="auto"><span class="nm">Auto — best installed${d.selected_default ? " · " + esc(shortM(d.selected_default)) : ""}</span>${!cur ? '<span class="badge">active</span>' : ""}</div>`;
+    html += installed.map((m) => { const sm = shortM(m), sel = cur && (cur === m || cur === sm); return `<div class="mrow ${sel ? "sel" : ""}" data-m="${esc(m)}"><span class="nm">${esc(sm)}</span>${sel ? '<span class="badge">active</span>' : ""}</div>`; }).join("");
+    if (!installed.length) html += '<p class="faint" style="padding:8px">No local models detected. Start Ollama and pull a model (e.g. ollama pull llama3.2:3b).</p>';
+    list.innerHTML = html;
+    list.querySelectorAll(".mrow").forEach((r) => r.onclick = async () => {
+      try { modelData = await api.post("/api/model", { model: r.dataset.m }); paintModelPill(); logEvent("model", r.dataset.m === "auto" ? "auto" : shortM(r.dataset.m)); renderModelList(); mov.classList.remove("show"); }
+      catch (e) { toast("Model switch failed"); }
+    });
+  }
+  $("model-btn").onclick = async () => { await loadModel(); renderModelList(); mov.classList.add("show"); };
+
   // ---------- command palette ----------
   const pov = $("palette-overlay"), pin = $("palette-input"), pres = $("palette-results");
   let psel = 0, pfiltered = FLAT.slice();
@@ -401,7 +440,7 @@
   // ---------- global hotkeys ----------
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
-    else if (e.key === "Escape") { closePalette(); $("save-overlay").classList.remove("show"); }
+    else if (e.key === "Escape") { closePalette(); $("save-overlay").classList.remove("show"); $("model-overlay").classList.remove("show"); }
     else if (e.key === "F1") { e.preventDefault(); toast("Panels: ⌘K palette · toggle themes top-right · permissions gate all outbound actions."); }
   });
   [...document.querySelectorAll(".overlay")].forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) o.classList.remove("show"); }));
@@ -412,6 +451,7 @@
   // ---------- boot ----------
   refreshThemeName();
   loadPermissions();
+  loadModel();
   pollDevices(); pollHealth();
   setInterval(pollDevices, 3000);
   setInterval(pollHealth, 6000);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=7">
+<link rel="stylesheet" href="/ui/styles.css?v=9">
 </head>
 <body>
 
@@ -66,6 +66,7 @@
       <div class="title"><svg id="title-ic"><use href="#ic-chat"/></svg><span id="title-txt">Interaction &amp; Chat</span></div>
       <div class="spacer"></div>
       <button class="searchbtn" id="open-palette"><svg><use href="#ic-search"/></svg><span>Search panels</span><kbd id="kbd-k">⌘K</kbd></button>
+      <button class="pill" id="model-btn" title="Inference model"><svg><use href="#ic-cpu"/></svg><span id="model-name">Model</span></button>
       <button class="pill theme" id="theme-btn"><svg><use href="#ic-sparkle"/></svg><span id="theme-name">Neural</span></button>
       <button class="pill conn" id="conn-pill"><span class="dot"></span><span id="conn-txt">Backend · checking</span></button>
     </header>
@@ -80,6 +81,7 @@
         <div class="composer">
           <button class="iconbtn" id="chat-upload-btn" title="Attach">+</button>
           <input type="file" id="chat-file-uploader" hidden>
+          <button class="iconbtn" id="ground-toggle" title="Ground answers with web sources (needs Network permission)"><svg><use href="#ic-globe"/></svg></button>
           <input type="text" id="user-input" placeholder="Enter command or task — Enter to execute…" autocomplete="off">
           <button class="btn primary" id="send-btn"><svg><use href="#ic-send"/></svg>Send</button>
         </div>
@@ -344,10 +346,19 @@
   </div>
 </div>
 
+<!-- model picker -->
+<div class="overlay" id="model-overlay">
+  <div class="modal">
+    <h3>Inference model</h3>
+    <p class="faint" style="font-size:.78rem;margin:-6px 0 12px">Local Ollama models. “Auto” picks the best installed model for each task. Stays on-device.</p>
+    <div id="model-list" class="feed" style="max-height:48vh"></div>
+  </div>
+</div>
+
 <div class="drawer-scrim" id="scrim"></div>
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=8"></script>
+<script src="/ui/app.js?v=9"></script>
 </body>
 </html>
