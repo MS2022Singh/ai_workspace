@@ -1,217 +1,330 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Workspace OS v5.0</title>
-    <link rel="stylesheet" href="/ui/styles.css?v=6">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI Workspace OS</title>
+<link rel="stylesheet" href="/ui/styles.css?v=7">
 </head>
 <body>
-    <div class="app-container">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h1 class="logo">AI WORKSPACE OS</h1>
-                <div class="status-indicator"><span class="dot connected"></span> Connected</div>
-            </div>
-            <nav class="nav-menu" id="nav-menu">
-                <a href="#" class="nav-item active" data-tab="chat">1. Interaction & Chat</a>
-                <a href="#" class="nav-item" data-tab="discussion">2. Discussion Stream</a>
-                <a href="#" class="nav-item" data-tab="research">3. Research Agent</a>
-                <a href="#" class="nav-item" data-tab="coding">4. Coding Agent</a>
-                <a href="#" class="nav-item" data-tab="computer">5. Computer Control</a>
-                <a href="#" class="nav-item" data-tab="files">6. File & Document</a>
-                <a href="#" class="nav-item" data-tab="image">7. Image Studio</a>
-                <a href="#" class="nav-item" data-tab="video">8. Video Studio</a>
-                <a href="#" class="nav-item" data-tab="audio">9. Audio Engine</a>
-                <a href="#" class="nav-item" data-tab="business">10. Business & ERP</a>
-                <a href="#" class="nav-item" data-tab="web">11. Web & Scraping</a>
-                <a href="#" class="nav-item" data-tab="memory">12. Memory & Knowledge</a>
-                <a href="#" class="nav-item" data-tab="toolhub">13. Tool Hub & Registry</a>
-                <a href="#" class="nav-item" data-tab="workflow">14. Workflow & DAG</a>
-                <a href="#" class="nav-item" data-tab="security">15. Security & OSINT</a>
-                <a href="#" class="nav-item" data-tab="permissions">16. Permission Policy</a>
-            </nav>
-            <div class="sidebar-footer"><div class="settings">Autonomy: 1 | Methodology: Auto</div></div>
-        </aside>
 
-        <main class="main-content">
-            <header class="top-bar"><div class="top-bar-title" id="current-tab-title">1. Interaction & Chat</div></header>
+<!-- icon sprite -->
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="ic-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="ic-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="ic-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+<symbol id="ic-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="ic-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+<symbol id="ic-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="ic-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></symbol>
+<symbol id="ic-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/></symbol>
+<symbol id="ic-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.7-2.7 2.3-2.3z"/></symbol>
+<symbol id="ic-workflow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a2 2 0 0 1 2 2v7"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="ic-cmd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3z"/></symbol>
+<symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></symbol>
+<symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="ic-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+<symbol id="ic-robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 2h8"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></symbol>
+<symbol id="ic-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+<symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="ic-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+</defs></svg>
 
-            <!-- 1. CHAT -->
-            <div class="tab-content active" id="tab-chat">
-                <div class="chat-container" id="chat-container">
-                    <div class="message system">
-                        <span class="sender">ORCHESTRATOR AGENT</span>
-                        <p>Welcome to AI Workspace OS v5.0. All systems are operational.</p>
-                    </div>
-                </div>
-                <footer class="input-area">
-                    <button class="upload-btn" id="chat-upload-btn" title="Upload">+</button>
-                    <input type="file" id="chat-file-uploader" style="display:none;">
-                    <input type="text" id="user-input" placeholder="Enter command or task... Press Enter to execute." autocomplete="off">
-                    <button id="send-btn">Send</button>
-                </footer>
-            </div>
-
-            <!-- 3. RESEARCH -->
-            <div class="tab-content" id="tab-research">
-                <div class="panel-content">
-                    <h2>Research Agent</h2>
-                    <div class="toolbar">
-                        <input type="text" id="research-input" placeholder="Enter research topic or hypothesis..." class="full-width-input">
-                        <button id="research-btn" class="primary-btn">Start Research</button>
-                        <button id="download-research-btn" class="secondary-btn" disabled>Download Report</button>
-                    </div>
-                    <div class="split-view">
-                        <div class="left-pane">
-                            <h3>Sources</h3>
-                            <div id="research-sources" class="source-list"><p class="text-muted">Sources will appear here.</p></div>
-                        </div>
-                        <div class="right-pane">
-                            <h3>Findings</h3>
-                            <div id="research-output" class="output-box"><p class="text-muted">Research findings will appear here.</p></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. CODING -->
-            <div class="tab-content" id="tab-coding">
-                <div class="panel-content">
-                    <h2>Coding Agent</h2>
-                    <div class="toolbar">
-                        <input type="text" id="coding-input" placeholder="Describe what code to generate..." class="full-width-input">
-                        <button id="coding-btn" class="primary-btn">Generate Code</button>
-                        <button id="download-code-btn" class="secondary-btn" disabled>Download .py</button>
-                    </div>
-                    <textarea id="coding-output" class="code-editor" placeholder="Generated code will appear here..."></textarea>
-                </div>
-            </div>
-
-            <!-- 6. FILES -->
-            <div class="tab-content" id="tab-files">
-                <div class="panel-content">
-                    <h2>File & Document Studio</h2>
-                    <div class="toolbar">
-                        <input type="file" id="file-uploader" style="display: none;">
-                        <button id="upload-btn" class="primary-btn">Upload File</button>
-                        <select id="convert-format" class="secondary-btn">
-                            <option value="pdf">PDF</option>
-                            <option value="docx">DOCX</option>
-                        </select>
-                        <button id="convert-btn" class="secondary-btn">Convert</button>
-                        <button id="compress-btn" class="secondary-btn">Compress</button>
-                        <button id="download-file-btn" class="secondary-btn" disabled>Download Result</button>
-                    </div>
-                    <div class="file-drop-zone" id="drop-zone">
-                        <p>Drag & Drop files here, or use the upload button.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 7. IMAGE STUDIO -->
-            <div class="tab-content" id="tab-image">
-                <div class="panel-content">
-                    <h2>Image Studio</h2>
-                    <div class="toolbar">
-                        <input type="text" id="image-input" placeholder="Describe the image..." class="full-width-input">
-                        <button id="image-btn" class="primary-btn">Generate</button>
-                    </div>
-                    <!-- IMAGE EDITING TOOLS -->
-                    <div class="editing-toolbar">
-                        <button class="tool-btn">Crop</button>
-                        <button class="tool-btn">Resize</button>
-                        <button class="tool-btn">Rotate</button>
-                        <button class="tool-btn">Filter</button>
-                        <button class="tool-btn">Layers</button>
-                        <button id="download-image-btn" class="secondary-btn" disabled>Export Image</button>
-                    </div>
-                    <div class="canvas-area" id="image-output">
-                        <p class="text-muted">Generated images will appear here.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 8. VIDEO STUDIO -->
-            <div class="tab-content" id="tab-video">
-                <div class="panel-content">
-                    <h2>Video Studio</h2>
-                    <div class="toolbar">
-                        <input type="text" id="video-input" placeholder="Describe the video..." class="full-width-input">
-                        <button id="video-btn" class="primary-btn">Generate</button>
-                    </div>
-                    <!-- VIDEO EDITING TOOLS -->
-                    <div class="editing-toolbar">
-                        <button class="tool-btn">Trim</button>
-                        <button class="tool-btn">Subtitles</button>
-                        <button class="tool-btn">Transitions</button>
-                        <button id="download-video-btn" class="secondary-btn" disabled>Export Video</button>
-                    </div>
-                    <div class="timeline">
-                        <div class="timeline-track">Audio Track 1</div>
-                        <div class="timeline-track">Video Track 1</div>
-                    </div>
-                    <div class="canvas-area" id="video-output">
-                        <p class="text-muted">Video preview will appear here.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 11. WEB & SCRAPING -->
-            <div class="tab-content" id="tab-web">
-                <div class="panel-content">
-                    <h2>Web & Scraping</h2>
-                    <div class="toolbar">
-                        <input type="text" id="scrape-url" placeholder="Enter URL to scrape..." class="full-width-input">
-                        <button id="scrape-btn" class="primary-btn">Scrape</button>
-                    </div>
-                    <div class="output-box" id="scrape-output">
-                        <p class="text-muted">Scraped data will appear here.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 13. TOOL HUB -->
-            <div class="tab-content" id="tab-toolhub">
-                <div class="panel-content">
-                    <h2>Tool Hub & Registry</h2>
-                    <button id="scan-tools-btn" class="primary-btn">Scan & Load Tools</button>
-                    <div id="tool-list" class="tool-grid">
-                        <p class="text-muted">Click "Scan & Load Tools" to populate the registry.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Placeholders for remaining tabs -->
-            <div class="tab-content" id="tab-discussion"><div class="panel-content"><h2>Discussion Stream</h2><div class="output-box"><p class="text-muted">Multi-agent debates will appear here.</p></div></div></div>
-            <div class="tab-content" id="tab-computer"><div class="panel-content"><h2>Computer Control</h2><div class="control-grid"><div class="control-card"><h3>System Actions</h3><button class="secondary-btn">Screenshot</button><button class="secondary-btn">List Processes</button></div></div></div></div>
-            <div class="tab-content" id="tab-audio"><div class="panel-content"><h2>Audio Engine</h2><p class="text-muted">Audio processing module.</p></div></div>
-            <div class="tab-content" id="tab-business"><div class="panel-content"><h2>Business & ERP</h2><p class="text-muted">Business operations module.</p></div></div>
-            <div class="tab-content" id="tab-memory"><div class="panel-content"><h2>Memory & Knowledge</h2><p class="text-muted">Memory database module.</p></div></div>
-            <div class="tab-content" id="tab-workflow"><div class="panel-content"><h2>Workflow & DAG</h2><p class="text-muted">Workflow builder module.</p></div></div>
-            <div class="tab-content" id="tab-security"><div class="panel-content"><h2>Security & OSINT</h2><p class="text-muted">Security analysis module.</p></div></div>
-            <div class="tab-content" id="tab-permissions">
-                <div class="panel-content">
-                    <h2>Permission Policy Engine</h2>
-                    <button id="save-perms-btn" class="primary-btn" style="margin-bottom: 15px;">Save Policy</button>
-                    <div class="permission-item"><span>Allow Network Access</span><label class="switch"><input type="checkbox" id="perm-network"><span class="slider"></span></label></div>
-                    <div class="permission-item"><span>Allow File Deletion</span><label class="switch"><input type="checkbox" id="perm-delete"><span class="slider"></span></label></div>
-                    <div class="permission-item"><span>Allow System Execution</span><label class="switch"><input type="checkbox" id="perm-execute"><span class="slider"></span></label></div>
-                </div>
-            </div>
-        </main>
-
-        <aside class="right-panel">
-            <div class="panel-box">
-                <h3>🛠️ System Status</h3>
-                <div class="state-grid"><span>State:</span> <strong id="sys-state">IDLE</strong><span>Event:</span> <strong id="sys-event">None</strong></div>
-            </div>
-            <div class="panel-box">
-                <h3>⚡ Quick Actions</h3>
-                <button id="test-connection">Test Connection</button>
-            </div>
-        </aside>
+<div class="app" id="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark"><svg><use href="#ic-bolt"/></svg></div>
+      <div><h1>AI Workspace OS</h1><small>Diviora · Command Center</small></div>
     </div>
-    <script src="/ui/app.js?v=6"></script>
+    <div class="local-badge">
+      <svg><use href="#ic-shield"/></svg>
+      <div><b>Local-only</b><span>Nothing leaves this device without permission</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <span class="chip"><kbd id="foot-palette">⌘K</kbd> palette</span>
+      <span class="chip"><kbd>F1</kbd> help</span>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="topbar">
+      <button class="hamb" id="hamb" aria-label="Menu"><svg><use href="#ic-menu"/></svg></button>
+      <div class="title"><svg id="title-ic"><use href="#ic-chat"/></svg><span id="title-txt">Interaction &amp; Chat</span></div>
+      <div class="spacer"></div>
+      <button class="searchbtn" id="open-palette"><svg><use href="#ic-search"/></svg><span>Search panels</span><kbd id="kbd-k">⌘K</kbd></button>
+      <button class="pill theme" id="theme-btn"><svg><use href="#ic-sparkle"/></svg><span id="theme-name">Neural</span></button>
+      <button class="pill conn" id="conn-pill"><span class="dot"></span><span id="conn-txt">Backend · checking</span></button>
+    </header>
+
+    <div class="panels" id="panels">
+
+      <!-- 1 CHAT -->
+      <section class="panel active" id="tab-chat">
+        <div class="chat-scroll" id="chat-container">
+          <div class="msg system"><span class="who">Orchestrator</span><p>Welcome to AI Workspace OS. Every outbound capability is OFF until you permit it in <b>Permission Policy</b>. Type a command below to begin.</p></div>
+        </div>
+        <div class="composer">
+          <button class="iconbtn" id="chat-upload-btn" title="Attach">+</button>
+          <input type="file" id="chat-file-uploader" hidden>
+          <input type="text" id="user-input" placeholder="Enter command or task — Enter to execute…" autocomplete="off">
+          <button class="btn primary" id="send-btn"><svg><use href="#ic-send"/></svg>Send</button>
+        </div>
+      </section>
+
+      <!-- 2 DISCUSSION -->
+      <section class="panel" id="tab-discussion">
+        <h2 class="ph"><small>Multi-agent debate</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="discussion-input" placeholder="Topic for a 3-agent debate…">
+          <button class="btn primary" id="discussion-btn">Start Debate</button>
+        </div></div>
+        <div class="out" id="discussion-output"><p class="muted">Agent debate transcript will appear here.</p></div>
+      </section>
+
+      <!-- 3 RESEARCH -->
+      <section class="panel" id="tab-research">
+        <h2 class="ph"><small>Deep research agent</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="research-input" placeholder="Research topic or hypothesis…">
+          <button class="btn primary" id="research-btn">Start Research</button>
+          <button class="btn ghost" id="research-save-btn" disabled><svg><use href="#ic-download"/></svg>Save Report</button>
+        </div></div>
+        <div class="split">
+          <div class="card"><h3><svg><use href="#ic-search"/></svg>Sources</h3><div id="research-sources"><p class="faint">Sources will appear here.</p></div></div>
+          <div class="card"><h3><svg><use href="#ic-brain"/></svg>Findings</h3><div class="out" id="research-output"><p class="muted">Findings will appear here.</p></div></div>
+        </div>
+      </section>
+
+      <!-- 4 CODING -->
+      <section class="panel" id="tab-coding">
+        <h2 class="ph"><small>Coding agent</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="coding-input" placeholder="Describe the code to generate…">
+          <button class="btn primary" id="coding-btn">Generate</button>
+          <button class="btn ghost" id="coding-save-btn" disabled><svg><use href="#ic-download"/></svg>Save .py</button>
+        </div></div>
+        <textarea class="out code-area" id="coding-output" placeholder="Generated code will appear here…"></textarea>
+      </section>
+
+      <!-- 5 COMPUTER -->
+      <section class="panel" id="tab-computer">
+        <h2 class="ph"><small>Host control · requires Execute permission</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="computer-input" placeholder="Shell command to run on host…">
+          <button class="btn primary" id="computer-run-btn">Run</button>
+        </div>
+        <p class="faint" style="margin-top:10px;font-size:.76rem">Blocked unless “Allow System Execution” is ON in Permission Policy.</p></div>
+        <div class="out"><pre id="computer-output" class="muted">Command output will appear here.</pre></div>
+      </section>
+
+      <!-- 6 FILES -->
+      <section class="panel" id="tab-files">
+        <h2 class="ph"><small>File &amp; document studio</small></h2>
+        <div class="card"><div class="row">
+          <input type="file" id="file-uploader" hidden>
+          <button class="btn primary" id="upload-btn">Upload File</button>
+          <select id="convert-format" class="btn ghost"><option value="pdf">PDF</option><option value="docx">DOCX</option></select>
+          <button class="btn ghost" id="convert-btn">Convert</button>
+          <button class="btn ghost" id="compress-btn">Compress</button>
+          <button class="btn ghost" id="download-file-btn" disabled><svg><use href="#ic-download"/></svg>Download</button>
+        </div></div>
+        <div class="dropzone" id="drop-zone"><p>Drag &amp; drop files here, or use Upload.</p></div>
+      </section>
+
+      <!-- 7 IMAGE -->
+      <section class="panel" id="tab-image">
+        <h2 class="ph"><small>Image studio</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="image-input" placeholder="Describe the image…">
+          <button class="btn primary" id="image-btn">Generate</button>
+        </div>
+        <div class="editbar" style="margin-top:12px">
+          <button class="btn ghost sm" onclick="imageTool('Crop')">Crop</button>
+          <button class="btn ghost sm" onclick="imageTool('Resize')">Resize</button>
+          <button class="btn ghost sm" onclick="imageTool('Rotate')">Rotate</button>
+          <button class="btn ghost sm" onclick="imageTool('Filter')">Filter</button>
+          <button class="btn ghost sm" id="download-image-btn" disabled>Export</button>
+        </div></div>
+        <div class="canvas-out" id="image-output"><p class="muted">Generated image will appear here.</p></div>
+      </section>
+
+      <!-- 8 VIDEO -->
+      <section class="panel" id="tab-video">
+        <h2 class="ph"><small>Video studio</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="video-input" placeholder="Describe the video…">
+          <button class="btn primary" id="video-btn">Generate</button>
+        </div>
+        <div class="editbar" style="margin-top:12px">
+          <button class="btn ghost sm" onclick="videoTool('Trim')">Trim</button>
+          <button class="btn ghost sm" onclick="videoTool('Subtitles')">Subtitles</button>
+          <button class="btn ghost sm" onclick="videoTool('Transitions')">Transitions</button>
+          <button class="btn ghost sm" id="download-video-btn" disabled>Export</button>
+        </div>
+        <div class="timeline" style="margin-top:12px"><div class="track">Audio Track 1</div><div class="track">Video Track 1</div></div></div>
+        <div class="canvas-out" id="video-output"><p class="muted">Video preview will appear here.</p></div>
+      </section>
+
+      <!-- 9 AUDIO -->
+      <section class="panel" id="tab-audio">
+        <h2 class="ph"><small>Audio engine</small></h2>
+        <div class="split">
+          <div class="card"><h3><svg><use href="#ic-audio"/></svg>Transcribe</h3>
+            <input type="file" id="audio-uploader" accept="audio/*" style="width:100%">
+            <button class="btn primary" id="audio-transcribe-btn" style="margin-top:10px">Transcribe</button>
+            <div class="out" id="audio-transcript" style="margin-top:12px;min-height:80px"><p class="muted">Transcript appears here.</p></div>
+          </div>
+          <div class="card"><h3><svg><use href="#ic-audio"/></svg>Text to Speech</h3>
+            <textarea id="tts-text" placeholder="Text to synthesize…" style="width:100%;min-height:90px"></textarea>
+            <button class="btn primary" id="tts-btn" style="margin-top:10px">Synthesize</button>
+            <div class="out" id="tts-output" style="margin-top:12px;min-height:60px"><p class="muted">Speech result appears here.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 BUSINESS -->
+      <section class="panel" id="tab-business">
+        <h2 class="ph"><small>Business &amp; ERP</small></h2>
+        <div class="card"><h3><svg><use href="#ic-briefcase"/></svg>Invoice Generator</h3>
+          <div class="row"><input class="grow" id="invoice-client" placeholder="Client name"></div>
+          <div class="row" style="margin-top:10px">
+            <input class="grow" id="invoice-desc" placeholder="Item description">
+            <input id="invoice-qty" type="number" placeholder="Qty" style="width:90px">
+            <input id="invoice-rate" type="number" placeholder="Rate" style="width:110px">
+            <button class="btn primary" id="invoice-gen-btn">Generate</button>
+          </div>
+        </div>
+        <div class="out" id="invoice-output"><p class="muted">Invoice will appear here.</p></div>
+      </section>
+
+      <!-- 11 WEB -->
+      <section class="panel" id="tab-web">
+        <h2 class="ph"><small>Web &amp; scraping · requires Network permission</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="scrape-url" placeholder="https://example.com to scrape…">
+          <button class="btn primary" id="scrape-btn">Scrape</button>
+        </div></div>
+        <div class="out" id="scrape-output"><p class="muted">Scraped data will appear here.</p></div>
+      </section>
+
+      <!-- 12 MEMORY -->
+      <section class="panel" id="tab-memory">
+        <h2 class="ph"><small>Memory &amp; knowledge · <span id="mem-count">0</span> stored</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="memory-input" placeholder="Add a memory…">
+          <button class="btn primary" id="memory-add-btn">Add</button>
+          <button class="btn ghost" id="memory-refresh-btn">Refresh</button>
+        </div></div>
+        <div class="tilegrid" id="memory-list"><p class="muted">No memories yet.</p></div>
+      </section>
+
+      <!-- 13 TOOLHUB -->
+      <section class="panel" id="tab-toolhub">
+        <h2 class="ph"><small>Tool hub &amp; registry</small></h2>
+        <div class="card"><button class="btn primary" id="scan-tools-btn"><svg><use href="#ic-wrench"/></svg>Scan &amp; Load Tools</button></div>
+        <div class="tilegrid" id="tool-list"><p class="muted">Click “Scan &amp; Load Tools” to populate the registry.</p></div>
+      </section>
+
+      <!-- 14 WORKFLOW -->
+      <section class="panel" id="tab-workflow">
+        <h2 class="ph"><small>Workflow &amp; DAG</small></h2>
+        <div class="card"><button class="btn primary" id="workflow-refresh-btn"><svg><use href="#ic-workflow"/></svg>Load Workflows</button></div>
+        <div class="tilegrid" id="workflow-list"><p class="muted">No workflows loaded.</p></div>
+      </section>
+
+      <!-- 15 SECURITY -->
+      <section class="panel" id="tab-security">
+        <h2 class="ph"><small>Security &amp; OSINT</small></h2>
+        <div class="card"><div class="row">
+          <input class="grow" id="security-target" placeholder="Target (domain / IP / file)…">
+          <select id="security-type" class="btn ghost"><option value="recon">Recon</option><option value="vuln">Vulnerability</option><option value="osint">OSINT</option></select>
+          <button class="btn primary" id="security-scan-btn">Scan</button>
+        </div></div>
+        <div class="out"><pre id="security-output" class="muted">Scan results will appear here.</pre></div>
+      </section>
+
+      <!-- 16 PERMISSIONS -->
+      <section class="panel" id="tab-permissions">
+        <h2 class="ph"><small>Permission policy engine</small></h2>
+        <div class="perm-item"><div class="pi-txt"><b>Allow Network Access</b><span>Outbound web, scraping, remote APIs</span></div>
+          <label class="switch"><input type="checkbox" id="perm-network"><span class="slider"></span></label></div>
+        <div class="perm-item"><div class="pi-txt"><b>Allow File Deletion</b><span>Remove files from the workspace</span></div>
+          <label class="switch"><input type="checkbox" id="perm-delete"><span class="slider"></span></label></div>
+        <div class="perm-item"><div class="pi-txt"><b>Allow System Execution</b><span>Run host shell commands (Computer Control)</span></div>
+          <label class="switch"><input type="checkbox" id="perm-execute"><span class="slider"></span></label></div>
+        <div><button class="btn primary" id="save-perms-btn"><svg><use href="#ic-check"/></svg>Save Policy</button></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= RIGHT RAIL ================= -->
+  <aside class="rail">
+    <div class="box"><h4><svg><use href="#ic-cpu"/></svg>System Status</h4>
+      <div class="statline"><span>State</span><b id="sys-state">IDLE</b></div>
+      <div class="statline"><span>Event</span><b id="sys-event">None</b></div>
+      <div class="statline"><span>OS</span><b id="sys-os">—</b></div>
+      <div class="statline"><span>CPU</span><b id="sys-cpu">—</b></div>
+      <div class="meter"><i id="cpu-meter"></i></div>
+      <div class="statline" style="margin-top:8px"><span>RAM</span><b id="sys-ram">—</b></div>
+      <div class="meter"><i id="ram-meter"></i></div>
+    </div>
+    <div class="box"><h4><svg><use href="#ic-shield"/></svg>Permissions</h4>
+      <div class="pdot warn" id="pdot-network"><span class="d"></span>Network</div>
+      <div class="pdot" id="pdot-delete"><span class="d"></span>File deletion</div>
+      <div class="pdot" id="pdot-execute"><span class="d"></span>System execution</div>
+    </div>
+    <div class="box"><h4><svg><use href="#ic-robot"/></svg>Agent Roster</h4>
+      <div class="agent"><div class="av"><svg><use href="#ic-robot"/></svg></div><div class="nm"><b>Orchestrator</b><span>Routing tasks</span></div><span class="st work">live</span></div>
+      <div class="agent"><div class="av"><svg><use href="#ic-search"/></svg></div><div class="nm"><b>Research Analyst</b><span>Idle — awaiting task</span></div><span class="st idle">idle</span></div>
+      <div class="agent"><div class="av"><svg><use href="#ic-code"/></svg></div><div class="nm"><b>Coding Agent</b><span>Ready</span></div><span class="st idle">idle</span></div>
+      <div class="agent"><div class="av"><svg><use href="#ic-shield"/></svg></div><div class="nm"><b>Reality Checker</b><span>Validating outputs</span></div><span class="st done">on</span></div>
+    </div>
+    <div class="box"><h4><svg><use href="#ic-activity"/></svg>Event Feed</h4>
+      <div class="feed" id="event-feed"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- command palette -->
+<div class="overlay" id="palette-overlay">
+  <div class="palette">
+    <input id="palette-input" placeholder="Jump to a panel or action…" autocomplete="off">
+    <div class="presults" id="palette-results"></div>
+  </div>
+</div>
+
+<!-- save modal -->
+<div class="overlay" id="save-overlay">
+  <div class="modal">
+    <h3>Save to workspace</h3>
+    <label>Filename</label><input id="save-filename" value="untitled.txt">
+    <label>Subfolder (optional)</label><input id="save-subfolder" placeholder="e.g. reports">
+    <div class="actions">
+      <button class="btn ghost" id="save-browser-btn">Download</button>
+      <button class="btn ghost" id="save-close">Cancel</button>
+      <button class="btn primary" id="save-confirm-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-scrim" id="scrim"></div>
+<div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
+
+<script src="/ui/living-bg.js?v=1"></script>
+<script src="/ui/app.js?v=7"></script>
 </body>
 </html>

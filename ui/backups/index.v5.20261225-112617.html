@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workspace OS v5.0</title>
+    <link rel="stylesheet" href="/ui/styles.css?v=6">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">AI WORKSPACE OS</h1>
+                <div class="status-indicator"><span class="dot connected"></span> Connected</div>
+            </div>
+            <nav class="nav-menu" id="nav-menu">
+                <a href="#" class="nav-item active" data-tab="chat">1. Interaction & Chat</a>
+                <a href="#" class="nav-item" data-tab="discussion">2. Discussion Stream</a>
+                <a href="#" class="nav-item" data-tab="research">3. Research Agent</a>
+                <a href="#" class="nav-item" data-tab="coding">4. Coding Agent</a>
+                <a href="#" class="nav-item" data-tab="computer">5. Computer Control</a>
+                <a href="#" class="nav-item" data-tab="files">6. File & Document</a>
+                <a href="#" class="nav-item" data-tab="image">7. Image Studio</a>
+                <a href="#" class="nav-item" data-tab="video">8. Video Studio</a>
+                <a href="#" class="nav-item" data-tab="audio">9. Audio Engine</a>
+                <a href="#" class="nav-item" data-tab="business">10. Business & ERP</a>
+                <a href="#" class="nav-item" data-tab="web">11. Web & Scraping</a>
+                <a href="#" class="nav-item" data-tab="memory">12. Memory & Knowledge</a>
+                <a href="#" class="nav-item" data-tab="toolhub">13. Tool Hub & Registry</a>
+                <a href="#" class="nav-item" data-tab="workflow">14. Workflow & DAG</a>
+                <a href="#" class="nav-item" data-tab="security">15. Security & OSINT</a>
+                <a href="#" class="nav-item" data-tab="permissions">16. Permission Policy</a>
+            </nav>
+            <div class="sidebar-footer"><div class="settings">Autonomy: 1 | Methodology: Auto</div></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar"><div class="top-bar-title" id="current-tab-title">1. Interaction & Chat</div></header>
+
+            <!-- 1. CHAT -->
+            <div class="tab-content active" id="tab-chat">
+                <div class="chat-container" id="chat-container">
+                    <div class="message system">
+                        <span class="sender">ORCHESTRATOR AGENT</span>
+                        <p>Welcome to AI Workspace OS v5.0. All systems are operational.</p>
+                    </div>
+                </div>
+                <footer class="input-area">
+                    <button class="upload-btn" id="chat-upload-btn" title="Upload">+</button>
+                    <input type="file" id="chat-file-uploader" style="display:none;">
+                    <input type="text" id="user-input" placeholder="Enter command or task... Press Enter to execute." autocomplete="off">
+                    <button id="send-btn">Send</button>
+                </footer>
+            </div>
+
+            <!-- 3. RESEARCH -->
+            <div class="tab-content" id="tab-research">
+                <div class="panel-content">
+                    <h2>Research Agent</h2>
+                    <div class="toolbar">
+                        <input type="text" id="research-input" placeholder="Enter research topic or hypothesis..." class="full-width-input">
+                        <button id="research-btn" class="primary-btn">Start Research</button>
+                        <button id="download-research-btn" class="secondary-btn" disabled>Download Report</button>
+                    </div>
+                    <div class="split-view">
+                        <div class="left-pane">
+                            <h3>Sources</h3>
+                            <div id="research-sources" class="source-list"><p class="text-muted">Sources will appear here.</p></div>
+                        </div>
+                        <div class="right-pane">
+                            <h3>Findings</h3>
+                            <div id="research-output" class="output-box"><p class="text-muted">Research findings will appear here.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. CODING -->
+            <div class="tab-content" id="tab-coding">
+                <div class="panel-content">
+                    <h2>Coding Agent</h2>
+                    <div class="toolbar">
+                        <input type="text" id="coding-input" placeholder="Describe what code to generate..." class="full-width-input">
+                        <button id="coding-btn" class="primary-btn">Generate Code</button>
+                        <button id="download-code-btn" class="secondary-btn" disabled>Download .py</button>
+                    </div>
+                    <textarea id="coding-output" class="code-editor" placeholder="Generated code will appear here..."></textarea>
+                </div>
+            </div>
+
+            <!-- 6. FILES -->
+            <div class="tab-content" id="tab-files">
+                <div class="panel-content">
+                    <h2>File & Document Studio</h2>
+                    <div class="toolbar">
+                        <input type="file" id="file-uploader" style="display: none;">
+                        <button id="upload-btn" class="primary-btn">Upload File</button>
+                        <select id="convert-format" class="secondary-btn">
+                            <option value="pdf">PDF</option>
+                            <option value="docx">DOCX</option>
+                        </select>
+                        <button id="convert-btn" class="secondary-btn">Convert</button>
+                        <button id="compress-btn" class="secondary-btn">Compress</button>
+                        <button id="download-file-btn" class="secondary-btn" disabled>Download Result</button>
+                    </div>
+                    <div class="file-drop-zone" id="drop-zone">
+                        <p>Drag & Drop files here, or use the upload button.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. IMAGE STUDIO -->
+            <div class="tab-content" id="tab-image">
+                <div class="panel-content">
+                    <h2>Image Studio</h2>
+                    <div class="toolbar">
+                        <input type="text" id="image-input" placeholder="Describe the image..." class="full-width-input">
+                        <button id="image-btn" class="primary-btn">Generate</button>
+                    </div>
+                    <!-- IMAGE EDITING TOOLS -->
+                    <div class="editing-toolbar">
+                        <button class="tool-btn">Crop</button>
+                        <button class="tool-btn">Resize</button>
+                        <button class="tool-btn">Rotate</button>
+                        <button class="tool-btn">Filter</button>
+                        <button class="tool-btn">Layers</button>
+                        <button id="download-image-btn" class="secondary-btn" disabled>Export Image</button>
+                    </div>
+                    <div class="canvas-area" id="image-output">
+                        <p class="text-muted">Generated images will appear here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. VIDEO STUDIO -->
+            <div class="tab-content" id="tab-video">
+                <div class="panel-content">
+                    <h2>Video Studio</h2>
+                    <div class="toolbar">
+                        <input type="text" id="video-input" placeholder="Describe the video..." class="full-width-input">
+                        <button id="video-btn" class="primary-btn">Generate</button>
+                    </div>
+                    <!-- VIDEO EDITING TOOLS -->
+                    <div class="editing-toolbar">
+                        <button class="tool-btn">Trim</button>
+                        <button class="tool-btn">Subtitles</button>
+                        <button class="tool-btn">Transitions</button>
+                        <button id="download-video-btn" class="secondary-btn" disabled>Export Video</button>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-track">Audio Track 1</div>
+                        <div class="timeline-track">Video Track 1</div>
+                    </div>
+                    <div class="canvas-area" id="video-output">
+                        <p class="text-muted">Video preview will appear here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. WEB & SCRAPING -->
+            <div class="tab-content" id="tab-web">
+                <div class="panel-content">
+                    <h2>Web & Scraping</h2>
+                    <div class="toolbar">
+                        <input type="text" id="scrape-url" placeholder="Enter URL to scrape..." class="full-width-input">
+                        <button id="scrape-btn" class="primary-btn">Scrape</button>
+                    </div>
+                    <div class="output-box" id="scrape-output">
+                        <p class="text-muted">Scraped data will appear here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 13. TOOL HUB -->
+            <div class="tab-content" id="tab-toolhub">
+                <div class="panel-content">
+                    <h2>Tool Hub & Registry</h2>
+                    <button id="scan-tools-btn" class="primary-btn">Scan & Load Tools</button>
+                    <div id="tool-list" class="tool-grid">
+                        <p class="text-muted">Click "Scan & Load Tools" to populate the registry.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placeholders for remaining tabs -->
+            <div class="tab-content" id="tab-discussion"><div class="panel-content"><h2>Discussion Stream</h2><div class="output-box"><p class="text-muted">Multi-agent debates will appear here.</p></div></div></div>
+            <div class="tab-content" id="tab-computer"><div class="panel-content"><h2>Computer Control</h2><div class="control-grid"><div class="control-card"><h3>System Actions</h3><button class="secondary-btn">Screenshot</button><button class="secondary-btn">List Processes</button></div></div></div></div>
+            <div class="tab-content" id="tab-audio"><div class="panel-content"><h2>Audio Engine</h2><p class="text-muted">Audio processing module.</p></div></div>
+            <div class="tab-content" id="tab-business"><div class="panel-content"><h2>Business & ERP</h2><p class="text-muted">Business operations module.</p></div></div>
+            <div class="tab-content" id="tab-memory"><div class="panel-content"><h2>Memory & Knowledge</h2><p class="text-muted">Memory database module.</p></div></div>
+            <div class="tab-content" id="tab-workflow"><div class="panel-content"><h2>Workflow & DAG</h2><p class="text-muted">Workflow builder module.</p></div></div>
+            <div class="tab-content" id="tab-security"><div class="panel-content"><h2>Security & OSINT</h2><p class="text-muted">Security analysis module.</p></div></div>
+            <div class="tab-content" id="tab-permissions">
+                <div class="panel-content">
+                    <h2>Permission Policy Engine</h2>
+                    <button id="save-perms-btn" class="primary-btn" style="margin-bottom: 15px;">Save Policy</button>
+                    <div class="permission-item"><span>Allow Network Access</span><label class="switch"><input type="checkbox" id="perm-network"><span class="slider"></span></label></div>
+                    <div class="permission-item"><span>Allow File Deletion</span><label class="switch"><input type="checkbox" id="perm-delete"><span class="slider"></span></label></div>
+                    <div class="permission-item"><span>Allow System Execution</span><label class="switch"><input type="checkbox" id="perm-execute"><span class="slider"></span></label></div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="right-panel">
+            <div class="panel-box">
+                <h3>🛠️ System Status</h3>
+                <div class="state-grid"><span>State:</span> <strong id="sys-state">IDLE</strong><span>Event:</span> <strong id="sys-event">None</strong></div>
+            </div>
+            <div class="panel-box">
+                <h3>⚡ Quick Actions</h3>
+                <button id="test-connection">Test Connection</button>
+            </div>
+        </aside>
+    </div>
+    <script src="/ui/app.js?v=6"></script>
+</body>
+</html>

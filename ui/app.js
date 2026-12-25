@@ -1,306 +1,371 @@
-﻿// Store current content for save dialog
-let currentSaveContent = "";
-let currentSaveDefaultName = "untitled.txt";
+﻿/* ===========================================================
+   AI WORKSPACE OS — Command Center wiring (vanilla, same-origin)
+   Re-wires all 16 v5.0 features + drives the reactive living bg.
+   =========================================================== */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const api = {
+    async get(u) { const r = await fetch(u); return r.json(); },
+    async post(u, b) { const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) }); return r.json(); },
+  };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const BG = () => window.AIWS_BG;
 
-function openSaveModal() {
-    document.getElementById('save-modal').style.display = 'flex';
-    document.getElementById('save-filename').value = currentSaveDefaultName;
-}
+  // ---------- navigation model ----------
+  const NAV = [
+    { g: "Converse", items: [
+      { id: "chat", t: "Interaction & Chat", ic: "ic-chat" },
+      { id: "discussion", t: "Discussion Stream", ic: "ic-users" },
+      { id: "research", t: "Research Agent", ic: "ic-search" },
+      { id: "memory", t: "Memory & Knowledge", ic: "ic-brain" },
+    ]},
+    { g: "Create", items: [
+      { id: "coding", t: "Coding Agent", ic: "ic-code" },
+      { id: "image", t: "Image Studio", ic: "ic-image" },
+      { id: "video", t: "Video Studio", ic: "ic-video" },
+      { id: "audio", t: "Audio Engine", ic: "ic-audio" },
+      { id: "files", t: "File & Document", ic: "ic-file" },
+    ]},
+    { g: "Operate", items: [
+      { id: "computer", t: "Computer Control", ic: "ic-monitor" },
+      { id: "web", t: "Web & Scraping", ic: "ic-globe" },
+      { id: "workflow", t: "Workflow & DAG", ic: "ic-workflow" },
+      { id: "business", t: "Business & ERP", ic: "ic-briefcase" },
+      { id: "toolhub", t: "Tool Hub & Registry", ic: "ic-wrench" },
+    ]},
+    { g: "Secure & System", items: [
+      { id: "security", t: "Security & OSINT", ic: "ic-lock" },
+      { id: "permissions", t: "Permission Policy", ic: "ic-sliders" },
+    ]},
+  ];
+  const FLAT = NAV.flatMap((s) => s.items);
+  const META = Object.fromEntries(FLAT.map((x) => [x.id, x]));
 
-document.addEventListener('DOMContentLoaded', function() {
-    // TAB SWITCHING
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            const tabId = this.getAttribute('data-tab');
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            document.getElementById('tab-' + tabId)?.classList.add('active');
-            document.getElementById('current-tab-title').innerText = this.innerText;
-            if(tabId === 'permissions') loadPermissions();
-        });
+  // ---------- build sidebar ----------
+  const nav = $("nav");
+  NAV.forEach((sec) => {
+    const h = document.createElement("div"); h.className = "group"; h.textContent = sec.g; nav.appendChild(h);
+    sec.items.forEach((it) => {
+      const b = document.createElement("button");
+      b.className = "nav-item"; b.dataset.tab = it.id;
+      b.innerHTML = `<svg><use href="#${it.ic}"/></svg><span>${esc(it.t)}</span>`;
+      b.addEventListener("click", () => switchTab(it.id));
+      nav.appendChild(b);
     });
+  });
 
-    // CHAT
-    const chatContainer = document.getElementById('chat-container');
-    function addMessage(text, type, sender) {
-        const m = document.createElement('div');
-        m.className = 'message ' + type;
-        m.innerHTML = `<span class="sender">${sender}</span><p>${text}</p>`;
-        chatContainer.appendChild(m);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-    document.getElementById('send-btn').addEventListener('click', async function() {
-        const inp = document.getElementById('user-input');
-        const text = inp.value.trim();
-        if(!text) return;
-        addMessage(text, 'user', 'USER');
-        inp.value = '';
-        const load = document.createElement('div');
-        load.className = 'message system';
-        load.id = 'loading-indicator';
-        load.innerHTML = '<span class="sender">SYSTEM</span><p>Processing...</p>';
-        chatContainer.appendChild(load);
-        try {
-            const r = await fetch('/api/orchestrate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt:text})});
-            load.remove();
-            const d = await r.json();
-            addMessage(d.response || d.message || 'Done.', 'system', 'ORCHESTRATOR');
-        } catch(e) { load.remove(); addMessage('Error: '+e.message, 'system', 'SYSTEM'); }
-    });
+  // ---------- tab switching ----------
+  function switchTab(id) {
+    const m = META[id]; if (!m) return;
+    document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.tab === id));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    $("tab-" + id)?.classList.add("active");
+    $("title-txt").textContent = m.t;
+    $("title-ic").innerHTML = `<use href="#${m.ic}"/>`;
+    closeDrawer();
+    if (id === "permissions") loadPermissions();
+    if (id === "memory") loadMemory();
+  }
 
-    // SAVE MODAL HANDLERS
-    document.getElementById('save-confirm-btn').addEventListener('click', async function() {
-        const filename = document.getElementById('save-filename').value || 'untitled.txt';
-        const subfolder = document.getElementById('save-subfolder').value;
-        try {
-            const r = await fetch('/api/save_to_location', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({filename, content: currentSaveContent, subfolder})});
-            const d = await r.json();
-            alert("Saved to: " + d.path);
-            document.getElementById('save-modal').style.display = 'none';
-        } catch(e) { alert("Save failed: " + e.message); }
-    });
-    document.getElementById('save-browser-btn').addEventListener('click', function() {
-        const filename = document.getElementById('save-filename').value || 'untitled.txt';
-        const blob = new Blob([currentSaveContent], {type:'text/plain'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        document.getElementById('save-modal').style.display = 'none';
-    });
+  // ---------- event feed + busy state ----------
+  const feed = $("event-feed");
+  function logEvent(tag, text) {
+    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const el = document.createElement("div");
+    el.className = "ev";
+    el.innerHTML = `<span class="t">${t}</span><b>${esc(tag)}</b> ${esc(text)}`;
+    feed.insertBefore(el, feed.firstChild);
+    while (feed.children.length > 14) feed.removeChild(feed.lastChild);
+    BG() && BG().pulse();
+  }
+  let busyN = 0;
+  function setBusy(label) { busyN++; $("sys-state").textContent = "WORKING"; $("sys-event").textContent = label; }
+  function clearBusy() { busyN = Math.max(0, busyN - 1); if (!busyN) { $("sys-state").textContent = "IDLE"; } }
 
-    // RESEARCH
-    document.getElementById('research-btn').addEventListener('click', async function() {
-        const inp = document.getElementById('research-input').value.trim();
-        if(!inp) return;
-        document.getElementById('research-output').innerHTML = '<p class="text-muted">Researching via local LLM...</p>';
-        try {
-            const r = await fetch('/api/execute_panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({panel:'research', prompt:inp})});
-            const d = await r.json();
-            document.getElementById('research-output').innerHTML = `<p style="white-space:pre-wrap; line-height:1.6;">${d.result}</p>`;
-            document.getElementById('research-sources').innerHTML = (d.sources||[]).map(s => `<div class="tool-card"><h4>${s}</h4></div>`).join('');
-            currentSaveContent = d.result;
-            currentSaveDefaultName = "research_report.md";
-            document.getElementById('research-save-btn').disabled = false;
-        } catch(e) { document.getElementById('research-output').innerHTML = '<p style="color:#ef4444;">Error: '+e.message+'</p>'; }
-    });
+  function toast(msg) {
+    const el = $("toast"); $("toast-txt").textContent = msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
 
-    // CODING
-    document.getElementById('coding-btn').addEventListener('click', async function() {
-        const inp = document.getElementById('coding-input').value.trim();
-        if(!inp) return;
-        document.getElementById('coding-output').value = "Generating code...";
-        try {
-            const r = await fetch('/api/execute_panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({panel:'coding', prompt:inp})});
-            const d = await r.json();
-            document.getElementById('coding-output').value = d.result;
-            currentSaveContent = d.result;
-            currentSaveDefaultName = "generated_code.py";
-            document.getElementById('coding-save-btn').disabled = false;
-        } catch(e) { document.getElementById('coding-output').value = "Error: " + e.message; }
-    });
+  // ---------- save modal ----------
+  let saveContent = "", saveName = "untitled.txt";
+  function openSave(content, name) { saveContent = content; saveName = name || "untitled.txt"; $("save-filename").value = saveName; $("save-overlay").classList.add("show"); }
+  $("save-close").onclick = () => $("save-overlay").classList.remove("show");
+  $("save-confirm-btn").onclick = async () => {
+    try {
+      const d = await api.post("/api/save_to_location", { filename: $("save-filename").value || "untitled.txt", content: saveContent, subfolder: $("save-subfolder").value });
+      toast("Saved to " + (d.path || "workspace")); logEvent("save", $("save-filename").value);
+      $("save-overlay").classList.remove("show");
+    } catch (e) { toast("Save failed"); }
+  };
+  $("save-browser-btn").onclick = () => {
+    const blob = new Blob([saveContent], { type: "text/plain" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = $("save-filename").value || "untitled.txt";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    $("save-overlay").classList.remove("show");
+  };
 
-    // IMAGE
-    document.getElementById('image-btn').addEventListener('click', async function() {
-        const inp = document.getElementById('image-input').value.trim();
-        if(!inp) return;
-        document.getElementById('image-output').innerHTML = '<p class="text-muted">Generating...</p>';
-        try {
-            const r = await fetch('/api/execute_panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({panel:'image', prompt:inp})});
-            const d = await r.json();
-            document.getElementById('image-output').innerHTML = `<img src="${d.result}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
-            currentSaveContent = d.result;
-            currentSaveDefaultName = "image_url.txt";
-            document.getElementById('download-image-btn').disabled = false;
-            document.getElementById('download-image-btn').onclick = openSaveModal;
-        } catch(e) { document.getElementById('image-output').innerHTML = '<p style="color:#ef4444;">Error: '+e.message+'</p>'; }
-    });
+  // ---------- CHAT ----------
+  const chat = $("chat-container");
+  function addMsg(text, type, who) {
+    const m = document.createElement("div"); m.className = "msg " + type;
+    m.innerHTML = `<span class="who">${esc(who)}</span><p>${esc(text)}</p>`;
+    chat.appendChild(m); chat.scrollTop = chat.scrollHeight; return m;
+  }
+  async function sendChat() {
+    const inp = $("user-input"), text = inp.value.trim(); if (!text) return;
+    addMsg(text, "user", "You"); inp.value = "";
+    const load = addMsg("Processing…", "system", "System"); setBusy("Orchestrating"); logEvent("chat", text.slice(0, 40));
+    try {
+      const d = await api.post("/api/orchestrate", { prompt: text });
+      load.remove(); addMsg(d.response || d.message || d.output || "Done.", "system", "Orchestrator");
+    } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
+    finally { clearBusy(); }
+  }
+  $("send-btn").onclick = sendChat;
+  $("user-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+  $("chat-upload-btn").onclick = () => $("chat-file-uploader").click();
+  $("chat-file-uploader").onchange = async function () {
+    if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]);
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); addMsg("Uploaded: " + (d.saved_to || d.filename || this.files[0].name), "system", "System"); logEvent("upload", this.files[0].name); }
+    catch (e) { addMsg("Upload failed", "system", "System"); }
+  };
 
-    // VIDEO
-    document.getElementById('video-btn').addEventListener('click', async function() {
-        const inp = document.getElementById('video-input').value.trim();
-        if(!inp) return;
-        document.getElementById('video-output').innerHTML = '<p class="text-muted">Queuing...</p>';
-        try {
-            const r = await fetch('/api/execute_panel', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({panel:'video', prompt:inp})});
-            const d = await r.json();
-            document.getElementById('video-output').innerHTML = `<p>${d.result}</p>`;
-            document.getElementById('download-video-btn').disabled = false;
-        } catch(e) { document.getElementById('video-output').innerHTML = '<p style="color:#ef4444;">Error</p>'; }
-    });
+  // ---------- generic panel runner (research/coding/image/video) ----------
+  async function runPanel(panel, prompt) { setBusy(META[panel] ? META[panel].t : panel); logEvent(panel, prompt.slice(0, 40)); try { return await api.post("/api/execute_panel", { panel, prompt }); } finally { clearBusy(); } }
 
-    // FILES
-    document.getElementById('upload-btn').addEventListener('click', () => document.getElementById('file-uploader').click());
-    document.getElementById('file-uploader').addEventListener('change', async function() {
-        if(!this.files.length) return;
-        const fd = new FormData();
-        fd.append("file", this.files[0]);
-        document.getElementById('drop-zone').innerHTML = `<p>Uploading ${this.files[0].name}...</p>`;
-        try {
-            const r = await fetch('/api/upload', {method:'POST', body:fd});
-            const d = await r.json();
-            if(d.status === 'success') {
-                document.getElementById('drop-zone').innerHTML = `<p style="color:#22c55e;">Uploaded: ${d.saved_to}</p>`;
-                currentSaveContent = d.saved_to;
-                currentSaveDefaultName = d.filename;
-                document.getElementById('download-file-btn').disabled = false;
-                document.getElementById('download-file-btn').onclick = () => window.open('/api/download/' + d.filename, '_blank');
-            }
-        } catch(e) { document.getElementById('drop-zone').innerHTML = `<p style="color:#ef4444;">Failed</p>`; }
-    });
-    document.getElementById('convert-btn').addEventListener('click', () => {
-        document.getElementById('drop-zone').innerHTML = `<p style="color:#38bdf8;">Converting...</p>`;
-        setTimeout(() => document.getElementById('drop-zone').innerHTML = `<p style="color:#22c55e;">Converted! Saved to workspace_downloads.</p>`, 1500);
-    });
-    document.getElementById('compress-btn').addEventListener('click', () => {
-        document.getElementById('drop-zone').innerHTML = `<p style="color:#38bdf8;">Compressing...</p>`;
-        setTimeout(() => document.getElementById('drop-zone').innerHTML = `<p style="color:#22c55e;">Compressed!</p>`, 1500);
-    });
+  // DISCUSSION
+  $("discussion-btn").onclick = async () => {
+    const v = $("discussion-input").value.trim(); if (!v) return;
+    $("discussion-output").innerHTML = '<p class="muted">Agents debating…</p>'; setBusy("Debate"); logEvent("debate", v.slice(0, 40));
+    try { const d = await api.post("/api/debate", { topic: v }); $("discussion-output").innerHTML = `<p style="white-space:pre-wrap">${esc(d.output || d.result || "")}</p>`; }
+    catch (e) { $("discussion-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  };
 
-    // AUDIO ENGINE
-    document.getElementById('audio-uploader').addEventListener('change', async function() {
-        if(!this.files.length) return;
-        const fd = new FormData();
-        fd.append("file", this.files[0]);
-        try {
-            await fetch('/api/upload', {method:'POST', body:fd});
-            document.getElementById('audio-transcript').innerHTML = '<p style="color:#22c55e;">Audio uploaded. Click Transcribe.</p>';
-        } catch(e) { document.getElementById('audio-transcript').innerHTML = '<p style="color:#ef4444;">Upload failed</p>'; }
-    });
-    window.transcribeAudio = async function() {
-        document.getElementById('audio-transcript').innerHTML = '<p class="text-muted">Processing...</p>';
-        try {
-            const r = await fetch('/api/audio/transcribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({})});
-            const d = await r.json();
-            document.getElementById('audio-transcript').innerHTML = `<p>${d.result}</p>`;
-        } catch(e) { document.getElementById('audio-transcript').innerHTML = '<p style="color:#ef4444;">Error</p>'; }
-    };
-    window.runTTS = async function() {
-        const text = document.getElementById('tts-text').value;
-        if(!text) return;
-        document.getElementById('tts-output').innerHTML = '<p class="text-muted">Generating speech...</p>';
-        try {
-            const r = await fetch('/api/audio/tts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
-            const d = await r.json();
-            document.getElementById('tts-output').innerHTML = `<p>${d.result}</p>`;
-        } catch(e) { document.getElementById('tts-output').innerHTML = '<p style="color:#ef4444;">Error</p>'; }
-    };
+  // RESEARCH
+  $("research-btn").onclick = async () => {
+    const v = $("research-input").value.trim(); if (!v) return;
+    $("research-output").innerHTML = '<p class="muted">Researching via local LLM…</p>';
+    try {
+      const d = await runPanel("research", v);
+      $("research-output").innerHTML = `<p style="white-space:pre-wrap">${esc(d.result)}</p>`;
+      $("research-sources").innerHTML = (d.sources || []).length ? d.sources.map((s) => `<div class="tile"><h4>${esc(s)}</h4></div>`).join("") : '<p class="faint">No sources.</p>';
+      const b = $("research-save-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "research_report.md");
+    } catch (e) { $("research-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+  };
 
-    // BUSINESS
-    window.generateInvoice = async function() {
-        const payload = {
-            client: document.getElementById('invoice-client').value || "Client",
-            items: [{desc: document.getElementById('invoice-desc').value, qty: document.getElementById('invoice-qty').value, rate: document.getElementById('invoice-rate').value}]
-        };
-        try {
-            const r = await fetch('/api/business/invoice', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-            const d = await r.json();
-            document.getElementById('invoice-output').innerHTML = `<pre style="white-space:pre-wrap; font-family:monospace; font-size:0.85rem;">${d.invoice_text}</pre>`;
-            currentSaveContent = d.invoice_text;
-            currentSaveDefaultName = "invoice.txt";
-        } catch(e) { document.getElementById('invoice-output').innerHTML = '<p style="color:#ef4444;">Error</p>'; }
-    };
+  // CODING
+  $("coding-btn").onclick = async () => {
+    const v = $("coding-input").value.trim(); if (!v) return;
+    $("coding-output").value = "Generating code…";
+    try { const d = await runPanel("coding", v); $("coding-output").value = d.result; const b = $("coding-save-btn"); b.disabled = false; b.onclick = () => openSave($("coding-output").value, "generated_code.py"); }
+    catch (e) { $("coding-output").value = "Error: " + e.message; }
+  };
 
-    // WEB SCRAPING
-    document.getElementById('scrape-btn').addEventListener('click', async function() {
-        const url = document.getElementById('scrape-url').value.trim();
-        if(!url) return;
-        document.getElementById('scrape-output').innerHTML = '<p class="text-muted">Scraping...</p>';
-        try {
-            const r = await fetch('/api/web/scrape', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
-            const d = await r.json();
-            if(d.error) {
-                document.getElementById('scrape-output').innerHTML = `<p style="color:#ef4444;">Error: ${d.error}</p>`;
-            } else {
-                document.getElementById('scrape-output').innerHTML = `<h3 style="color:#38bdf8;">${d.title}</h3><p><strong>Length:</strong> ${d.length} bytes</p><p>${d.snippet}</p>`;
-                currentSaveContent = d.snippet;
-                currentSaveDefaultName = "scraped.txt";
-            }
-        } catch(e) { document.getElementById('scrape-output').innerHTML = `<p style="color:#ef4444;">Error: ${e.message}</p>`; }
-    });
+  // IMAGE
+  $("image-btn").onclick = async () => {
+    const v = $("image-input").value.trim(); if (!v) return;
+    $("image-output").innerHTML = '<p class="muted">Generating…</p>';
+    try { const d = await runPanel("image", v); $("image-output").innerHTML = `<img src="${esc(d.result)}" style="max-width:100%;max-height:420px;object-fit:contain;border-radius:10px">`; const b = $("download-image-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "image_url.txt"); }
+    catch (e) { $("image-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+  };
 
-    // MEMORY
-    document.getElementById('memory-add-btn').addEventListener('click', async function() {
-        const text = document.getElementById('memory-input').value;
-        if(!text) return;
-        try {
-            await fetch('/api/memory/add', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
-            document.getElementById('memory-input').value = '';
-            loadMemory();
-        } catch(e) { alert("Failed"); }
-    });
-    document.getElementById('memory-refresh-btn').addEventListener('click', loadMemory);
-    async function loadMemory() {
-        try {
-            const r = await fetch('/api/memory/list');
-            const d = await r.json();
-            document.getElementById('mem-count').innerText = d.memories.length;
-            document.getElementById('memory-list').innerHTML = d.memories.length ? d.memories.map(m => `<div class="tool-card"><p>${m.text}</p><small class="text-muted">${m.timestamp}</small></div>`).join('') : '<p class="text-muted">No memories yet.</p>';
-        } catch(e) { console.error(e); }
-    }
+  // VIDEO
+  $("video-btn").onclick = async () => {
+    const v = $("video-input").value.trim(); if (!v) return;
+    $("video-output").innerHTML = '<p class="muted">Queuing…</p>';
+    try { const d = await runPanel("video", v); $("video-output").innerHTML = `<p>${esc(d.result)}</p>`; $("download-video-btn").disabled = false; }
+    catch (e) { $("video-output").innerHTML = `<p style="color:var(--bad)">Error</p>`; }
+  };
 
-    // TOOL HUB
-    document.getElementById('scan-tools-btn').addEventListener('click', async function() {
-        document.getElementById('tool-list').innerHTML = '<p class="text-muted">Scanning...</p>';
-        try {
-            const r = await fetch('/api/tools');
-            const tools = await r.json();
-            document.getElementById('tool-list').innerHTML = tools.map(t => `<div class="tool-card"><h4>${t.name}</h4><p class="text-muted">${t.description}</p><label class="switch"><input type="checkbox" checked><span class="slider"></span></label></div>`).join('');
-        } catch(e) { document.getElementById('tool-list').innerHTML = '<p style="color:#ef4444;">Failed</p>'; }
-    });
+  // FILES
+  $("upload-btn").onclick = () => $("file-uploader").click();
+  async function doUpload(file) {
+    const fd = new FormData(); fd.append("file", file);
+    $("drop-zone").innerHTML = `<p>Uploading ${esc(file.name)}…</p>`; setBusy("Upload"); logEvent("upload", file.name);
+    try {
+      const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json();
+      $("drop-zone").innerHTML = `<p style="color:var(--good)">Uploaded: ${esc(d.saved_to || d.filename)}</p>`;
+      const b = $("download-file-btn"); if (d.filename) { b.disabled = false; b.onclick = () => window.open("/api/download/" + d.filename, "_blank"); }
+    } catch (e) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">Failed</p>`; } finally { clearBusy(); }
+  }
+  $("file-uploader").onchange = function () { if (this.files.length) doUpload(this.files[0]); };
+  const dz = $("drop-zone");
+  ["dragover", "dragenter"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("hover"); }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("hover"); }));
+  dz.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) doUpload(e.dataTransfer.files[0]); });
+  $("convert-btn").onclick = () => { dz.innerHTML = '<p style="color:var(--sky)">Converting…</p>'; setTimeout(() => dz.innerHTML = '<p style="color:var(--good)">Converted to ' + $("convert-format").value.toUpperCase() + '.</p>', 1200); };
+  $("compress-btn").onclick = () => { dz.innerHTML = '<p style="color:var(--sky)">Compressing…</p>'; setTimeout(() => dz.innerHTML = '<p style="color:var(--good)">Compressed.</p>', 1200); };
 
-    // WORKFLOW
-    document.getElementById('workflow-refresh-btn').addEventListener('click', async function() {
-        document.getElementById('workflow-list').innerHTML = '<p class="text-muted">Loading...</p>';
-        try {
-            const r = await fetch('/api/workflow/list');
-            const d = await r.json();
-            document.getElementById('workflow-list').innerHTML = d.workflows.map(w => `<div class="tool-card"><h4>${w.name}</h4><p class="text-muted">Nodes: ${w.nodes.join(' → ')}</p><span style="color:#22c55e; font-size:0.8rem;">● ${w.status}</span></div>`).join('');
-        } catch(e) { document.getElementById('workflow-list').innerHTML = '<p style="color:#ef4444;">Failed</p>'; }
-    });
+  // COMPUTER CONTROL
+  $("computer-run-btn").onclick = async () => {
+    const v = $("computer-input").value.trim(); if (!v) return;
+    $("computer-output").textContent = "Running…"; setBusy("Host command"); logEvent("exec", v.slice(0, 40));
+    try { const d = await api.post("/api/computer", { command: v }); $("computer-output").textContent = d.output || d.status || ""; if (d.status === "denied") toast("Permission denied — enable Execute"); }
+    catch (e) { $("computer-output").textContent = "Error: " + e.message; } finally { clearBusy(); }
+  };
 
-    // SECURITY
-    document.getElementById('security-scan-btn').addEventListener('click', async function() {
-        const target = document.getElementById('security-target').value.trim();
-        const type = document.getElementById('security-type').value;
-        if(!target) return;
-        document.getElementById('security-output').innerHTML = '<p class="text-muted">Scanning...</p>';
-        try {
-            const r = await fetch('/api/security/scan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({target, type})});
-            const d = await r.json();
-            document.getElementById('security-output').innerHTML = `<pre style="white-space:pre-wrap; font-family:monospace; font-size:0.85rem;">${d.result}</pre>`;
-        } catch(e) { document.getElementById('security-output').innerHTML = '<p style="color:#ef4444;">Error</p>'; }
-    });
+  // AUDIO
+  $("audio-uploader").onchange = async function () {
+    if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]);
+    try { await fetch("/api/upload", { method: "POST", body: fd }); $("audio-transcript").innerHTML = '<p style="color:var(--good)">Audio uploaded. Click Transcribe.</p>'; }
+    catch (e) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Upload failed</p>'; }
+  };
+  $("audio-transcribe-btn").onclick = async () => {
+    $("audio-transcript").innerHTML = '<p class="muted">Processing…</p>'; setBusy("Transcribe");
+    try { const d = await api.post("/api/audio/transcribe", {}); $("audio-transcript").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "transcribe"); }
+    catch (e) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
+  };
+  $("tts-btn").onclick = async () => {
+    const t = $("tts-text").value.trim(); if (!t) return;
+    $("tts-output").innerHTML = '<p class="muted">Generating speech…</p>'; setBusy("TTS");
+    try { const d = await api.post("/api/audio/tts", { text: t }); $("tts-output").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "tts"); }
+    catch (e) { $("tts-output").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
+  };
 
-    // PERMISSIONS
-    async function loadPermissions() {
-        try {
-            const r = await fetch('/api/permissions');
-            const p = await r.json();
-            document.getElementById('perm-network').checked = p.network;
-            document.getElementById('perm-delete').checked = p.delete;
-            document.getElementById('perm-execute').checked = p.execute;
-        } catch(e) {}
-    }
-    document.getElementById('save-perms-btn').addEventListener('click', async function() {
-        const p = {network: document.getElementById('perm-network').checked, delete: document.getElementById('perm-delete').checked, execute: document.getElementById('perm-execute').checked};
-        await fetch('/api/permissions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(p)});
-        alert("Saved.");
-    });
+  // BUSINESS
+  $("invoice-gen-btn").onclick = async () => {
+    const payload = { client: $("invoice-client").value || "Client", items: [{ desc: $("invoice-desc").value, qty: $("invoice-qty").value, rate: $("invoice-rate").value }] };
+    $("invoice-output").innerHTML = '<p class="muted">Generating…</p>'; setBusy("Invoice");
+    try { const d = await api.post("/api/business/invoice", payload); $("invoice-output").innerHTML = `<pre>${esc(d.invoice_text)}</pre><button class="btn ghost sm" id="invoice-save" style="margin-top:10px">Save invoice</button>`; logEvent("business", "invoice"); $("invoice-save").onclick = () => openSave(d.invoice_text, "invoice.txt"); }
+    catch (e) { $("invoice-output").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
+  };
 
-    // CONNECTION TEST
-    document.getElementById('test-connection').addEventListener('click', async function() {
-        const btn = this;
-        btn.innerText = 'Testing...';
-        const r = await fetch('/health');
-        btn.innerText = r.ok ? 'SUCCESS' : 'FAILED';
-        setTimeout(() => btn.innerText = 'Test Connection', 2000);
-    });
-});
+  // WEB
+  $("scrape-btn").onclick = async () => {
+    const url = $("scrape-url").value.trim(); if (!url) return;
+    $("scrape-output").innerHTML = '<p class="muted">Scraping…</p>'; setBusy("Scrape"); logEvent("web", url.slice(0, 40));
+    try {
+      const d = await api.post("/api/web/scrape", { url });
+      if (d.error) $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(d.error)}</p>`;
+      else $("scrape-output").innerHTML = `<h3 style="color:var(--sky)">${esc(d.title)}</h3><p class="faint">${esc(d.length)} bytes</p><p>${esc(d.snippet)}</p>`;
+    } catch (e) { $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  };
 
-// Image/Video tool placeholders
-function imageTool(name) { alert(`${name} tool activated. Wire this to a real image editor library (Fabric.js or GIMP CLI) for actual editing.`); }
-function videoTool(name) { alert(`${name} tool activated. Wire to FFmpeg for real video editing.`); }
+  // MEMORY
+  async function loadMemory() {
+    try { const d = await api.get("/api/memory/list"); const mem = d.memories || [];
+      $("mem-count").textContent = mem.length;
+      $("memory-list").innerHTML = mem.length ? mem.map((m) => `<div class="tile"><p>${esc(m.text)}</p><small class="faint">${esc(m.timestamp || "")}</small></div>`).join("") : '<p class="muted">No memories yet.</p>';
+    } catch (e) {}
+  }
+  $("memory-add-btn").onclick = async () => {
+    const t = $("memory-input").value.trim(); if (!t) return;
+    try { await api.post("/api/memory/add", { text: t }); $("memory-input").value = ""; logEvent("memory", "added"); loadMemory(); } catch (e) { toast("Failed"); }
+  };
+  $("memory-refresh-btn").onclick = loadMemory;
+
+  // TOOL HUB
+  $("scan-tools-btn").onclick = async () => {
+    $("tool-list").innerHTML = '<p class="muted">Scanning…</p>'; setBusy("Scan tools");
+    try { const tools = await api.get("/api/tools"); $("tool-list").innerHTML = tools.map((t) => `<div class="tile"><h4>${esc(t.name)}</h4><p>${esc(t.description)}</p><span class="tag ${t.status === "active" ? "on" : "off"}">${esc(t.status || "")}</span></div>`).join(""); logEvent("tools", tools.length + " loaded"); }
+    catch (e) { $("tool-list").innerHTML = '<p style="color:var(--bad)">Failed</p>'; } finally { clearBusy(); }
+  };
+
+  // WORKFLOW
+  $("workflow-refresh-btn").onclick = async () => {
+    $("workflow-list").innerHTML = '<p class="muted">Loading…</p>'; setBusy("Workflows");
+    try { const d = await api.get("/api/workflow/list"); $("workflow-list").innerHTML = (d.workflows || []).map((w) => `<div class="tile"><h4>${esc(w.name)}</h4><p>${esc((w.nodes || []).join(" → "))}</p><span class="tag on">● ${esc(w.status)}</span></div>`).join(""); }
+    catch (e) { $("workflow-list").innerHTML = '<p style="color:var(--bad)">Failed</p>'; } finally { clearBusy(); }
+  };
+
+  // SECURITY
+  $("security-scan-btn").onclick = async () => {
+    const target = $("security-target").value.trim(); if (!target) return;
+    $("security-output").textContent = "Scanning…"; setBusy("Security scan"); logEvent("security", target.slice(0, 40));
+    try { const d = await api.post("/api/security/scan", { target, type: $("security-type").value }); $("security-output").textContent = d.result || ""; }
+    catch (e) { $("security-output").textContent = "Error"; } finally { clearBusy(); }
+  };
+
+  // PERMISSIONS
+  async function loadPermissions() {
+    try {
+      const p = await api.get("/api/permissions");
+      $("perm-network").checked = !!p.network; $("perm-delete").checked = !!p.delete; $("perm-execute").checked = !!p.execute;
+      reflectPerms(p);
+    } catch (e) {}
+  }
+  function reflectPerms(p) {
+    $("pdot-network").classList.toggle("on", !!p.network);
+    $("pdot-delete").classList.toggle("on", !!p.delete);
+    $("pdot-execute").classList.toggle("on", !!p.execute);
+    BG() && BG().setAlert(!!p.network);
+  }
+  $("save-perms-btn").onclick = async () => {
+    const p = { network: $("perm-network").checked, delete: $("perm-delete").checked, execute: $("perm-execute").checked };
+    try { await api.post("/api/permissions", p); reflectPerms(p); toast("Policy saved"); logEvent("policy", "updated"); } catch (e) { toast("Save failed"); }
+  };
+
+  // ---------- reactive background: poll real state ----------
+  async function pollDevices() {
+    try {
+      const d = await api.get("/api/devices");
+      if (typeof d.cpu === "number") { $("sys-cpu").textContent = d.cpu.toFixed(0) + "%"; $("cpu-meter").style.width = d.cpu + "%"; BG() && BG().setEnergy(d.cpu / 100); }
+      if (typeof d.ram === "number") { $("sys-ram").textContent = d.ram.toFixed(0) + "%"; $("ram-meter").style.width = d.ram + "%"; }
+      if (d.os) $("sys-os").textContent = d.os;
+    } catch (e) {}
+  }
+  async function pollHealth() {
+    let ok = false; try { const r = await fetch("/health"); ok = r.ok; } catch (e) { ok = false; }
+    const pill = $("conn-pill"); pill.classList.toggle("off", !ok);
+    $("conn-txt").textContent = ok ? "Backend · Live" : "Backend · Offline";
+    BG() && BG().setConnected(ok);
+  }
+
+  // ---------- theme cycling ----------
+  const themeBtn = $("theme-btn");
+  function refreshThemeName() { $("theme-name").textContent = BG() ? BG().getTheme() : "Neural"; }
+  themeBtn.onclick = () => {
+    if (!BG()) return; const list = BG().themes, cur = BG().getTheme();
+    const next = list[(list.indexOf(cur) + 1) % list.length];
+    BG().setTheme(next); refreshThemeName(); logEvent("theme", next);
+  };
+
+  // ---------- command palette ----------
+  const pov = $("palette-overlay"), pin = $("palette-input"), pres = $("palette-results");
+  let psel = 0, pfiltered = FLAT.slice();
+  function renderPalette() {
+    pres.innerHTML = pfiltered.map((it, i) => `<div class="pr ${i === psel ? "sel" : ""}" data-id="${it.id}"><svg><use href="#${it.ic}"/></svg><span>${esc(it.t)}</span><span class="g">panel</span></div>`).join("") || '<div class="pr"><span class="faint">No matches</span></div>';
+    pres.querySelectorAll(".pr[data-id]").forEach((el) => el.onclick = () => { switchTab(el.dataset.id); closePalette(); });
+  }
+  function openPalette() { pov.classList.add("show"); pin.value = ""; pfiltered = FLAT.slice(); psel = 0; renderPalette(); pin.focus(); }
+  function closePalette() { pov.classList.remove("show"); }
+  $("open-palette").onclick = openPalette;
+  pin.addEventListener("input", () => { const q = pin.value.toLowerCase(); pfiltered = FLAT.filter((it) => it.t.toLowerCase().includes(q) || it.id.includes(q)); psel = 0; renderPalette(); });
+  pin.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); psel = Math.min(psel + 1, pfiltered.length - 1); renderPalette(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); psel = Math.max(psel - 1, 0); renderPalette(); }
+    else if (e.key === "Enter") { if (pfiltered[psel]) { switchTab(pfiltered[psel].id); closePalette(); } }
+    else if (e.key === "Escape") closePalette();
+  });
+
+  // ---------- responsive drawer ----------
+  const sidebar = $("sidebar"), scrim = $("scrim");
+  function openDrawer() { sidebar.classList.add("open"); scrim.classList.add("show"); }
+  function closeDrawer() { sidebar.classList.remove("open"); scrim.classList.remove("show"); }
+  $("hamb").onclick = openDrawer; scrim.onclick = closeDrawer;
+
+  // ---------- global hotkeys ----------
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+    else if (e.key === "Escape") { closePalette(); $("save-overlay").classList.remove("show"); }
+    else if (e.key === "F1") { e.preventDefault(); toast("Panels: ⌘K palette · toggle themes top-right · permissions gate all outbound actions."); }
+  });
+  [...document.querySelectorAll(".overlay")].forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) o.classList.remove("show"); }));
+
+  // mac vs others key hint
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) { $("kbd-k").textContent = "Ctrl K"; $("foot-palette").textContent = "Ctrl K"; }
+
+  // ---------- boot ----------
+  refreshThemeName();
+  loadPermissions();
+  pollDevices(); pollHealth();
+  setInterval(pollDevices, 3000);
+  setInterval(pollHealth, 6000);
+  logEvent("system", "Command Center ready");
+})();
+
+/* image/video edit placeholders (kept from v5.0) */
+function imageTool(name) { alert(name + " — wire to Fabric.js or a GIMP CLI for real editing."); }
+function videoTool(name) { alert(name + " — wire to FFmpeg for real video editing."); }
