@@ -549,6 +549,42 @@ async def web_answer(payload: dict):
             "sources": ctx["sources"], "answer": answer}
 
 
+# === TOOL / REPO INCORPORATION (permission-gated: performs an outbound git clone) =====
+# Honors the project rule "nothing goes out without permission": the external fetch
+# runs ONLY when permissions.json 'network' is true, exactly like the web endpoints.
+@app.post("/api/tools/incorporate")
+async def incorporate_tool(payload: dict):
+    perms = get_permissions()
+    if not perms.get("network", False):
+        return {"status": "denied",
+                "message": "Permission Denied. Enable 'Allow Network Access' in the Permission Policy tab to fetch and incorporate external repositories."}
+    url = (payload.get("url") or payload.get("link") or "").strip()
+    if not url:
+        return {"status": "error", "message": "No repository URL or link provided."}
+    try:
+        from repo_ingestor import RepoIngestor
+        return RepoIngestor.auto_incorporate(url)
+    except Exception as e:
+        return {"status": "error", "message": "Incorporation module unavailable: %s" % e}
+
+
+# === REAL-TIME BUG DETECTOR (local, read-only AST scan across workspace modules) =====
+@app.post("/api/bugs/scan")
+async def bugs_scan(payload: dict = None):
+    directory = (payload or {}).get("directory", ".") if payload else "."
+    try:
+        from bug_detector import BugDetector
+        result = await asyncio.wait_for(
+            run_in_threadpool(BugDetector.scan_and_heal, directory),
+            timeout=45.0,
+        )
+        return result
+    except asyncio.TimeoutError:
+        return {"status": "error", "issues_detected": 0, "issues_eliminated": 0, "details": ["Bug scan timed out."]}
+    except Exception as e:
+        return {"status": "error", "issues_detected": 0, "issues_eliminated": 0, "details": ["Bug detector unavailable: %s" % e]}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)

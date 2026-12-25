@@ -36,6 +36,7 @@
     ]},
     { g: "Secure & System", items: [
       { id: "security", t: "Security & OSINT", ic: "ic-lock" },
+      { id: "bugs", t: "Bug Detector", ic: "ic-bug" },
       { id: "permissions", t: "Permission Policy", ic: "ic-sliders" },
     ]},
   ];
@@ -65,7 +66,7 @@
     $("title-ic").innerHTML = `<use href="#${m.ic}"/>`;
     closeDrawer();
     if (id === "permissions") loadPermissions();
-    if (id === "memory") loadMemory();
+    if (id === "memory") { loadMemory(); refreshRag(); }
   }
 
   // ---------- event feed + busy state ----------
@@ -180,8 +181,10 @@
   };
 
   // FILES
+  let lastFile = null;
   $("upload-btn").onclick = () => $("file-uploader").click();
   async function doUpload(file) {
+    lastFile = file;
     const fd = new FormData(); fd.append("file", file);
     $("drop-zone").innerHTML = `<p>Uploading ${esc(file.name)}…</p>`; setBusy("Upload"); logEvent("upload", file.name);
     try {
@@ -195,8 +198,19 @@
   ["dragover", "dragenter"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("hover"); }));
   ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("hover"); }));
   dz.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) doUpload(e.dataTransfer.files[0]); });
-  $("convert-btn").onclick = () => { dz.innerHTML = '<p style="color:var(--sky)">Converting…</p>'; setTimeout(() => dz.innerHTML = '<p style="color:var(--good)">Converted to ' + $("convert-format").value.toUpperCase() + '.</p>', 1200); };
-  $("compress-btn").onclick = () => { dz.innerHTML = '<p style="color:var(--sky)">Compressing…</p>'; setTimeout(() => dz.innerHTML = '<p style="color:var(--good)">Compressed.</p>', 1200); };
+  $("convert-btn").onclick = async () => {
+    if (!lastFile) { toast("Upload a file first"); return; }
+    const target = $("convert-format").value;
+    dz.innerHTML = `<p style="color:var(--sky)">Converting to ${target.toUpperCase()}…</p>`; setBusy("Convert");
+    const fd = new FormData(); fd.append("file", lastFile);
+    try {
+      const r = await fetch("/api/file/convert?target=" + encodeURIComponent(target), { method: "POST", body: fd });
+      const d = await r.json();
+      if (d.status === "ok" && d.url) { dz.innerHTML = `<p style="color:var(--good)">Converted → <a href="${esc(d.url)}" target="_blank" style="color:var(--sky)">${esc(d.url.split("/").pop())}</a></p>`; logEvent("convert", target); }
+      else dz.innerHTML = `<p style="color:var(--bad)">${esc(d.msg || "Convert failed")}</p>`;
+    } catch (e) { dz.innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  };
+  $("compress-btn").onclick = () => { toast("Compressor isn’t wired to a backend yet"); dz.innerHTML = '<p class="faint">Compressor has no backend endpoint yet — showing no fake result.</p>'; };
 
   // COMPUTER CONTROL
   $("computer-run-btn").onclick = async () => {
@@ -295,6 +309,44 @@
   $("save-perms-btn").onclick = async () => {
     const p = { network: $("perm-network").checked, delete: $("perm-delete").checked, execute: $("perm-execute").checked };
     try { await api.post("/api/permissions", p); reflectPerms(p); toast("Policy saved"); logEvent("policy", "updated"); } catch (e) { toast("Save failed"); }
+  };
+
+  // LEARN / KNOWLEDGE FEED (persistent RAG ingestion)
+  async function refreshRag() { try { const d = await api.get("/api/memory/stats"); if (typeof d.total_chunks === "number") $("rag-count").textContent = d.total_chunks; } catch (e) {} }
+  $("learn-btn").onclick = async () => {
+    const f = $("learn-uploader").files[0]; if (!f) { toast("Choose a file to learn"); return; }
+    $("learn-status").textContent = "Learning " + f.name + "…"; setBusy("Learn"); logEvent("learn", f.name);
+    const fd = new FormData(); fd.append("file", f);
+    try {
+      const r = await fetch("/api/learn/file", { method: "POST", body: fd }); const d = await r.json();
+      if (d.status === "ok") { $("learn-status").innerHTML = `<span style="color:var(--good)">Learned ${esc(d.chunks)} chunks from ${esc(d.filename)}.</span>`; refreshRag(); }
+      else $("learn-status").innerHTML = `<span style="color:var(--bad)">${esc(d.msg || "Learn failed")}</span>`;
+    } catch (e) { $("learn-status").innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; } finally { clearBusy(); }
+  };
+
+  // INCORPORATE TOOL / REPO (gated on Network permission server-side)
+  $("incorporate-btn").onclick = async () => {
+    const url = $("incorporate-url").value.trim(); if (!url) { toast("Paste a repo URL"); return; }
+    $("incorporate-status").textContent = "Incorporating…"; setBusy("Incorporate"); logEvent("incorporate", url.slice(0, 40));
+    try {
+      const d = await api.post("/api/tools/incorporate", { url });
+      const color = d.status === "success" ? "var(--good)" : (d.status === "denied" ? "var(--warn)" : "var(--bad)");
+      $("incorporate-status").innerHTML = `<span style="color:${color}">${esc(d.message || d.status)}</span>`;
+      if (d.status === "success") $("incorporate-url").value = "";
+      if (d.status === "denied") switchTab("permissions");
+    } catch (e) { $("incorporate-status").innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; } finally { clearBusy(); }
+  };
+
+  // BUG DETECTOR (local AST scan)
+  $("bugs-scan-btn").onclick = async () => {
+    $("bugs-output").textContent = "Scanning workspace modules…"; setBusy("Bug scan"); logEvent("bugs", "scan");
+    try {
+      const d = await api.post("/api/bugs/scan", {});
+      $("bugs-summary").style.display = "flex";
+      $("bugs-detected").textContent = d.issues_detected || 0;
+      $("bugs-healed").textContent = d.issues_eliminated || 0;
+      $("bugs-output").textContent = (d.details || []).join("\n") || "No details.";
+    } catch (e) { $("bugs-output").textContent = "Error: " + e.message; } finally { clearBusy(); }
   };
 
   // ---------- reactive background: poll real state ----------

@@ -38,6 +38,7 @@
 <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
 <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
 <symbol id="ic-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="ic-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M9 7V6a3 3 0 1 1 6 0v1M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3.5 21c0-2.1 1.6-3.9 3.6-4M20.5 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M20.5 21c0-2.1-1.6-3.9-3.6-4"/></symbol>
 </defs></svg>
 
 <div class="app" id="app">
@@ -136,7 +137,7 @@
         <div class="card"><div class="row">
           <input type="file" id="file-uploader" hidden>
           <button class="btn primary" id="upload-btn">Upload File</button>
-          <select id="convert-format" class="btn ghost"><option value="pdf">PDF</option><option value="docx">DOCX</option></select>
+          <select id="convert-format" class="btn ghost"><option value="pdf">→ PDF</option><option value="png">→ PNG</option><option value="jpg">→ JPG</option></select>
           <button class="btn ghost" id="convert-btn">Convert</button>
           <button class="btn ghost" id="compress-btn">Compress</button>
           <button class="btn ghost" id="download-file-btn" disabled><svg><use href="#ic-download"/></svg>Download</button>
@@ -228,6 +229,11 @@
           <button class="btn primary" id="memory-add-btn">Add</button>
           <button class="btn ghost" id="memory-refresh-btn">Refresh</button>
         </div></div>
+        <div class="card"><h3><svg><use href="#ic-brain"/></svg>Learn / Knowledge Feed<small class="faint" style="font-weight:400;margin-left:auto"><span id="rag-count">0</span> chunks</small></h3>
+          <p class="faint" style="font-size:.78rem;margin-bottom:10px">Feed a source (PDF, TXT, docs…). It is parsed, embedded and kept, so answers can cite it. Stays local.</p>
+          <div class="row"><input type="file" id="learn-uploader" class="grow"><button class="btn primary" id="learn-btn">Learn</button></div>
+          <div id="learn-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+        </div>
         <div class="tilegrid" id="memory-list"><p class="muted">No memories yet.</p></div>
       </section>
 
@@ -235,6 +241,11 @@
       <section class="panel" id="tab-toolhub">
         <h2 class="ph"><small>Tool hub &amp; registry</small></h2>
         <div class="card"><button class="btn primary" id="scan-tools-btn"><svg><use href="#ic-wrench"/></svg>Scan &amp; Load Tools</button></div>
+        <div class="card"><h3><svg><use href="#ic-download"/></svg>Incorporate a Tool / Repo</h3>
+          <p class="faint" style="font-size:.78rem;margin-bottom:10px">Paste a GitHub URL to clone &amp; register it. Outbound — requires Network permission.</p>
+          <div class="row"><input class="grow" id="incorporate-url" placeholder="https://github.com/owner/repo"><button class="btn primary" id="incorporate-btn">Incorporate</button></div>
+          <div id="incorporate-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+        </div>
         <div class="tilegrid" id="tool-list"><p class="muted">Click “Scan &amp; Load Tools” to populate the registry.</p></div>
       </section>
 
@@ -266,6 +277,18 @@
         <div class="perm-item"><div class="pi-txt"><b>Allow System Execution</b><span>Run host shell commands (Computer Control)</span></div>
           <label class="switch"><input type="checkbox" id="perm-execute"><span class="slider"></span></label></div>
         <div><button class="btn primary" id="save-perms-btn"><svg><use href="#ic-check"/></svg>Save Policy</button></div>
+      </section>
+
+      <!-- 17 BUG DETECTOR -->
+      <section class="panel" id="tab-bugs">
+        <h2 class="ph"><small>Real-time bug detector · local AST scan</small></h2>
+        <div class="card"><button class="btn primary" id="bugs-scan-btn"><svg><use href="#ic-bug"/></svg>Scan Workspace</button>
+          <p class="faint" style="font-size:.78rem;margin-top:10px">Read-only syntax scan across workspace Python modules. Nothing leaves the device.</p></div>
+        <div class="row" id="bugs-summary" style="display:none">
+          <div class="card" style="flex:1"><h3>Detected</h3><div style="font-size:1.7rem;font-weight:700" id="bugs-detected">0</div></div>
+          <div class="card" style="flex:1"><h3>Eliminated</h3><div style="font-size:1.7rem;font-weight:700;color:var(--good)" id="bugs-healed">0</div></div>
+        </div>
+        <div class="out"><pre id="bugs-output" class="muted">Run a scan to inspect workspace modules.</pre></div>
       </section>
 
     </div>
@@ -325,6 +348,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=7"></script>
+<script src="/ui/app.js?v=8"></script>
 </body>
 </html>
