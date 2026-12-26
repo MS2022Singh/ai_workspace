@@ -13,7 +13,7 @@ import platform
 import psutil
 import json
 from fastapi import FastAPI, UploadFile, File, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -118,6 +118,20 @@ async def api_orchestrate(payload: dict):
     prompt = payload.get("prompt") or payload.get("message") or "Hello"
     result = await orchestrator.process_request(prompt)
     return result
+
+@app.post("/api/chat/stream")
+def api_chat_stream(payload: dict):
+    """Stream the chat response as plain-text deltas so the UI shows progress
+    live instead of blocking on a long CPU generation. Starlette iterates this
+    sync generator in a threadpool, so the event loop stays responsive."""
+    prompt = (payload.get("prompt") or payload.get("message") or "").strip()
+    if not prompt:
+        return JSONResponse({"status": "error", "msg": "Empty prompt."})
+    from core.llm.engine import generate_stream
+    def gen():
+        for delta in generate_stream(prompt):
+            yield delta
+    return StreamingResponse(gen(), media_type="text/plain; charset=utf-8")
 
 
 
@@ -401,35 +415,34 @@ async def execute_panel(payload: dict):
     panel = payload.get("panel")
     prompt = payload.get("prompt", "")
     
-    # Define System Prompts based on the panel
-    sys_prompt = "You are a helpful AI assistant."
-    if panel == "research":
-        sys_prompt = "You are a PhD-level research agent. Provide a structured, detailed report with citations and evidence-based analysis."
-    elif panel == "coding":
-        sys_prompt = "You are an expert software engineer. Output ONLY the code, no markdown formatting or explanations."
-    elif panel == "image":
-        # For image, we just return a placeholder for now since text LLMs can't generate images
-        return {"result": "https://picsum.photos/800/600?random=" + str(os.urandom(4).hex())}
-    elif panel == "video":
-        return {"result": "Video generation requires ComfyUI backend. Simulation queued."}
+    # Image: generate a real LOCAL image (abstract prompt card). No network,
+    # no external placeholder. A diffusion backend can replace this later.
+    if panel == "image":
+        try:
+            from core.media.image_gen import render_card
+            data_uri, _ = render_card(prompt or "untitled")
+            return {"result": data_uri}
+        except Exception as e:
+            return {"result": "", "error": "Image generator error: %s" % e}
+    if panel == "video":
+        return {"result": "Local text-to-video needs a diffusion backend (e.g. ComfyUI), "
+                          "which isn't installed on this device. The Edit tools below "
+                          "(trim, convert, thumbnail, resize…) work on any uploaded video."}
 
-    # Call Local Ollama (Qwen2.5-coder is currently loaded)
+    # Text panels route through the real engine: auto-selected installed model,
+    # honors the model switcher, bounded length, never the old hardcoded qwen.
+    sys_map = {
+        "research": "You are a PhD-level research agent. Provide a structured, detailed report with citations and evidence-based analysis.",
+        "coding": "You are an expert software engineer. Output ONLY the code, no markdown formatting or explanations.",
+    }
+    sys_prompt = sys_map.get(panel, "You are a helpful AI assistant.")
     try:
-        async with httpx.AsyncClient(timeout=120.0) as client:
-            response = await client.post(
-                "http://127.0.0.1:11434/api/generate",
-                json={
-                    "model": "qwen2.5-coder:7b",
-                    "prompt": f"{sys_prompt}\n\nUser Request: {prompt}",
-                    "stream": False
-                }
-            )
-            data = response.json()
-            result_text = data.get("response", "Error: No response from LLM.")
-            
-            if panel == "research":
-                return {"result": result_text, "sources": ["Local LLM Knowledge Base", "Ollama Context"]}
-            return {"result": result_text}
+        task = "code" if panel == "coding" else panel
+        text = await run_in_threadpool(generate_response, prompt, sys_prompt, "default", task)
+        text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip() or text
+        if panel == "research":
+            return {"result": text, "sources": ["Local LLM Knowledge Base"]}
+        return {"result": text}
     except Exception as e:
         return {"result": f"Backend Error: {str(e)}"}
 

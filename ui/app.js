@@ -132,9 +132,11 @@
   async function sendChat() {
     const inp = $("user-input"), text = inp.value.trim(); if (!text) return;
     addMsg(text, "user", "You"); inp.value = "";
-    const load = addMsg("Processing…", "system", "System"); setBusy(ground ? "Web-grounded" : "Orchestrating"); logEvent("chat", text.slice(0, 40));
-    try {
-      if (ground) {
+    logEvent("chat", text.slice(0, 40));
+    // Web-grounded path (non-streaming — returns a cited answer).
+    if (ground) {
+      const load = addMsg("Searching the web…", "system", "System"); setBusy("Web-grounded");
+      try {
         const d = await api.post("/api/web/answer", { query: text });
         load.remove();
         const m = addMsg(d.answer || "No answer.", "system", d.grounded ? "Grounded" : "Orchestrator");
@@ -144,12 +146,36 @@
           m.appendChild(s);
         }
         if (d.status === "denied") switchTab("permissions");
-      } else {
-        const d = await api.post("/api/orchestrate", { prompt: text });
-        load.remove(); addMsg(d.response || d.message || d.output || "Done.", "system", "Orchestrator");
+      } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
+      finally { clearBusy(); }
+      return;
+    }
+    // Streaming path: tokens render live, with an elapsed-time status while waiting.
+    setBusy("Orchestrating");
+    const m = addMsg("", "system", "Orchestrator"); const pElem = m.querySelector("p");
+    BG() && BG().pulse && BG().pulse();
+    const t0 = Date.now(); let raw = "", got = false;
+    const timer = setInterval(() => { if (!got) pElem.textContent = "Thinking… " + Math.round((Date.now() - t0) / 1000) + "s"; }, 500);
+    function paint() {
+      let disp = raw.replace(/<think>[\s\S]*?<\/think>/g, "");
+      const open = disp.indexOf("<think>"); if (open !== -1) disp = disp.slice(0, open);
+      disp = disp.trim();
+      pElem.textContent = disp || "Thinking…";
+      chat.scrollTop = chat.scrollHeight;
+    }
+    try {
+      const r = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text }) });
+      if (!r.ok || !r.body) { raw = await r.text(); got = true; paint(); }
+      else {
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        for (;;) { const { done, value } = await reader.read(); if (done) break; raw += dec.decode(value, { stream: true }); got = true; paint(); }
       }
-    } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
-    finally { clearBusy(); }
+    } catch (e) { raw = raw || ("Error: " + e.message); paint(); }
+    finally {
+      clearInterval(timer);
+      if (!raw.trim()) pElem.textContent = "No response. (Is Ollama running? Try a faster model from the top-bar model menu.)";
+      clearBusy(); logEvent("chat", "done");
+    }
   }
   $("send-btn").onclick = sendChat;
   $("user-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
@@ -613,7 +639,7 @@
   loadModel();
   loadAgents();
   pollDevices(); pollHealth();
-  setInterval(pollDevices, 3000);
-  setInterval(pollHealth, 6000);
+  setInterval(pollDevices, 8000);
+  setInterval(pollHealth, 12000);
   logEvent("system", "Command Center ready");
 })();

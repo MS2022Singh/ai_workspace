@@ -48,6 +48,10 @@ _model_cache = {"at": 0.0, "models": []}
 _GENERAL_FAMILIES = ["llama", "qwen", "mistral", "mixtral", "gemma", "phi"]
 # Substrings that mark a coding-specialised model.
 _CODE_HINTS = ["coder", "codellama", "deepseek-coder", "starcoder", "code"]
+# Substrings that mark a reasoning / chain-of-thought model. These emit huge
+# hidden <think> streams and are far too slow on CPU for interactive chat, so
+# they are never auto-selected (a user may still pin one via the switcher).
+_REASONING_HINTS = ["deepseek-r1", "qwq", "marco-o1", "o1-", "-o1", "reasoning", "-r1", ":r1"]
 
 # The 7 Prompt Methodologies from MASTER_BLUEPRINT.md (preserved verbatim).
 PROMPT_MODES = {
@@ -135,6 +139,9 @@ def _rank_model(name, task):
             break
     # Capability by size, lightly weighted so it only breaks remaining ties.
     score += _parse_size_b(low)
+    # Never auto-pick a reasoning model for interactive use (too slow on CPU).
+    if any(h in low for h in _REASONING_HINTS):
+        score -= 5000.0
     return score
 
 
@@ -175,9 +182,17 @@ def _build_messages(prompt, system_prompt, mode):
 def _timeout():
     """Completion timeout in seconds (long, to allow slow CPU generation)."""
     try:
-        return int(os.environ.get("AIWS_LLM_TIMEOUT", "300"))
+        return int(os.environ.get("AIWS_LLM_TIMEOUT", "180"))
     except (TypeError, ValueError):
-        return 300
+        return 180
+
+
+def _max_tokens():
+    """Cap generation length so a slow CPU run can't spin for minutes."""
+    try:
+        return int(os.environ.get("AIWS_LLM_MAX_TOKENS", "800"))
+    except (TypeError, ValueError):
+        return 800
 
 
 def generate_response(prompt, system_prompt=None, mode="default", task=None, model=None):
@@ -196,6 +211,7 @@ def generate_response(prompt, system_prompt=None, mode="default", task=None, mod
             messages=messages,
             api_base=_ollama_base(),
             timeout=_timeout(),
+            max_tokens=_max_tokens(),
         )
         return response.choices[0].message.content
     except Exception as exc:
@@ -209,6 +225,38 @@ def generate_response(prompt, system_prompt=None, mode="default", task=None, mod
         return ("[LLM ERROR] %s\nModel '%s' may not be installed. Installed: %s\n"
                 "Pull it with `ollama pull %s`, or set AIWS_LLM_MODEL to one you have."
                 % (str(exc), tag, available, tag))
+
+
+def generate_stream(prompt, system_prompt=None, mode="default", task=None, model=None):
+    """Yield the response incrementally as text deltas, for live streaming to
+    the UI. Yields a clear error string once on failure. Never raises."""
+    chosen = model or select_model(task)
+    messages = _build_messages(prompt, system_prompt, mode)
+    try:
+        stream = litellm.completion(
+            model=chosen,
+            messages=messages,
+            api_base=_ollama_base(),
+            timeout=_timeout(),
+            max_tokens=_max_tokens(),
+            stream=True,
+        )
+        for chunk in stream:
+            try:
+                delta = chunk.choices[0].delta.content
+            except Exception:
+                delta = None
+            if delta:
+                yield delta
+    except Exception as exc:
+        installed = list_local_models(force=True)
+        tag = chosen.split("/", 1)[-1]
+        if not installed:
+            yield "[LLM ERROR] Ollama unreachable. Run `ollama serve`, then pull a model."
+        else:
+            available = ", ".join(m.split("/", 1)[-1] for m in installed)
+            yield ("[LLM ERROR] %s\nModel '%s' may not be installed. Installed: %s"
+                   % (str(exc), tag, available))
 
 
 def get_status():
