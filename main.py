@@ -810,6 +810,68 @@ def audio_edit(payload: dict):
         return {"status": "error", "msg": "Audio edit failed: %s" % e}
 
 
+# VIDEO EDITOR: convert / trim / extract-audio / thumbnail / mute / resize.
+# Same contract as the audio editor; returns 'kind' so the UI renders the
+# right element (output may be video, audio or an image). Local only.
+@app.post("/api/video/edit")
+def video_edit(payload: dict):
+    src = os.path.basename((payload.get("source") or "").strip())
+    op = (payload.get("op") or "").strip().lower()
+    if not src or not op:
+        return {"status": "error", "msg": "source and op are required."}
+    src_path = os.path.join("workspace_downloads", src)
+    if not os.path.exists(src_path):
+        return {"status": "error", "msg": "Source video not found: %s" % src}
+    src_ext = (os.path.splitext(src)[1].lstrip(".") or "mp4").lower()
+    pre, mid, ext = [], [], src_ext
+    if op == "convert":
+        ext = (payload.get("target") or "mp4").lower()
+        if ext not in ("mp4", "webm", "gif"):
+            return {"status": "error", "msg": "Unsupported format: %s" % ext}
+        if ext == "gif":
+            mid += ["-vf", "fps=10,scale=480:-1:flags=lanczos"]
+    elif op == "trim":
+        try:
+            pre += ["-ss", str(max(0.0, float(payload.get("start") or 0)))]
+            if payload.get("end") not in (None, ""):
+                pre += ["-to", str(float(payload["end"]))]
+        except ValueError:
+            return {"status": "error", "msg": "Trim start/end must be numbers (seconds)."}
+    elif op == "extractaudio":
+        mid += ["-vn", "-q:a", "2", "-acodec", "libmp3lame"]
+        ext = "mp3"
+    elif op == "thumbnail":
+        try:
+            pre += ["-ss", str(max(0.0, float(payload.get("time") or 0)))]
+        except ValueError:
+            return {"status": "error", "msg": "Thumbnail time must be a number (seconds)."}
+        mid += ["-frames:v", "1"]
+        ext = "png"
+    elif op == "mute":
+        mid += ["-an", "-c:v", "copy"]
+    elif op == "resize":
+        try:
+            w = max(16, min(int(payload.get("width") or 480), 7680))
+        except ValueError:
+            return {"status": "error", "msg": "Width must be a number."}
+        mid += ["-vf", "scale=%d:-2" % w]
+    else:
+        return {"status": "error", "msg": "Unsupported op: %s" % op}
+    out_name = "vid_%s.%s" % (uuid.uuid4().hex[:6], ext)
+    out_path = os.path.join("workspace_downloads", out_name)
+    cmd = [_ffmpeg_exe(), "-y"] + pre + ["-i", src_path] + mid + [out_path]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if r.returncode != 0 or not os.path.exists(out_path):
+            return {"status": "error", "msg": "ffmpeg failed: %s" % ((r.stderr or "")[-300:] or "unknown error")}
+        kind = "image" if ext == "png" else "audio" if ext == "mp3" else "video"
+        return {"status": "ok", "url": "/downloads/%s" % out_name, "filename": out_name, "kind": kind}
+    except FileNotFoundError:
+        return {"status": "error", "msg": "ffmpeg not found. Install ffmpeg (or the imageio-ffmpeg package) on this device."}
+    except Exception as e:
+        return {"status": "error", "msg": "Video edit failed: %s" % e}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)

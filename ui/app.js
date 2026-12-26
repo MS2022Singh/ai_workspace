@@ -216,13 +216,48 @@
   $("image-undo").onclick = () => { if (!editHist.length) return; editSource = editHist.pop(); showEditImg(); $("image-undo").disabled = !editHist.length; };
   $("image-export").onclick = () => { if (editSource) window.open("/downloads/" + encodeURIComponent(editSource), "_blank"); };
 
-  // VIDEO
+  // VIDEO — generate + real ffmpeg editor
   $("video-btn").onclick = async () => {
     const v = $("video-input").value.trim(); if (!v) return;
     $("video-output").innerHTML = '<p class="muted">Queuing…</p>';
-    try { const d = await runPanel("video", v); $("video-output").innerHTML = `<p>${esc(d.result)}</p>`; $("download-video-btn").disabled = false; }
+    try { const d = await runPanel("video", v); $("video-output").innerHTML = `<p>${esc(d.result)}</p>`; }
     catch (e) { $("video-output").innerHTML = `<p style="color:var(--bad)">Error</p>`; }
   };
+  let vidSource = null, vidHist = [];
+  function vidRender(name) {
+    const ext = name.split(".").pop().toLowerCase();
+    const url = `/downloads/${encodeURIComponent(name)}?t=${Date.now()}`;
+    let el;
+    if (["png", "jpg", "jpeg", "gif"].includes(ext)) el = `<img src="${url}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`;
+    else if (["mp3", "wav", "ogg", "m4a", "flac"].includes(ext)) el = `<audio controls src="${url}" style="width:100%"></audio>`;
+    else el = `<video controls src="${url}" style="max-width:100%;max-height:440px;border-radius:10px"></video>`;
+    $("video-output").innerHTML = el;
+  }
+  function showVid() { vidRender(vidSource); }
+  function enableVidbar(on) { const bar = $("video-editbar"); bar.style.opacity = on ? "1" : ".45"; bar.style.pointerEvents = on ? "auto" : "none"; $("video-export").disabled = !on; }
+  async function applyVid(p) {
+    if (!vidSource) return; setBusy("Video edit"); logEvent("video", p.op);
+    try {
+      const d = await api.post("/api/video/edit", Object.assign({ source: vidSource }, p));
+      if (d.status === "ok") { vidHist.push(vidSource); vidSource = d.filename; showVid(); $("video-undo").disabled = false; }
+      else toast(d.msg || "Edit failed");
+    } catch (e) { toast("Edit error"); } finally { clearBusy(); }
+  }
+  $("video-edit-uploader").onchange = async function () {
+    if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { vidSource = d.filename; vidHist = []; showVid(); enableVidbar(true); $("video-undo").disabled = true; logEvent("video", "loaded " + d.filename); } }
+    catch (e) { toast("Upload failed"); } finally { clearBusy(); }
+  };
+  $("video-editbar").querySelectorAll("[data-vop]").forEach((btn) => btn.onclick = () => {
+    const op = btn.dataset.vop, p = { op };
+    if (op === "trim") { p.start = $("video-start").value || 0; p.end = $("video-end").value; }
+    if (op === "thumbnail") p.time = $("video-thumb-t").value || 0;
+    if (op === "resize") p.width = $("video-width").value || 480;
+    applyVid(p);
+  });
+  $("video-fmt").onchange = () => { const f = $("video-fmt").value; if (f) { applyVid({ op: "convert", target: f }); $("video-fmt").value = ""; } };
+  $("video-undo").onclick = () => { if (!vidHist.length) return; vidSource = vidHist.pop(); showVid(); $("video-undo").disabled = !vidHist.length; };
+  $("video-export").onclick = () => { if (vidSource) window.open("/downloads/" + encodeURIComponent(vidSource), "_blank"); };
 
   // FILES
   let lastFile = null;
@@ -537,7 +572,3 @@
   setInterval(pollHealth, 6000);
   logEvent("system", "Command Center ready");
 })();
-
-/* image/video edit placeholders (kept from v5.0) */
-function imageTool(name) { alert(name + " — wire to Fabric.js or a GIMP CLI for real editing."); }
-function videoTool(name) { alert(name + " — wire to FFmpeg for real video editing."); }
