@@ -853,6 +853,53 @@ def audio_edit(payload: dict):
         return {"status": "error", "msg": "Audio edit failed: %s" % e}
 
 
+# FILE COMPRESSOR: images via Pillow (quality), audio/video via ffmpeg
+# (bitrate / CRF). Local only. Reports true before/after bytes — if a file is
+# already optimized and would not shrink, that is reported honestly.
+@app.post("/api/file/compress")
+async def file_compress(file: UploadFile = File(...)):
+    os.makedirs("workspace_downloads", exist_ok=True)
+    in_name = os.path.basename(file.filename or "upload")
+    in_path = os.path.join("workspace_downloads", in_name)
+    with open(in_path, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    before = os.path.getsize(in_path)
+    ext = (os.path.splitext(in_name)[1].lstrip(".") or "").lower()
+    try:
+        if ext in ("jpg", "jpeg", "png", "webp", "bmp", "tiff"):
+            from PIL import Image
+            img = Image.open(in_path)
+            if img.mode in ("RGBA", "P", "LA"):
+                img = img.convert("RGB")
+            out_name = "cmp_%s.jpg" % uuid.uuid4().hex[:6]
+            out_path = os.path.join("workspace_downloads", out_name)
+            img.save(out_path, "JPEG", quality=60, optimize=True)
+        elif ext in ("mp3", "wav", "ogg", "m4a", "flac", "aac"):
+            out_name = "cmp_%s.mp3" % uuid.uuid4().hex[:6]
+            out_path = os.path.join("workspace_downloads", out_name)
+            r = subprocess.run([_ffmpeg_exe(), "-y", "-i", in_path, "-b:a", "96k", out_path],
+                               capture_output=True, text=True, timeout=180)
+            if r.returncode != 0 or not os.path.exists(out_path):
+                return {"status": "error", "msg": "ffmpeg failed: %s" % ((r.stderr or "")[-200:] or "unknown")}
+        elif ext in ("mp4", "webm", "mov", "mkv", "avi"):
+            out_name = "cmp_%s.mp4" % uuid.uuid4().hex[:6]
+            out_path = os.path.join("workspace_downloads", out_name)
+            r = subprocess.run([_ffmpeg_exe(), "-y", "-i", in_path, "-vcodec", "libx264", "-crf", "30", "-preset", "fast", out_path],
+                               capture_output=True, text=True, timeout=600)
+            if r.returncode != 0 or not os.path.exists(out_path):
+                return {"status": "error", "msg": "ffmpeg failed: %s" % ((r.stderr or "")[-200:] or "unknown")}
+        else:
+            return {"status": "error", "msg": "Compression not supported for .%s files." % (ext or "?")}
+        after = os.path.getsize(out_path)
+        pct = round(100.0 * (before - after) / before, 1) if before else 0.0
+        return {"status": "ok", "url": "/downloads/%s" % out_name, "filename": out_name,
+                "before": before, "after": after, "saved_pct": pct}
+    except FileNotFoundError:
+        return {"status": "error", "msg": "ffmpeg not found. Install ffmpeg (or imageio-ffmpeg) on this device."}
+    except Exception as e:
+        return {"status": "error", "msg": "Compression failed: %s" % e}
+
+
 # VIDEO EDITOR: convert / trim / extract-audio / thumbnail / mute / resize.
 # Same contract as the audio editor; returns 'kind' so the UI renders the
 # right element (output may be video, audio or an image). Local only.

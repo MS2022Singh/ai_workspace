@@ -289,7 +289,21 @@
       else dz.innerHTML = `<p style="color:var(--bad)">${esc(d.msg || "Convert failed")}</p>`;
     } catch (e) { dz.innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   };
-  $("compress-btn").onclick = () => { toast("Compressor isn’t wired to a backend yet"); dz.innerHTML = '<p class="faint">Compressor has no backend endpoint yet — showing no fake result.</p>'; };
+  $("compress-btn").onclick = async () => {
+    if (!lastFile) { toast("Upload a file first"); return; }
+    dz.innerHTML = `<p style="color:var(--sky)">Compressing ${esc(lastFile.name)}…</p>`; setBusy("Compress");
+    const fd = new FormData(); fd.append("file", lastFile);
+    try {
+      const r = await fetch("/api/file/compress", { method: "POST", body: fd });
+      const d = await r.json();
+      if (d.status === "ok" && d.url) {
+        const kb = (n) => (n / 1024).toFixed(1) + " KB";
+        const note = d.saved_pct > 0 ? `<b style="color:var(--good)">${d.saved_pct}% smaller</b>` : `<b style="color:var(--warn)">already optimized — no reduction</b>`;
+        dz.innerHTML = `<p>Compressed: ${kb(d.before)} → ${kb(d.after)} · ${note} · <a href="${esc(d.url)}" target="_blank" style="color:var(--sky)">download</a></p>`;
+        logEvent("compress", d.saved_pct + "%");
+      } else dz.innerHTML = `<p style="color:var(--bad)">${esc(d.msg || "Compress failed")}</p>`;
+    } catch (e) { dz.innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  };
 
   // COMPUTER CONTROL
   $("computer-run-btn").onclick = async () => {
