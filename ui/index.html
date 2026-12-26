@@ -229,7 +229,23 @@
 
       <!-- 9 AUDIO -->
       <section class="panel" id="tab-audio">
-        <h2 class="ph"><small>Audio engine</small></h2>
+        <h2 class="ph"><small>Audio engine · generate · transcribe · TTS · edit</small></h2>
+        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Generate music &amp; sound<small class="faint" style="font-weight:400;margin-left:auto">local synth — nothing leaves the device</small></h3>
+          <div class="row">
+            <input class="grow" id="audio-gen-input" placeholder="Describe music or sound — e.g. 'calm ambient mandala', 'happy upbeat beat', 'dark epic'…">
+            <button class="btn primary" id="audio-gen-btn">Generate</button>
+          </div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="audio-engine" class="btn ghost sm">
+              <option value="procedural">Engine · Procedural (local, offline)</option>
+              <option value="api">Engine · AI server (text-to-audio)</option>
+            </select>
+            <input id="audio-endpoint" placeholder="http://127.0.0.1:8000" style="display:none;flex:1;min-width:200px">
+            <button class="btn ghost sm" id="audio-engine-save" style="display:none">Save</button>
+            <small class="faint" id="audio-engine-hint" style="font-weight:400;margin-left:auto">Procedural synthesizes a short track offline. For real text-to-audio, point this at a local MusicGen server.</small>
+          </div>
+          <div class="out" id="audio-gen-output" style="margin-top:12px;min-height:60px"><p class="muted">Generated audio appears here.</p></div>
+        </div>
         <div class="split">
           <div class="card"><h3><svg><use href="#ic-audio"/></svg>Transcribe</h3>
             <input type="file" id="audio-uploader" accept="audio/*" style="width:100%">
@@ -430,6 +446,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=20"></script>
+<script src="/ui/app.js?v=21"></script>
 </body>
 </html>

@@ -442,6 +442,52 @@
     try { await fetch("/api/upload", { method: "POST", body: fd }); $("audio-transcript").innerHTML = '<p style="color:var(--good)">Audio uploaded. Click Transcribe.</p>'; }
     catch (e) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Upload failed</p>'; }
   };
+  $("audio-gen-btn").onclick = async () => {
+    const v = $("audio-gen-input").value.trim(); if (!v) return;
+    $("audio-gen-output").innerHTML = '<p class="muted">Synthesizing…</p>'; setBusy("Audio gen");
+    try {
+      const d = await api.post("/api/audio/generate", { prompt: v });
+      if (d.url) {
+        $("audio-gen-output").innerHTML = `<audio src="${esc(d.url)}?t=${Date.now()}" controls autoplay style="width:100%"></audio>`;
+        if (d.note) toast(d.note);
+        else if (d.backend === "api") toast("Rendered by AI backend");
+      } else {
+        $("audio-gen-output").innerHTML = `<p style="color:var(--bad)">${esc(d.result || d.error || "No audio returned.")}</p>`;
+      }
+      logEvent("audio", "generate");
+    } catch (e) { $("audio-gen-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+    finally { clearBusy(); }
+  };
+  async function loadAudioEngine() {
+    try {
+      const d = await api.get("/api/audio/backend");
+      const sel = $("audio-engine"), ep = $("audio-endpoint"), save = $("audio-engine-save"), hint = $("audio-engine-hint");
+      if (!sel) return;
+      sel.value = d.mode || "procedural"; ep.value = d.endpoint || "";
+      const on = sel.value === "api";
+      ep.style.display = on ? "" : "none"; save.style.display = on ? "" : "none";
+      hint.textContent = on
+        ? (d.is_local ? "Local AI server — free, private, no permission needed." + (d.key_set ? " Key set." : "")
+                      : "External endpoint — needs Network permission ON" + (d.key_set ? " (key set via AIWS_AUDIO_KEY)." : " and a key via AIWS_AUDIO_KEY."))
+        : "Procedural synthesizes a short track offline. For real text-to-audio, point this at a local MusicGen server.";
+    } catch (e) {}
+  }
+  if ($("audio-engine")) {
+    $("audio-engine").onchange = async () => {
+      const on = $("audio-engine").value === "api";
+      $("audio-endpoint").style.display = on ? "" : "none"; $("audio-engine-save").style.display = on ? "" : "none";
+      if (on) {
+        $("audio-engine-hint").textContent = "Enter your text-to-audio server URL and Save. Local (127.0.0.1) needs no permission; an external host needs Network permission ON + a key via AIWS_AUDIO_KEY.";
+      } else {
+        await api.post("/api/audio/backend", { mode: "procedural" }); loadAudioEngine(); toast("Engine: local procedural (offline)");
+      }
+    };
+    $("audio-engine-save").onclick = async () => {
+      const ep = $("audio-endpoint").value.trim();
+      await api.post("/api/audio/backend", { mode: "api", endpoint: ep });
+      loadAudioEngine(); toast("AI audio backend saved");
+    };
+  }
   $("audio-transcribe-btn").onclick = async () => {
     $("audio-transcript").innerHTML = '<p class="muted">Processing…</p>'; setBusy("Transcribe");
     try { const d = await api.post("/api/audio/transcribe", {}); $("audio-transcript").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "transcribe"); }
@@ -717,6 +763,7 @@
   loadAgents();
   loadImageEngine();
   loadVideoEngine();
+  loadAudioEngine();
   pollDevices(); pollHealth();
   setInterval(pollDevices, 8000);
   setInterval(pollHealth, 12000);

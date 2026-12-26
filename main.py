@@ -804,6 +804,26 @@ def api_video_backend_set(payload: dict):
     set_config(payload or {})
     return {"status": "ok", **status()}
 
+@app.post("/api/audio/generate")
+async def api_audio_generate(payload: dict):
+    from core.media.audio_backend import generate as gen_audio
+    prompt = (payload.get("prompt") or payload.get("text") or "").strip()
+    if not prompt:
+        return {"status": "error", "result": "Describe the sound or music to generate."}
+    perms = get_permissions()
+    return await run_in_threadpool(gen_audio, prompt, bool(perms.get("network", False)))
+
+@app.get("/api/audio/backend")
+def api_audio_backend_get():
+    from core.media.audio_backend import status
+    return {"status": "ok", **status()}
+
+@app.post("/api/audio/backend")
+def api_audio_backend_set(payload: dict):
+    from core.media.audio_backend import set_config, status
+    set_config(payload or {})
+    return {"status": "ok", **status()}
+
 @app.post("/api/image/edit")
 def image_edit(payload: dict):
     src = os.path.basename((payload.get("source") or "").strip())
