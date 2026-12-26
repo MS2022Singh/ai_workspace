@@ -165,7 +165,17 @@
         <div class="card"><h3><svg><use href="#ic-image"/></svg>Generate</h3><div class="row">
           <input class="grow" id="image-input" placeholder="Describe the image…">
           <button class="btn primary" id="image-btn">Generate</button>
-        </div></div>
+        </div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="image-engine" class="btn ghost sm">
+              <option value="procedural">Engine · Procedural (local, offline)</option>
+              <option value="sd_api">Engine · AI server (A1111 / ComfyUI)</option>
+            </select>
+            <input id="image-endpoint" placeholder="http://127.0.0.1:7860" style="display:none;flex:1;min-width:200px">
+            <button class="btn ghost sm" id="image-engine-save" style="display:none">Save</button>
+            <small class="faint" id="image-engine-hint" style="font-weight:400;margin-left:auto">Procedural runs fully offline. For real AI, point this at a local Stable Diffusion server.</small>
+          </div>
+        </div>
         <div class="card"><h3><svg><use href="#ic-image"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local — nothing leaves the device</small></h3>
           <div class="row"><input type="file" id="image-edit-uploader" accept="image/*" class="grow"></div>
           <div class="editbar" id="image-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
@@ -410,6 +420,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=18"></script>
+<script src="/ui/app.js?v=19"></script>
 </body>
 </html>

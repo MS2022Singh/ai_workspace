@@ -419,9 +419,10 @@ async def execute_panel(payload: dict):
     # no external placeholder. A diffusion backend can replace this later.
     if panel == "image":
         try:
-            from core.media.image_gen import render_card
-            data_uri, _ = render_card(prompt or "untitled")
-            return {"result": data_uri}
+            from core.media.image_backend import generate as gen_image
+            perms = get_permissions()
+            out = await run_in_threadpool(gen_image, prompt or "untitled", bool(perms.get("network", False)))
+            return {"result": out.get("result", ""), "backend": out.get("backend"), "note": out.get("note")}
         except Exception as e:
             return {"result": "", "error": "Image generator error: %s" % e}
     if panel == "video":
@@ -778,6 +779,17 @@ def computer_screenshot():
 # Reads a source image from workspace_downloads (basename only, no traversal),
 # applies one operation, writes a new file and returns its /downloads URL so
 # edits can be chained. Nothing leaves the device.
+@app.get("/api/image/backend")
+def api_image_backend_get():
+    from core.media.image_backend import status
+    return {"status": "ok", **status()}
+
+@app.post("/api/image/backend")
+def api_image_backend_set(payload: dict):
+    from core.media.image_backend import set_config, status
+    set_config(payload or {})
+    return {"status": "ok", **status()}
+
 @app.post("/api/image/edit")
 def image_edit(payload: dict):
     src = os.path.basename((payload.get("source") or "").strip())

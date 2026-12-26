@@ -24,3 +24,6 @@ memory/vector/
 data/chroma_db/
 *.db
 *.log
+
+# Machine-specific runtime config (AI image backend endpoint/key settings)
+image_backend.json

@@ -221,9 +221,46 @@
   $("image-btn").onclick = async () => {
     const v = $("image-input").value.trim(); if (!v) return;
     $("image-output").innerHTML = '<p class="muted">Generating…</p>';
-    try { const d = await runPanel("image", v); $("image-output").innerHTML = `<img src="${esc(d.result)}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`; }
+    try {
+      const d = await runPanel("image", v);
+      if (!d.result) { $("image-output").innerHTML = `<p style="color:var(--bad)">${esc(d.error || "No image returned.")}</p>`; return; }
+      $("image-output").innerHTML = `<img src="${esc(d.result)}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`;
+      if (d.note) toast(d.note);
+      else if (d.backend === "sd_api") toast("Rendered by AI backend" + (d.endpoint === "local" ? " (local)" : ""));
+    }
     catch (e) { $("image-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
   };
+  // Image engine (Layer 2 backend) selector
+  async function loadImageEngine() {
+    try {
+      const d = await api.get("/api/image/backend");
+      const sel = $("image-engine"), ep = $("image-endpoint"), save = $("image-engine-save"), hint = $("image-engine-hint");
+      if (!sel) return;
+      sel.value = d.mode || "procedural"; ep.value = d.endpoint || "";
+      const on = sel.value === "sd_api";
+      ep.style.display = on ? "" : "none"; save.style.display = on ? "" : "none";
+      hint.textContent = on
+        ? (d.is_local ? "Local AI server — free, private, no permission needed." + (d.key_set ? " Key set." : "")
+                      : "External endpoint — needs Network permission ON" + (d.key_set ? " (key set via AIWS_IMAGE_KEY)." : " and a key via AIWS_IMAGE_KEY."))
+        : "Procedural runs fully offline. For real AI, point this at a local Stable Diffusion server.";
+    } catch (e) {}
+  }
+  if ($("image-engine")) {
+    $("image-engine").onchange = async () => {
+      const on = $("image-engine").value === "sd_api";
+      $("image-endpoint").style.display = on ? "" : "none"; $("image-engine-save").style.display = on ? "" : "none";
+      if (on) {
+        $("image-engine-hint").textContent = "Enter your AI server URL and Save. Local (127.0.0.1) needs no permission; an external host needs Network permission ON + a key via AIWS_IMAGE_KEY.";
+      } else {
+        await api.post("/api/image/backend", { mode: "procedural" }); loadImageEngine(); toast("Engine: local procedural (offline)");
+      }
+    };
+    $("image-engine-save").onclick = async () => {
+      const ep = $("image-endpoint").value.trim();
+      await api.post("/api/image/backend", { mode: "sd_api", endpoint: ep || "http://127.0.0.1:7860" });
+      loadImageEngine(); toast("AI image backend saved");
+    };
+  }
   let editSource = null, editHist = [];
   function showEditImg() { $("image-output").innerHTML = `<img src="/downloads/${encodeURIComponent(editSource)}?t=${Date.now()}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`; }
   function enableEditbar(on) { const bar = $("image-editbar"); bar.style.opacity = on ? "1" : ".45"; bar.style.pointerEvents = on ? "auto" : "none"; $("image-export").disabled = !on; }
@@ -638,6 +675,7 @@
   loadPermissions();
   loadModel();
   loadAgents();
+  loadImageEngine();
   pollDevices(); pollHealth();
   setInterval(pollDevices, 8000);
   setInterval(pollHealth, 12000);
