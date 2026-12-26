@@ -67,6 +67,16 @@
     closeDrawer();
     if (id === "permissions") loadPermissions();
     if (id === "memory") { loadMemory(); refreshRag(); }
+    if (id === "computer") loadSystem();
+  }
+  async function loadSystem() {
+    const el = $("sysinfo"); if (!el) return;
+    try {
+      const d = await api.get("/api/system");
+      if (d.status === "ok") {
+        el.innerHTML = `<b>${esc(d.hostname)}</b> · ${esc(d.os)}<br>Python ${esc(d.python)} · ${esc(d.cpu_count)} CPUs · CPU ${esc(Math.round(d.cpu_pct))}% · RAM ${esc(Math.round(d.ram_pct))}%`;
+      } else el.textContent = d.msg || "Device info unavailable.";
+    } catch (e) { el.textContent = "Device info loads when the backend is live."; }
   }
 
   // ---------- event feed + busy state ----------
@@ -201,7 +211,7 @@
   }
   $("image-edit-uploader").onchange = async function () {
     if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
-    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { editSource = d.filename; editHist = []; showEditImg(); enableEditbar(true); $("image-undo").disabled = true; logEvent("image", "loaded " + d.filename); } }
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { editSource = d.filename; editHist = []; showEditImg(); enableEditbar(true); $("image-undo").disabled = true; logEvent("image", "loaded " + d.filename); } else { toast(d.msg || "Upload failed"); } }
     catch (e) { toast("Upload failed"); } finally { clearBusy(); }
   };
   $("image-editbar").querySelectorAll("[data-op]").forEach((btn) => btn.onclick = () => {
@@ -245,7 +255,7 @@
   }
   $("video-edit-uploader").onchange = async function () {
     if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
-    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { vidSource = d.filename; vidHist = []; showVid(); enableVidbar(true); $("video-undo").disabled = true; logEvent("video", "loaded " + d.filename); } }
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { vidSource = d.filename; vidHist = []; showVid(); enableVidbar(true); $("video-undo").disabled = true; logEvent("video", "loaded " + d.filename); } else { toast(d.msg || "Upload failed"); } }
     catch (e) { toast("Upload failed"); } finally { clearBusy(); }
   };
   $("video-editbar").querySelectorAll("[data-vop]").forEach((btn) => btn.onclick = () => {
@@ -268,9 +278,10 @@
     $("drop-zone").innerHTML = `<p>Uploading ${esc(file.name)}…</p>`; setBusy("Upload"); logEvent("upload", file.name);
     try {
       const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json();
-      $("drop-zone").innerHTML = `<p style="color:var(--good)">Uploaded: ${esc(d.saved_to || d.filename)}</p>`;
-      const b = $("download-file-btn"); if (d.filename) { b.disabled = false; b.onclick = () => window.open("/api/download/" + d.filename, "_blank"); }
-    } catch (e) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">Failed</p>`; } finally { clearBusy(); }
+      if (!d.filename) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">${esc(d.msg || "Upload failed")}</p>`; return; }
+      $("drop-zone").innerHTML = `<p style="color:var(--good)">Uploaded: ${esc(d.filename)} — now use Convert or Compress.</p>`;
+      const b = $("download-file-btn"); b.disabled = false; b.onclick = () => window.open("/api/download/" + encodeURIComponent(d.filename), "_blank");
+    } catch (e) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">Upload error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   }
   $("file-uploader").onchange = function () { if (this.files.length) doUpload(this.files[0]); };
   const dz = $("drop-zone");
@@ -320,6 +331,7 @@
       else { $("computer-output").textContent = d.msg || "Screenshot failed"; if (d.status === "denied") switchTab("permissions"); }
     } catch (e) { $("computer-output").textContent = "Error: " + e.message; } finally { clearBusy(); }
   };
+  $("go-perms-btn").onclick = () => switchTab("permissions");
 
   // AUDIO
   $("audio-uploader").onchange = async function () {
@@ -352,7 +364,7 @@
   }
   $("audio-edit-uploader").onchange = async function () {
     if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
-    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { audSource = d.filename; audHist = []; showAud(); enableAudbar(true); $("audio-undo").disabled = true; logEvent("audio", "loaded " + d.filename); } }
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { audSource = d.filename; audHist = []; showAud(); enableAudbar(true); $("audio-undo").disabled = true; logEvent("audio", "loaded " + d.filename); } else { toast(d.msg || "Upload failed"); } }
     catch (e) { toast("Upload failed"); } finally { clearBusy(); }
   };
   $("audio-editbar").querySelectorAll("[data-aop]").forEach((btn) => btn.onclick = () => {

@@ -7,6 +7,7 @@ os.environ.setdefault("ONNX_NUM_THREADS", "2")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 
 import os
+import re
 import uuid
 import platform
 import psutil
@@ -75,36 +76,34 @@ class Orchestrator:
         self.memory = MemoryManager()
         self.sm = StateMachine(self.bus)
 
-    async def process_request(self, prompt: str, model: str = "qwen2.5-coder:7b"):
+    async def process_request(self, prompt: str, model: str = None):
         self.bus.emit("INTENT_DETECTED", {"prompt": prompt})
         self.memory.set_working("current_prompt", prompt)
-        
+
         self.sm.transition("PLANNING")
         agent_type = "chat"
         if "code" in prompt.lower() or "python" in prompt.lower(): agent_type = "coding"
         if "research" in prompt.lower(): agent_type = "research"
-        
+
         self.sm.transition("EXECUTING")
         self.bus.emit("AGENT_STARTED", {"agent": agent_type})
-        
+
         try:
-            # Connect to local Ollama
-            async with httpx.AsyncClient() as client:
-                res = await client.post("http://127.0.0.1:11434/api/generate", json={
-                    "model": model,
-                    "prompt": prompt,
-                    "stream": False
-                }, timeout=120.0)
-                
-                self.sm.transition("VERIFYING")
-                response_data = res.json()
-                text = response_data.get("response", "No response generated.")
-                
-                self.bus.emit("TOOL_EXECUTED", {"tool": "ollama", "status": "success"})
-                self.memory.log_episodic(agent_type, "success")
-                
-                self.sm.transition("RESPONDING")
-                return {"response": text, "agent": agent_type, "status": "ok"}
+            # Route through the real brain: engine auto-selects the installed
+            # model (and honors the AIWS_LLM_MODEL pin set by the model
+            # switcher), uses litellm/Ollama, and never raises.
+            from core.llm.engine import generate_response
+            text = await run_in_threadpool(generate_response, prompt, None, "default", agent_type, model)
+            # Reasoning models (e.g. deepseek-r1) emit <think>…</think>; hide it.
+            cleaned = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
+            text = cleaned or text or "No response generated."
+
+            self.sm.transition("VERIFYING")
+            self.bus.emit("TOOL_EXECUTED", {"tool": "ollama", "status": "success"})
+            self.memory.log_episodic(agent_type, "success")
+
+            self.sm.transition("RESPONDING")
+            return {"response": text, "agent": agent_type, "status": "ok"}
         except Exception as e:
             self.sm.transition("IDLE")
             self.bus.emit("TASK_FAILED", {"error": str(e)})
@@ -381,11 +380,16 @@ async def scrape_web(payload: dict):
 # 3. Real File Upload
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)):
-    os.makedirs("workspace_downloads", exist_ok=True)
-    file_path = os.path.join("workspace_downloads", file.filename)
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-    return {"status": "success", "filename": file.filename, "saved_to": file_path}
+    try:
+        os.makedirs("workspace_downloads", exist_ok=True)
+        # basename guards against a browser sending C:\fakepath\name or a path
+        safe = os.path.basename(file.filename or "").strip() or ("upload_%s" % uuid.uuid4().hex[:6])
+        file_path = os.path.join("workspace_downloads", safe)
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        return {"status": "success", "filename": safe, "saved_to": file_path}
+    except Exception as e:
+        return {"status": "error", "msg": "Upload failed: %s" % e}
 
 
 
@@ -607,6 +611,22 @@ AGENT_ROLES = {
     "testing": "Self-testing & validation",
     "upgrade": "Self-upgrade engine",
 }
+
+@app.get("/api/system")
+def system_info():
+    import socket
+    try:
+        return {
+            "status": "ok",
+            "hostname": socket.gethostname(),
+            "os": platform.platform(),
+            "python": platform.python_version(),
+            "cpu_count": psutil.cpu_count(logical=True),
+            "cpu_pct": psutil.cpu_percent(interval=0.0),
+            "ram_pct": psutil.virtual_memory().percent,
+        }
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
 
 @app.get("/api/agents")
 def list_agents():

@@ -124,13 +124,23 @@
 
       <!-- 5 COMPUTER -->
       <section class="panel" id="tab-computer">
-        <h2 class="ph"><small>Host control · requires Execute permission</small></h2>
-        <div class="card"><div class="row">
-          <input class="grow" id="computer-input" placeholder="Shell command to run on host…">
-          <button class="btn primary" id="computer-run-btn">Run</button>
-          <button class="btn ghost" id="screenshot-btn"><svg><use href="#ic-monitor"/></svg>Screenshot</button>
+        <h2 class="ph"><small>Host control · you decide what the workspace may touch</small></h2>
+        <div class="card"><h3><svg><use href="#ic-cpu"/></svg>This Device</h3>
+          <div id="sysinfo" class="muted" style="font-size:.82rem;line-height:1.7">Loading device info…</div>
         </div>
-        <p class="faint" style="margin-top:10px;font-size:.76rem">Blocked unless “Allow System Execution” is ON in Permission Policy.</p></div>
+        <div class="card"><h3><svg><use href="#ic-monitor"/></svg>Run &amp; Capture</h3>
+          <div class="row">
+            <input class="grow" id="computer-input" placeholder="Shell command to run on host…">
+            <button class="btn primary" id="computer-run-btn">Run</button>
+            <button class="btn ghost" id="screenshot-btn"><svg><use href="#ic-monitor"/></svg>Screenshot</button>
+          </div>
+          <div class="note" style="margin-top:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:rgba(56,189,248,.05)">
+            <p style="font-size:.78rem;margin:0 0 8px"><b>Two switches guard this panel</b> — both live in Permission Policy → Device &amp; Access Control, both OFF by default:</p>
+            <p style="font-size:.76rem;margin:0 0 4px" class="faint">1 · <b>Allow System Execution</b> — the master switch.</p>
+            <p style="font-size:.76rem;margin:0 0 10px" class="faint">2 · <b>Shell / Commands</b> for Run, or <b>Screen capture</b> for Screenshot.</p>
+            <button class="btn ghost sm" id="go-perms-btn"><svg><use href="#ic-lock"/></svg>Open Permission Policy</button>
+          </div>
+        </div>
         <div class="canvas-out" id="screenshot-output" style="display:none"></div>
         <div class="out"><pre id="computer-output" class="muted">Command output will appear here.</pre></div>
       </section>
@@ -400,6 +410,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=16"></script>
+<script src="/ui/app.js?v=17"></script>
 </body>
 </html>
