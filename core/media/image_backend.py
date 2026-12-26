@@ -95,6 +95,32 @@ def status():
     }
 
 
+def probe(network_allowed=False):
+    """Test whether the configured AI endpoint is reachable. A1111-aware:
+    reports the SD models it serves. Returns {reachable, detail}."""
+    from . import net_util as net
+    cfg = get_config()
+    if cfg["mode"] != "sd_api":
+        return {"reachable": None, "detail": "Engine is Procedural (local). Switch to AI server to test a connection."}
+    endpoint = (cfg["endpoint"] or "").rstrip("/")
+    if not endpoint:
+        return {"reachable": False, "detail": "No endpoint set."}
+    local = _is_local(endpoint)
+    if not local and not network_allowed:
+        return {"reachable": False, "detail": "Network permission is OFF — external endpoint blocked. Turn it on in Permission Policy."}
+    try:
+        data = net.get_json(endpoint + "/sdapi/v1/sd-models", bypass_proxy=local, timeout=8)
+        names = [m.get("model_name") or m.get("title") for m in (data or []) if isinstance(m, dict)]
+        names = [n for n in names if n][:3]
+        return {"reachable": True, "detail": "Connected. SD models: " + (", ".join(names) or "none loaded")}
+    except Exception:
+        try:
+            code = net.get_raw(endpoint, bypass_proxy=local, timeout=6)
+            return {"reachable": True, "detail": "Endpoint responded (HTTP %s) but not the A1111 model API — generation will still be attempted." % code}
+        except Exception as e:
+            return {"reachable": False, "detail": "Unreachable: %s" % str(e)[:120]}
+
+
 def _post_json(url, body, headers, bypass_proxy, timeout):
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")

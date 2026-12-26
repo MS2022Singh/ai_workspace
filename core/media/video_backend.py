@@ -85,6 +85,25 @@ def status():
     }
 
 
+def probe(network_allowed=False):
+    """Test whether the configured text-to-video endpoint is reachable."""
+    from . import net_util as net
+    cfg = get_config()
+    if cfg["mode"] != "api":
+        return {"reachable": None, "detail": "Engine is Procedural (local). Switch to AI server to test a connection."}
+    endpoint = (cfg["endpoint"] or "").rstrip("/")
+    if not endpoint:
+        return {"reachable": False, "detail": "No endpoint set."}
+    local = _is_local(endpoint)
+    if not local and not network_allowed:
+        return {"reachable": False, "detail": "Network permission is OFF — external endpoint blocked. Turn it on in Permission Policy."}
+    try:
+        code = net.get_raw(endpoint, bypass_proxy=local, timeout=6)
+        return {"reachable": True, "detail": "Endpoint responded (HTTP %s)." % code}
+    except Exception as e:
+        return {"reachable": False, "detail": "Unreachable: %s" % str(e)[:120]}
+
+
 def _post_json(url, body, headers, bypass_proxy, timeout):
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")

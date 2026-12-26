@@ -764,6 +764,22 @@
   loadImageEngine();
   loadVideoEngine();
   loadAudioEngine();
+  // Engine "Test connection" buttons (image/video/audio) — probe the endpoint.
+  ["image", "video", "audio"].forEach((kind) => {
+    const testBtn = $(kind + "-engine-test"); if (!testBtn) return;
+    const saveBtn = $(kind + "-engine-save"), hint = $(kind + "-engine-hint");
+    const sync = () => { testBtn.style.display = saveBtn ? saveBtn.style.display : "none"; };
+    sync(); setInterval(sync, 600);
+    testBtn.onclick = async () => {
+      hint.style.color = ""; hint.textContent = "Testing connection…";
+      try {
+        const d = await api.post("/api/" + kind + "/backend/test", {});
+        if (d.reachable === true) { hint.textContent = "✓ " + d.detail; hint.style.color = "var(--good)"; }
+        else if (d.reachable === false) { hint.textContent = "✗ " + d.detail; hint.style.color = "var(--bad)"; }
+        else { hint.textContent = d.detail || ""; hint.style.color = ""; }
+      } catch (e) { hint.textContent = "Test failed: " + e.message; hint.style.color = "var(--bad)"; }
+    };
+  });
   pollDevices(); pollHealth();
   setInterval(pollDevices, 8000);
   setInterval(pollHealth, 12000);

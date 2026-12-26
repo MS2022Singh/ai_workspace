@@ -172,7 +172,7 @@
               <option value="sd_api">Engine · AI server (A1111 / ComfyUI)</option>
             </select>
             <input id="image-endpoint" placeholder="http://127.0.0.1:7860" style="display:none;flex:1;min-width:200px">
-            <button class="btn ghost sm" id="image-engine-save" style="display:none">Save</button>
+            <button class="btn ghost sm" id="image-engine-save" style="display:none">Save</button><button class="btn ghost sm" id="image-engine-test" style="display:none">Test</button>
             <small class="faint" id="image-engine-hint" style="font-weight:400;margin-left:auto">Procedural runs fully offline. For real AI, point this at a local Stable Diffusion server.</small>
           </div>
         </div>
@@ -207,7 +207,7 @@
               <option value="api">Engine · AI server (text-to-video)</option>
             </select>
             <input id="video-endpoint" placeholder="http://127.0.0.1:8188" style="display:none;flex:1;min-width:200px">
-            <button class="btn ghost sm" id="video-engine-save" style="display:none">Save</button>
+            <button class="btn ghost sm" id="video-engine-save" style="display:none">Save</button><button class="btn ghost sm" id="video-engine-test" style="display:none">Test</button>
             <small class="faint" id="video-engine-hint" style="font-weight:400;margin-left:auto">Procedural builds a looping clip offline via ffmpeg. For real text-to-video, point this at a local server.</small>
           </div>
         </div>
@@ -241,7 +241,7 @@
               <option value="api">Engine · AI server (text-to-audio)</option>
             </select>
             <input id="audio-endpoint" placeholder="http://127.0.0.1:8000" style="display:none;flex:1;min-width:200px">
-            <button class="btn ghost sm" id="audio-engine-save" style="display:none">Save</button>
+            <button class="btn ghost sm" id="audio-engine-save" style="display:none">Save</button><button class="btn ghost sm" id="audio-engine-test" style="display:none">Test</button>
             <small class="faint" id="audio-engine-hint" style="font-weight:400;margin-left:auto">Procedural synthesizes a short track offline. For real text-to-audio, point this at a local MusicGen server.</small>
           </div>
           <div class="out" id="audio-gen-output" style="margin-top:12px;min-height:60px"><p class="muted">Generated audio appears here.</p></div>
@@ -446,6 +446,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=21"></script>
+<script src="/ui/app.js?v=22"></script>
 </body>
 </html>

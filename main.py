@@ -824,6 +824,24 @@ def api_audio_backend_set(payload: dict):
     set_config(payload or {})
     return {"status": "ok", **status()}
 
+@app.post("/api/image/backend/test")
+async def api_image_backend_test():
+    from core.media.image_backend import probe
+    perms = get_permissions()
+    return {"status": "ok", **await run_in_threadpool(probe, bool(perms.get("network", False)))}
+
+@app.post("/api/video/backend/test")
+async def api_video_backend_test():
+    from core.media.video_backend import probe
+    perms = get_permissions()
+    return {"status": "ok", **await run_in_threadpool(probe, bool(perms.get("network", False)))}
+
+@app.post("/api/audio/backend/test")
+async def api_audio_backend_test():
+    from core.media.audio_backend import probe
+    perms = get_permissions()
+    return {"status": "ok", **await run_in_threadpool(probe, bool(perms.get("network", False)))}
+
 @app.post("/api/image/edit")
 def image_edit(payload: dict):
     src = os.path.basename((payload.get("source") or "").strip())
