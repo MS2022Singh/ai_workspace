@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=11">
+<link rel="stylesheet" href="/ui/styles.css?v=12">
 </head>
 <body>
 
@@ -286,9 +286,24 @@
           <label class="switch"><input type="checkbox" id="perm-network"><span class="slider"></span></label></div>
         <div class="perm-item"><div class="pi-txt"><b>Allow File Deletion</b><span>Remove files from the workspace</span></div>
           <label class="switch"><input type="checkbox" id="perm-delete"><span class="slider"></span></label></div>
-        <div class="perm-item"><div class="pi-txt"><b>Allow System Execution</b><span>Run host shell commands (Computer Control)</span></div>
+        <div class="perm-item"><div class="pi-txt"><b>Allow System Execution</b><span>Master switch for host access (screen, shell &amp; more below)</span></div>
           <label class="switch"><input type="checkbox" id="perm-execute"><span class="slider"></span></label></div>
         <div><button class="btn primary" id="save-perms-btn"><svg><use href="#ic-check"/></svg>Save Policy</button></div>
+
+        <div class="card" style="margin-top:16px">
+          <h3><svg><use href="#ic-lock"/></svg>Device &amp; Access Control</h3>
+          <p class="faint" style="font-size:.78rem;margin:2px 0 12px">You decide exactly what the workspace can reach. Everything here is <b>off by default</b> and stays completely inactive until you allow it — and only while System Execution (above) is on. Saved the moment you toggle.</p>
+          <div class="perm-item"><div class="pi-txt"><b>Screen capture</b><span>Screenshots of this device · <em style="color:var(--good)">wired</em></span></div>
+            <label class="switch"><input type="checkbox" id="acc-screen" data-cap="screen"><span class="slider"></span></label></div>
+          <div class="perm-item"><div class="pi-txt"><b>Shell / Commands</b><span>Run host commands (Computer Control) · <em style="color:var(--good)">wired</em></span></div>
+            <label class="switch"><input type="checkbox" id="acc-shell" data-cap="shell"><span class="slider"></span></label></div>
+          <div class="perm-item"><div class="pi-txt"><b>Camera</b><span>Capture from a connected camera · <em class="faint">reserved</em></span></div>
+            <label class="switch"><input type="checkbox" id="acc-camera" data-cap="camera"><span class="slider"></span></label></div>
+          <div class="perm-item"><div class="pi-txt"><b>Microphone</b><span>Capture audio input · <em class="faint">reserved</em></span></div>
+            <label class="switch"><input type="checkbox" id="acc-microphone" data-cap="microphone"><span class="slider"></span></label></div>
+          <div class="perm-item"><div class="pi-txt"><b>Filesystem (beyond workspace)</b><span>Read/write outside the app folder · <em class="faint">reserved</em></span></div>
+            <label class="switch"><input type="checkbox" id="acc-files" data-cap="files"><span class="slider"></span></label></div>
+        </div>
       </section>
 
       <!-- 17 BUG DETECTOR -->
@@ -369,6 +384,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=11"></script>
+<script src="/ui/app.js?v=12"></script>
 </body>
 </html>

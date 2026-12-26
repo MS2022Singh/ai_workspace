@@ -244,7 +244,9 @@ def get_devices():
 def computer_cmd(payload: dict):
     perms = get_permissions()
     if not perms.get("execute", False):
-        return {"status": "denied", "output": "Permission Denied. Enable Allow Command Execution in the Permission Policy tab to run host commands."}
+        return {"status": "denied", "output": "Permission Denied. Enable Allow System Execution in the Permission Policy tab to run host commands."}
+    if not get_device_access().get("shell", False):
+        return {"status": "denied", "output": "Shell/Commands access is off. Turn it on under Device & Access Control (Permission Policy tab) to run host commands."}
     res = subprocess.run(payload.get("command", "dir"), shell=True, capture_output=True, text=True)
     return {"status": "ok", "output": res.stdout + res.stderr}
 
@@ -303,6 +305,39 @@ async def update_permissions(perms: dict):
     with open(PERMISSIONS_FILE, "w") as f:
         json.dump(perms, f)
     return {"status": "success", "permissions": perms}
+
+# 1b. Granular device/access control — the USER decides what each agent may
+# touch. Default-deny: every capability is OFF until explicitly enabled, and
+# sits UNDER the master 'execute' switch (execute is the kill-switch; these
+# say which specific capabilities are live). Nothing leaves the device and
+# nothing on the host is reachable unless a capability here is turned on.
+DEVICE_ACCESS_FILE = "device_access.json"
+DEVICE_CAPS = ["screen", "shell", "camera", "microphone", "files"]
+
+def get_device_access():
+    data = {}
+    if os.path.exists(DEVICE_ACCESS_FILE):
+        try:
+            with open(DEVICE_ACCESS_FILE) as f:
+                data = json.load(f)
+        except Exception:
+            data = {}
+    return {k: bool(data.get(k, False)) for k in DEVICE_CAPS}
+
+@app.get("/api/access")
+def read_access():
+    return {"status": "ok", "access": get_device_access()}
+
+@app.post("/api/access")
+def set_access(payload: dict):
+    key = (payload.get("key") or "").strip()
+    if key not in DEVICE_CAPS:
+        return {"status": "error", "msg": "Unknown capability: %s" % key}
+    acc = get_device_access()
+    acc[key] = bool(payload.get("enabled", False))
+    with open(DEVICE_ACCESS_FILE, "w") as f:
+        json.dump(acc, f)
+    return {"status": "ok", "access": acc}
 
 # 2. Real Web Scraping (Bypasses permission if network is false)
 @app.post("/api/web/scrape")
@@ -651,6 +686,8 @@ def computer_screenshot():
     perms = get_permissions()
     if not perms.get("execute", False):
         return {"status": "denied", "msg": "Permission Denied. Enable 'Allow System Execution' in the Permission Policy tab to capture the screen."}
+    if not get_device_access().get("screen", False):
+        return {"status": "denied", "msg": "Screen-capture access is off. Turn on 'Screen capture' under Device & Access Control (Permission Policy tab)."}
     try:
         from PIL import ImageGrab
         out_name = "screenshot_%s.png" % uuid.uuid4().hex[:6]

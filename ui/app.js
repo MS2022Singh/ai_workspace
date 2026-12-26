@@ -362,6 +362,10 @@
       $("perm-network").checked = !!p.network; $("perm-delete").checked = !!p.delete; $("perm-execute").checked = !!p.execute;
       reflectPerms(p);
     } catch (e) {}
+    try {
+      const a = await api.get("/api/access"); const acc = (a && a.access) || {};
+      ["screen", "shell", "camera", "microphone", "files"].forEach((k) => { const el = $("acc-" + k); if (el) el.checked = !!acc[k]; });
+    } catch (e) {}
   }
   function reflectPerms(p) {
     $("pdot-network").classList.toggle("on", !!p.network);
@@ -373,6 +377,10 @@
     const p = { network: $("perm-network").checked, delete: $("perm-delete").checked, execute: $("perm-execute").checked };
     try { await api.post("/api/permissions", p); reflectPerms(p); toast("Policy saved"); logEvent("policy", "updated"); } catch (e) { toast("Save failed"); }
   };
+  document.querySelectorAll("input[data-cap]").forEach((cb) => cb.onchange = async () => {
+    try { await api.post("/api/access", { key: cb.dataset.cap, enabled: cb.checked }); toast((cb.checked ? "Allowed: " : "Blocked: ") + cb.dataset.cap); logEvent("access", (cb.checked ? "on " : "off ") + cb.dataset.cap); }
+    catch (e) { toast("Save failed"); cb.checked = !cb.checked; }
+  });
 
   // LEARN / KNOWLEDGE FEED (persistent RAG ingestion)
   async function refreshRag() { try { const d = await api.get("/api/memory/stats"); if (typeof d.total_chunks === "number") $("rag-count").textContent = d.total_chunks; } catch (e) {} }
