@@ -181,13 +181,40 @@
     catch (e) { $("coding-output").value = "Error: " + e.message; }
   };
 
-  // IMAGE
+  // IMAGE — generate + real Pillow editor
   $("image-btn").onclick = async () => {
     const v = $("image-input").value.trim(); if (!v) return;
     $("image-output").innerHTML = '<p class="muted">Generating…</p>';
-    try { const d = await runPanel("image", v); $("image-output").innerHTML = `<img src="${esc(d.result)}" style="max-width:100%;max-height:420px;object-fit:contain;border-radius:10px">`; const b = $("download-image-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "image_url.txt"); }
+    try { const d = await runPanel("image", v); $("image-output").innerHTML = `<img src="${esc(d.result)}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`; }
     catch (e) { $("image-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
   };
+  let editSource = null, editHist = [];
+  function showEditImg() { $("image-output").innerHTML = `<img src="/downloads/${encodeURIComponent(editSource)}?t=${Date.now()}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`; }
+  function enableEditbar(on) { const bar = $("image-editbar"); bar.style.opacity = on ? "1" : ".45"; bar.style.pointerEvents = on ? "auto" : "none"; $("image-export").disabled = !on; }
+  async function applyEdit(p) {
+    if (!editSource) return; setBusy("Image edit"); logEvent("image", p.op);
+    try {
+      const d = await api.post("/api/image/edit", Object.assign({ source: editSource }, p));
+      if (d.status === "ok") { editHist.push(editSource); editSource = d.filename; showEditImg(); $("image-undo").disabled = false; if (d.width) { $("image-w").value = d.width; $("image-h").value = d.height; } }
+      else toast(d.msg || "Edit failed");
+    } catch (e) { toast("Edit error"); } finally { clearBusy(); }
+  }
+  $("image-edit-uploader").onchange = async function () {
+    if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { editSource = d.filename; editHist = []; showEditImg(); enableEditbar(true); $("image-undo").disabled = true; logEvent("image", "loaded " + d.filename); } }
+    catch (e) { toast("Upload failed"); } finally { clearBusy(); }
+  };
+  $("image-editbar").querySelectorAll("[data-op]").forEach((btn) => btn.onclick = () => {
+    const op = btn.dataset.op, p = { op };
+    if (op === "rotate") p.angle = btn.dataset.angle;
+    if (op === "flip") p.dir = btn.dataset.dir;
+    if (op === "crop") p.percent = btn.dataset.percent;
+    if (op === "resize") { p.width = $("image-w").value; p.height = $("image-h").value; }
+    applyEdit(p);
+  });
+  $("image-filter").onchange = () => { const f = $("image-filter").value; if (f) { applyEdit({ op: "filter", filter: f }); $("image-filter").value = ""; } };
+  $("image-undo").onclick = () => { if (!editHist.length) return; editSource = editHist.pop(); showEditImg(); $("image-undo").disabled = !editHist.length; };
+  $("image-export").onclick = () => { if (editSource) window.open("/downloads/" + encodeURIComponent(editSource), "_blank"); };
 
   // VIDEO
   $("video-btn").onclick = async () => {

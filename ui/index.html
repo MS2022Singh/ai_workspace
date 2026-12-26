@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=10">
+<link rel="stylesheet" href="/ui/styles.css?v=11">
 </head>
 <body>
 
@@ -151,19 +151,27 @@
 
       <!-- 7 IMAGE -->
       <section class="panel" id="tab-image">
-        <h2 class="ph"><small>Image studio</small></h2>
-        <div class="card"><div class="row">
+        <h2 class="ph"><small>Image studio · generate &amp; edit (local · Pillow)</small></h2>
+        <div class="card"><h3><svg><use href="#ic-image"/></svg>Generate</h3><div class="row">
           <input class="grow" id="image-input" placeholder="Describe the image…">
           <button class="btn primary" id="image-btn">Generate</button>
-        </div>
-        <div class="editbar" style="margin-top:12px">
-          <button class="btn ghost sm" onclick="imageTool('Crop')">Crop</button>
-          <button class="btn ghost sm" onclick="imageTool('Resize')">Resize</button>
-          <button class="btn ghost sm" onclick="imageTool('Rotate')">Rotate</button>
-          <button class="btn ghost sm" onclick="imageTool('Filter')">Filter</button>
-          <button class="btn ghost sm" id="download-image-btn" disabled>Export</button>
         </div></div>
-        <div class="canvas-out" id="image-output"><p class="muted">Generated image will appear here.</p></div>
+        <div class="card"><h3><svg><use href="#ic-image"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local — nothing leaves the device</small></h3>
+          <div class="row"><input type="file" id="image-edit-uploader" accept="image/*" class="grow"></div>
+          <div class="editbar" id="image-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
+            <button class="btn ghost sm" data-op="rotate" data-angle="-90">⟲ 90°</button>
+            <button class="btn ghost sm" data-op="rotate" data-angle="90">⟳ 90°</button>
+            <button class="btn ghost sm" data-op="flip" data-dir="h">Flip H</button>
+            <button class="btn ghost sm" data-op="flip" data-dir="v">Flip V</button>
+            <button class="btn ghost sm" data-op="crop" data-percent="80">Crop 80%</button>
+            <button class="btn ghost sm" data-op="grayscale">Grayscale</button>
+            <select id="image-filter" class="btn ghost sm"><option value="">Filter…</option><option value="blur">Blur</option><option value="sharpen">Sharpen</option><option value="contour">Contour</option><option value="emboss">Emboss</option><option value="smooth">Smooth</option><option value="detail">Detail</option><option value="edge">Edge enhance</option></select>
+            <span class="chip-row" style="align-items:center"><input id="image-w" type="number" placeholder="W" style="width:72px"><input id="image-h" type="number" placeholder="H" style="width:72px"><button class="btn ghost sm" data-op="resize">Resize</button></span>
+            <button class="btn ghost sm" id="image-undo" disabled>Undo</button>
+            <button class="btn ghost sm" id="image-export" disabled><svg><use href="#ic-download"/></svg>Export</button>
+          </div>
+        </div>
+        <div class="canvas-out" id="image-output"><p class="muted">Generate or upload an image to begin.</p></div>
       </section>
 
       <!-- 8 VIDEO -->
@@ -361,6 +369,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=10"></script>
+<script src="/ui/app.js?v=11"></script>
 </body>
 </html>

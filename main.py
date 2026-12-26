@@ -661,6 +661,59 @@ def computer_screenshot():
         return {"status": "error", "msg": "Screen capture unavailable on this host: %s" % e}
 
 
+# === IMAGE EDITOR (local Pillow ops; no network, no host exec) =====
+# Reads a source image from workspace_downloads (basename only, no traversal),
+# applies one operation, writes a new file and returns its /downloads URL so
+# edits can be chained. Nothing leaves the device.
+@app.post("/api/image/edit")
+def image_edit(payload: dict):
+    src = os.path.basename((payload.get("source") or "").strip())
+    op = (payload.get("op") or "").strip().lower()
+    if not src or not op:
+        return {"status": "error", "msg": "source and op are required."}
+    src_path = os.path.join("workspace_downloads", src)
+    if not os.path.exists(src_path):
+        return {"status": "error", "msg": "Source image not found: %s" % src}
+    try:
+        from PIL import Image, ImageFilter, ImageOps
+        img = Image.open(src_path)
+        if op == "resize":
+            w = max(1, min(int(payload.get("width") or img.width), 10000))
+            h = max(1, min(int(payload.get("height") or img.height), 10000))
+            img = img.resize((w, h))
+        elif op == "rotate":
+            img = img.rotate(-float(payload.get("angle") or 90), expand=True)
+        elif op == "flip":
+            img = img.transpose(Image.FLIP_TOP_BOTTOM if payload.get("dir") == "v" else Image.FLIP_LEFT_RIGHT)
+        elif op == "grayscale":
+            img = ImageOps.grayscale(img)
+        elif op == "crop":
+            if all(k in payload and payload.get(k) not in (None, "") for k in ("left", "top", "right", "bottom")):
+                box = (int(payload["left"]), int(payload["top"]), int(payload["right"]), int(payload["bottom"]))
+            else:
+                pct = max(5.0, min(float(payload.get("percent") or 80), 100.0)) / 100.0
+                w, h = img.size
+                nw, nh = int(w * pct), int(h * pct)
+                box = ((w - nw) // 2, (h - nh) // 2, (w + nw) // 2, (h + nh) // 2)
+            img = img.crop(box)
+        elif op == "filter":
+            fmap = {"blur": ImageFilter.BLUR, "sharpen": ImageFilter.SHARPEN, "contour": ImageFilter.CONTOUR,
+                    "emboss": ImageFilter.EMBOSS, "smooth": ImageFilter.SMOOTH, "detail": ImageFilter.DETAIL,
+                    "edge": ImageFilter.EDGE_ENHANCE}
+            f = fmap.get((payload.get("filter") or "blur").lower())
+            if not f:
+                return {"status": "error", "msg": "Unknown filter."}
+            img = img.filter(f)
+        else:
+            return {"status": "error", "msg": "Unsupported op: %s" % op}
+        out_name = "edit_%s.png" % uuid.uuid4().hex[:6]
+        out_path = os.path.join("workspace_downloads", out_name)
+        (img if img.mode in ("RGB", "RGBA", "L", "P") else img.convert("RGB")).save(out_path)
+        return {"status": "ok", "url": "/downloads/%s" % out_name, "filename": out_name, "width": img.width, "height": img.height}
+    except Exception as e:
+        return {"status": "error", "msg": "Image edit failed: %s" % e}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)
