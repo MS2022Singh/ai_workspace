@@ -426,9 +426,12 @@ async def execute_panel(payload: dict):
         except Exception as e:
             return {"result": "", "error": "Image generator error: %s" % e}
     if panel == "video":
-        return {"result": "Local text-to-video needs a diffusion backend (e.g. ComfyUI), "
-                          "which isn't installed on this device. The Edit tools below "
-                          "(trim, convert, thumbnail, resize…) work on any uploaded video."}
+        try:
+            from core.media.video_backend import generate as gen_video
+            perms = get_permissions()
+            return await run_in_threadpool(gen_video, prompt or "untitled", bool(perms.get("network", False)))
+        except Exception as e:
+            return {"status": "error", "result": "Video generator error: %s" % e}
 
     # Text panels route through the real engine: auto-selected installed model,
     # honors the model switcher, bounded length, never the old hardcoded qwen.
@@ -787,6 +790,17 @@ def api_image_backend_get():
 @app.post("/api/image/backend")
 def api_image_backend_set(payload: dict):
     from core.media.image_backend import set_config, status
+    set_config(payload or {})
+    return {"status": "ok", **status()}
+
+@app.get("/api/video/backend")
+def api_video_backend_get():
+    from core.media.video_backend import status
+    return {"status": "ok", **status()}
+
+@app.post("/api/video/backend")
+def api_video_backend_set(payload: dict):
+    from core.media.video_backend import set_config, status
     set_config(payload or {})
     return {"status": "ok", **status()}
 

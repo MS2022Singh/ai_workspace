@@ -147,18 +147,16 @@ def _draw_abstract(img, palette, rng):
         img.alpha_composite(layer)
 
 
-def render_card(prompt, style=None, width=768, height=768):
-    """Render a deterministic procedural image for `prompt`. Returns
-    (data_uri, path). Never raises for a normal prompt."""
+def render_image(prompt, width=768, height=768, caption=True):
+    """Build and return the procedural RGB PIL image for `prompt` (no file I/O).
+    Shared by render_card (still art) and the video generator (animated art)."""
     prompt = (prompt or "untitled").strip() or "untitled"
     rng = random.Random(prompt)
     W, H = int(width), int(height)
     palette = _palette(prompt, rng)
     img = _bg(W, H, palette, rng)
 
-    low = prompt.lower()
-    radial = any(w in low for w in _RADIAL_WORDS)
-    if radial:
+    if any(w in prompt.lower() for w in _RADIAL_WORDS):
         _draw_mandala(img, palette, rng)
     else:
         _draw_abstract(img, palette, rng)
@@ -166,17 +164,27 @@ def render_card(prompt, style=None, width=768, height=768):
     img = img.filter(ImageFilter.GaussianBlur(0.5))
     out = img.convert("RGB")
 
-    # Caption bar.
-    d = ImageDraw.Draw(out, "RGBA")
-    d.rectangle([0, H - 40, W, H], fill=(0, 0, 0, 150))
-    try:
-        from PIL import ImageFont
-        fp = _font_path()
-        font = ImageFont.truetype(fp, 22) if fp else None
-    except Exception:
-        font = None
-    d.text((16, H - 31), prompt[:64], font=font, fill=(236, 238, 248))
+    if caption:
+        d = ImageDraw.Draw(out, "RGBA")
+        d.rectangle([0, H - 40, W, H], fill=(0, 0, 0, 150))
+        try:
+            from PIL import ImageFont
+            fp = _font_path()
+            font = ImageFont.truetype(fp, 22) if fp else None
+        except Exception:
+            font = None
+        d.text((16, H - 31), prompt[:64], font=font, fill=(236, 238, 248))
+    return out
 
+
+def is_radial(prompt):
+    return any(w in (prompt or "").lower() for w in _RADIAL_WORDS)
+
+
+def render_card(prompt, style=None, width=768, height=768):
+    """Render a deterministic procedural image for `prompt`. Returns
+    (data_uri, path). Never raises for a normal prompt."""
+    out = render_image(prompt, width, height)
     path = os.path.join(OUT, "%s.png" % uuid.uuid4().hex)
     out.save(path, "PNG")
     with open(path, "rb") as fh:

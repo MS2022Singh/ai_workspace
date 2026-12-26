@@ -27,3 +27,4 @@ data/chroma_db/
 
 # Machine-specific runtime config (AI image backend endpoint/key settings)
 image_backend.json
+video_backend.json

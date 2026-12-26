@@ -200,7 +200,17 @@
         <div class="card"><h3><svg><use href="#ic-video"/></svg>Generate</h3><div class="row">
           <input class="grow" id="video-input" placeholder="Describe the video…">
           <button class="btn primary" id="video-btn">Generate</button>
-        </div></div>
+        </div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="video-engine" class="btn ghost sm">
+              <option value="procedural">Engine · Procedural (local, offline)</option>
+              <option value="api">Engine · AI server (text-to-video)</option>
+            </select>
+            <input id="video-endpoint" placeholder="http://127.0.0.1:8188" style="display:none;flex:1;min-width:200px">
+            <button class="btn ghost sm" id="video-engine-save" style="display:none">Save</button>
+            <small class="faint" id="video-engine-hint" style="font-weight:400;margin-left:auto">Procedural builds a looping clip offline via ffmpeg. For real text-to-video, point this at a local server.</small>
+          </div>
+        </div>
         <div class="card"><h3><svg><use href="#ic-video"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg — nothing leaves the device</small></h3>
           <div class="row"><input type="file" id="video-edit-uploader" accept="video/*" class="grow"></div>
           <div class="editbar" id="video-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
@@ -420,6 +430,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=19"></script>
+<script src="/ui/app.js?v=20"></script>
 </body>
 </html>

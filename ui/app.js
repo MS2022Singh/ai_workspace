@@ -292,10 +292,50 @@
   // VIDEO — generate + real ffmpeg editor
   $("video-btn").onclick = async () => {
     const v = $("video-input").value.trim(); if (!v) return;
-    $("video-output").innerHTML = '<p class="muted">Queuing…</p>';
-    try { const d = await runPanel("video", v); $("video-output").innerHTML = `<p>${esc(d.result)}</p>`; }
-    catch (e) { $("video-output").innerHTML = `<p style="color:var(--bad)">Error</p>`; }
+    $("video-output").innerHTML = '<p class="muted">Rendering clip…</p>';
+    try {
+      const d = await runPanel("video", v);
+      if (d.url) {
+        $("video-output").innerHTML = `<video src="${esc(d.url)}?t=${Date.now()}" controls autoplay loop muted playsinline style="max-width:100%;max-height:440px;border-radius:10px"></video>`;
+        if (d.note) toast(d.note);
+        else if (d.backend === "api") toast("Rendered by AI backend");
+      } else {
+        $("video-output").innerHTML = `<p style="color:var(--bad)">${esc(d.result || d.error || "No video returned.")}</p>`;
+      }
+    }
+    catch (e) { $("video-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
   };
+  // Video engine (Layer 2 backend) selector
+  async function loadVideoEngine() {
+    try {
+      const d = await api.get("/api/video/backend");
+      const sel = $("video-engine"), ep = $("video-endpoint"), save = $("video-engine-save"), hint = $("video-engine-hint");
+      if (!sel) return;
+      sel.value = d.mode || "procedural"; ep.value = d.endpoint || "";
+      const on = sel.value === "api";
+      ep.style.display = on ? "" : "none"; save.style.display = on ? "" : "none";
+      hint.textContent = on
+        ? (d.is_local ? "Local AI server — free, private, no permission needed." + (d.key_set ? " Key set." : "")
+                      : "External endpoint — needs Network permission ON" + (d.key_set ? " (key set via AIWS_VIDEO_KEY)." : " and a key via AIWS_VIDEO_KEY."))
+        : "Procedural builds a looping clip offline via ffmpeg. For real text-to-video, point this at a local server.";
+    } catch (e) {}
+  }
+  if ($("video-engine")) {
+    $("video-engine").onchange = async () => {
+      const on = $("video-engine").value === "api";
+      $("video-endpoint").style.display = on ? "" : "none"; $("video-engine-save").style.display = on ? "" : "none";
+      if (on) {
+        $("video-engine-hint").textContent = "Enter your text-to-video server URL and Save. Local (127.0.0.1) needs no permission; an external host needs Network permission ON + a key via AIWS_VIDEO_KEY.";
+      } else {
+        await api.post("/api/video/backend", { mode: "procedural" }); loadVideoEngine(); toast("Engine: local procedural (offline)");
+      }
+    };
+    $("video-engine-save").onclick = async () => {
+      const ep = $("video-endpoint").value.trim();
+      await api.post("/api/video/backend", { mode: "api", endpoint: ep });
+      loadVideoEngine(); toast("AI video backend saved");
+    };
+  }
   let vidSource = null, vidHist = [];
   function vidRender(name) {
     const ext = name.split(".").pop().toLowerCase();
@@ -676,6 +716,7 @@
   loadModel();
   loadAgents();
   loadImageEngine();
+  loadVideoEngine();
   pollDevices(); pollHealth();
   setInterval(pollDevices, 8000);
   setInterval(pollHealth, 12000);
