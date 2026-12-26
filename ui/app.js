@@ -289,6 +289,32 @@
     try { const d = await api.post("/api/audio/tts", { text: t }); $("tts-output").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "tts"); }
     catch (e) { $("tts-output").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
   };
+  // AUDIO EDITOR (ffmpeg): convert / trim / normalize / fade-in
+  let audSource = null, audHist = [];
+  function showAud() { $("audio-edit-preview").innerHTML = `<audio controls src="/downloads/${encodeURIComponent(audSource)}?t=${Date.now()}" style="width:100%"></audio>`; }
+  function enableAudbar(on) { const bar = $("audio-editbar"); bar.style.opacity = on ? "1" : ".45"; bar.style.pointerEvents = on ? "auto" : "none"; $("audio-export").disabled = !on; }
+  async function applyAud(p) {
+    if (!audSource) return; setBusy("Audio edit"); logEvent("audio", p.op);
+    try {
+      const d = await api.post("/api/audio/edit", Object.assign({ source: audSource }, p));
+      if (d.status === "ok") { audHist.push(audSource); audSource = d.filename; showAud(); $("audio-undo").disabled = false; }
+      else toast(d.msg || "Edit failed");
+    } catch (e) { toast("Edit error"); } finally { clearBusy(); }
+  }
+  $("audio-edit-uploader").onchange = async function () {
+    if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]); setBusy("Upload");
+    try { const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json(); if (d.filename) { audSource = d.filename; audHist = []; showAud(); enableAudbar(true); $("audio-undo").disabled = true; logEvent("audio", "loaded " + d.filename); } }
+    catch (e) { toast("Upload failed"); } finally { clearBusy(); }
+  };
+  $("audio-editbar").querySelectorAll("[data-aop]").forEach((btn) => btn.onclick = () => {
+    const op = btn.dataset.aop, p = { op };
+    if (op === "trim") { p.start = $("audio-start").value || 0; p.end = $("audio-end").value; }
+    if (op === "fadein") p.seconds = $("audio-fade").value || 3;
+    applyAud(p);
+  });
+  $("audio-fmt").onchange = () => { const f = $("audio-fmt").value; if (f) { applyAud({ op: "convert", target: f }); $("audio-fmt").value = ""; } };
+  $("audio-undo").onclick = () => { if (!audHist.length) return; audSource = audHist.pop(); showAud(); $("audio-undo").disabled = !audHist.length; };
+  $("audio-export").onclick = () => { if (audSource) window.open("/downloads/" + encodeURIComponent(audSource), "_blank"); };
 
   // BUSINESS
   $("invoice-gen-btn").onclick = async () => {

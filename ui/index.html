@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=12">
+<link rel="stylesheet" href="/ui/styles.css?v=13">
 </head>
 <body>
 
@@ -206,6 +206,18 @@
             <div class="out" id="tts-output" style="margin-top:12px;min-height:60px"><p class="muted">Speech result appears here.</p></div>
           </div>
         </div>
+        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg — nothing leaves the device</small></h3>
+          <div class="row"><input type="file" id="audio-edit-uploader" accept="audio/*" class="grow"></div>
+          <div class="editbar" id="audio-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
+            <select id="audio-fmt" class="btn ghost sm"><option value="">Convert to…</option><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG</option><option value="m4a">M4A</option><option value="flac">FLAC</option></select>
+            <span class="chip-row" style="align-items:center"><input id="audio-start" type="number" step="0.1" placeholder="start s" style="width:84px"><input id="audio-end" type="number" step="0.1" placeholder="end s" style="width:84px"><button class="btn ghost sm" data-aop="trim">Trim</button></span>
+            <button class="btn ghost sm" data-aop="normalize">Normalize</button>
+            <span class="chip-row" style="align-items:center"><input id="audio-fade" type="number" step="0.5" placeholder="fade s" style="width:84px"><button class="btn ghost sm" data-aop="fadein">Fade in</button></span>
+            <button class="btn ghost sm" id="audio-undo" disabled>Undo</button>
+            <button class="btn ghost sm" id="audio-export" disabled><svg><use href="#ic-download"/></svg>Export</button>
+          </div>
+          <div id="audio-edit-preview" style="margin-top:12px"></div>
+        </div>
       </section>
 
       <!-- 10 BUSINESS -->
@@ -384,6 +396,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=12"></script>
+<script src="/ui/app.js?v=13"></script>
 </body>
 </html>

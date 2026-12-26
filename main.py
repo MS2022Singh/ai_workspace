@@ -751,6 +751,65 @@ def image_edit(payload: dict):
         return {"status": "error", "msg": "Image edit failed: %s" % e}
 
 
+# === MEDIA (ffmpeg) — local only; cross-platform ffmpeg locator =====
+def _ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+# AUDIO EDITOR: convert / trim / normalize / fade-in. Reads a source from
+# workspace_downloads (basename only), writes a new file, returns /downloads
+# URL so edits chain. No network, no host exec.
+@app.post("/api/audio/edit")
+def audio_edit(payload: dict):
+    src = os.path.basename((payload.get("source") or "").strip())
+    op = (payload.get("op") or "").strip().lower()
+    if not src or not op:
+        return {"status": "error", "msg": "source and op are required."}
+    src_path = os.path.join("workspace_downloads", src)
+    if not os.path.exists(src_path):
+        return {"status": "error", "msg": "Source audio not found: %s" % src}
+    src_ext = (os.path.splitext(src)[1].lstrip(".") or "mp3").lower()
+    pre, af, ext = [], None, src_ext
+    if op == "convert":
+        ext = (payload.get("target") or "mp3").lower()
+        if ext not in ("mp3", "wav", "ogg", "m4a", "flac"):
+            return {"status": "error", "msg": "Unsupported format: %s" % ext}
+    elif op == "trim":
+        try:
+            pre += ["-ss", str(max(0.0, float(payload.get("start") or 0)))]
+            if payload.get("end") not in (None, ""):
+                pre += ["-to", str(float(payload["end"]))]
+        except ValueError:
+            return {"status": "error", "msg": "Trim start/end must be numbers (seconds)."}
+    elif op == "normalize":
+        af = "loudnorm"
+    elif op == "fadein":
+        try:
+            af = "afade=t=in:st=0:d=%s" % max(0.1, float(payload.get("seconds") or 3))
+        except ValueError:
+            return {"status": "error", "msg": "Fade seconds must be a number."}
+    else:
+        return {"status": "error", "msg": "Unsupported op: %s" % op}
+    out_name = "aud_%s.%s" % (uuid.uuid4().hex[:6], ext)
+    out_path = os.path.join("workspace_downloads", out_name)
+    cmd = [_ffmpeg_exe(), "-y"] + pre + ["-i", src_path]
+    if af:
+        cmd += ["-af", af]
+    cmd += [out_path]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        if r.returncode != 0 or not os.path.exists(out_path):
+            return {"status": "error", "msg": "ffmpeg failed: %s" % ((r.stderr or "")[-300:] or "unknown error")}
+        return {"status": "ok", "url": "/downloads/%s" % out_name, "filename": out_name}
+    except FileNotFoundError:
+        return {"status": "error", "msg": "ffmpeg not found. Install ffmpeg (or the imageio-ffmpeg package) on this device."}
+    except Exception as e:
+        return {"status": "error", "msg": "Audio edit failed: %s" % e}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)
