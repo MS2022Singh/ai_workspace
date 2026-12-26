@@ -617,6 +617,50 @@ def set_model(payload: dict):
         return {"status": "error", "msg": str(e)}
 
 
+# === PER-TOOL ON/OFF STATE (persistent, like permissions.json) =====
+TOOL_STATES_FILE = "tool_states.json"
+
+def get_tool_states():
+    if os.path.exists(TOOL_STATES_FILE):
+        try:
+            with open(TOOL_STATES_FILE) as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+@app.get("/api/tools/state")
+def tools_state():
+    return {"status": "ok", "states": get_tool_states()}
+
+@app.post("/api/tools/state")
+def set_tool_state(payload: dict):
+    name = (payload.get("name") or "").strip()
+    if not name:
+        return {"status": "error", "msg": "No tool name provided."}
+    states = get_tool_states()
+    states[name] = bool(payload.get("enabled", True))
+    with open(TOOL_STATES_FILE, "w") as f:
+        json.dump(states, f)
+    return {"status": "ok", "states": states}
+
+
+# === SCREENSHOT (permission-gated: host screen capture) =====
+@app.post("/api/computer/screenshot")
+def computer_screenshot():
+    perms = get_permissions()
+    if not perms.get("execute", False):
+        return {"status": "denied", "msg": "Permission Denied. Enable 'Allow System Execution' in the Permission Policy tab to capture the screen."}
+    try:
+        from PIL import ImageGrab
+        out_name = "screenshot_%s.png" % uuid.uuid4().hex[:6]
+        out_path = os.path.join("workspace_downloads", out_name)
+        ImageGrab.grab().save(out_path)
+        return {"status": "ok", "url": "/downloads/%s" % out_name}
+    except Exception as e:
+        return {"status": "error", "msg": "Screen capture unavailable on this host: %s" % e}
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=8000)

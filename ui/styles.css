@@ -163,6 +163,8 @@ select option{background:var(--solid)}
 .tilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .tile h4{font-size:.86rem;margin-bottom:5px}
+.tile .trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.tile .trow h4{margin:0}
 .tile p{font-size:.76rem;color:var(--muted);line-height:1.4}
 .tag{display:inline-block;font-size:.68rem;padding:2px 8px;border-radius:999px;margin-top:8px}
 .tag.on{background:rgba(52,211,153,.15);color:var(--good)}

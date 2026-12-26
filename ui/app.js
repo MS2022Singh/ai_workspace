@@ -236,6 +236,14 @@
     try { const d = await api.post("/api/computer", { command: v }); $("computer-output").textContent = d.output || d.status || ""; if (d.status === "denied") toast("Permission denied — enable Execute"); }
     catch (e) { $("computer-output").textContent = "Error: " + e.message; } finally { clearBusy(); }
   };
+  $("screenshot-btn").onclick = async () => {
+    setBusy("Screenshot"); logEvent("computer", "screenshot");
+    try {
+      const d = await api.post("/api/computer/screenshot", {});
+      if (d.status === "ok" && d.url) { const out = $("screenshot-output"); out.style.display = "grid"; out.innerHTML = `<img src="${esc(d.url)}?t=${Date.now()}" style="max-width:100%;max-height:440px;object-fit:contain;border-radius:10px">`; }
+      else { $("computer-output").textContent = d.msg || "Screenshot failed"; if (d.status === "denied") switchTab("permissions"); }
+    } catch (e) { $("computer-output").textContent = "Error: " + e.message; } finally { clearBusy(); }
+  };
 
   // AUDIO
   $("audio-uploader").onchange = async function () {
@@ -290,8 +298,19 @@
   // TOOL HUB
   $("scan-tools-btn").onclick = async () => {
     $("tool-list").innerHTML = '<p class="muted">Scanning…</p>'; setBusy("Scan tools");
-    try { const tools = await api.get("/api/tools"); $("tool-list").innerHTML = tools.map((t) => `<div class="tile"><h4>${esc(t.name)}</h4><p>${esc(t.description)}</p><span class="tag ${t.status === "active" ? "on" : "off"}">${esc(t.status || "")}</span></div>`).join(""); logEvent("tools", tools.length + " loaded"); }
-    catch (e) { $("tool-list").innerHTML = '<p style="color:var(--bad)">Failed</p>'; } finally { clearBusy(); }
+    try {
+      const [tools, st] = await Promise.all([api.get("/api/tools"), api.get("/api/tools/state").catch(() => ({ states: {} }))]);
+      const states = (st && st.states) || {};
+      $("tool-list").innerHTML = tools.map((t) => {
+        const on = states[t.name] !== false;
+        return `<div class="tile"><div class="trow"><h4>${esc(t.name)}</h4><label class="switch"><input type="checkbox" data-tool="${esc(t.name)}" ${on ? "checked" : ""}><span class="slider"></span></label></div><p>${esc(t.description)}</p></div>`;
+      }).join("");
+      $("tool-list").querySelectorAll("input[data-tool]").forEach((cb) => cb.onchange = async () => {
+        try { await api.post("/api/tools/state", { name: cb.dataset.tool, enabled: cb.checked }); logEvent("tools", (cb.checked ? "on " : "off ") + cb.dataset.tool); }
+        catch (e) { toast("Toggle failed"); cb.checked = !cb.checked; }
+      });
+      logEvent("tools", tools.length + " loaded");
+    } catch (e) { $("tool-list").innerHTML = '<p style="color:var(--bad)">Failed</p>'; } finally { clearBusy(); }
   };
 
   // WORKFLOW
