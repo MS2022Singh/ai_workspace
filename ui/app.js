@@ -464,7 +464,7 @@
       const d = await api.post("/api/tools/incorporate", { url });
       const color = d.status === "success" ? "var(--good)" : (d.status === "denied" ? "var(--warn)" : "var(--bad)");
       $("incorporate-status").innerHTML = `<span style="color:${color}">${esc(d.message || d.status)}</span>`;
-      if (d.status === "success") $("incorporate-url").value = "";
+      if (d.status === "success") { $("incorporate-url").value = ""; loadAgents(); toast("Agent added to the brain"); }
       if (d.status === "denied") switchTab("permissions");
     } catch (e) { $("incorporate-status").innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; } finally { clearBusy(); }
   };
@@ -563,10 +563,29 @@
   // mac vs others key hint
   if (!/Mac|iPhone|iPad/.test(navigator.platform)) { $("kbd-k").textContent = "Ctrl K"; $("foot-palette").textContent = "Ctrl K"; }
 
+  // ---------- agent roster (the brain's capabilities) ----------
+  const AGENT_IC = { research: "search", coding: "code", web: "globe", image: "image", video: "video", audio: "audio", memory: "brain", business: "briefcase", security: "shield", computer: "monitor", file_document: "file", testing: "check", upgrade: "sparkle" };
+  async function loadAgents() {
+    const list = $("agent-list"); if (!list) return;
+    try {
+      const d = await api.get("/api/agents"); const agents = (d && d.agents) || [];
+      const title = (s) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      list.innerHTML = agents.map((a) => {
+        const ic = a.kind === "incorporated" ? "wrench" : (AGENT_IC[a.name] || "robot");
+        const badge = a.kind === "incorporated" ? '<span class="st done">repo</span>' : '<span class="st idle">ready</span>';
+        return `<div class="agent"><div class="av"><svg><use href="#ic-${ic}"/></svg></div><div class="nm"><b>${esc(title(a.name))}</b><span>${esc(a.role)}</span></div>${badge}</div>`;
+      }).join("") || '<p class="muted" style="font-size:.74rem;padding:6px 2px">No capabilities found.</p>';
+      if ($("brain-sub")) $("brain-sub").textContent = "Routing to " + (d.count || agents.length) + " capabilities";
+    } catch (e) {
+      list.innerHTML = '<p class="muted" style="font-size:.74rem;padding:6px 2px">Roster loads when the backend is live.</p>';
+    }
+  }
+
   // ---------- boot ----------
   refreshThemeName();
   loadPermissions();
   loadModel();
+  loadAgents();
   pollDevices(); pollHealth();
   setInterval(pollDevices, 3000);
   setInterval(pollHealth, 6000);

@@ -587,6 +587,49 @@ async def web_answer(payload: dict):
 # === TOOL / REPO INCORPORATION (permission-gated: performs an outbound git clone) =====
 # Honors the project rule "nothing goes out without permission": the external fetch
 # runs ONLY when permissions.json 'network' is true, exactly like the web endpoints.
+# === AGENT REGISTRY: the brain's capabilities ======================
+# The workspace functions like a brain (the orchestrator) that routes to
+# capability-agents. Native capabilities live under agents/; repos the user
+# incorporates land in incorporated_tools/ and become capability-agents too.
+# This reflects what is actually on disk — no fabricated roster.
+AGENT_ROLES = {
+    "research": "Deep research & synthesis",
+    "coding": "Code generation & review",
+    "web": "Web browsing & scraping",
+    "image": "Image generation & editing",
+    "video": "Video processing",
+    "audio": "Audio processing & speech",
+    "memory": "Knowledge & RAG recall",
+    "business": "Business & ERP tasks",
+    "security": "Security & OSINT",
+    "computer": "Host / device control",
+    "file_document": "File & document ops",
+    "testing": "Self-testing & validation",
+    "upgrade": "Self-upgrade engine",
+}
+
+@app.get("/api/agents")
+def list_agents():
+    agents = []
+    try:
+        for name in sorted(os.listdir("agents")):
+            if name.startswith("__"):
+                continue
+            if os.path.isdir(os.path.join("agents", name)):
+                agents.append({"name": name, "role": AGENT_ROLES.get(name, "Capability agent"),
+                               "kind": "built-in", "status": "ready"})
+    except Exception:
+        pass
+    try:
+        if os.path.isdir("incorporated_tools"):
+            for name in sorted(os.listdir("incorporated_tools")):
+                if os.path.isdir(os.path.join("incorporated_tools", name)):
+                    agents.append({"name": name, "role": "Incorporated repo · capability agent",
+                                   "kind": "incorporated", "status": "ready"})
+    except Exception:
+        pass
+    return {"status": "ok", "brain": "orchestrator", "count": len(agents), "agents": agents}
+
 @app.post("/api/tools/incorporate")
 async def incorporate_tool(payload: dict):
     perms = get_permissions()

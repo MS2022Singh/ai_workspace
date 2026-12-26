@@ -221,6 +221,7 @@ select option{background:var(--solid)}
 .pdot.on .d{background:var(--good);box-shadow:0 0 7px var(--good)}
 .pdot.on.warn .d{background:var(--warn);box-shadow:0 0 7px var(--warn)}
 
+.agentlist{max-height:264px;overflow-y:auto}
 .agent{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .agent:first-of-type{border-top:0}
 .agent .av{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;

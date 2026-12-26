@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=14">
+<link rel="stylesheet" href="/ui/styles.css?v=15">
 </head>
 <body>
 
@@ -355,11 +355,9 @@
       <div class="pdot" id="pdot-delete"><span class="d"></span>File deletion</div>
       <div class="pdot" id="pdot-execute"><span class="d"></span>System execution</div>
     </div>
-    <div class="box"><h4><svg><use href="#ic-robot"/></svg>Agent Roster</h4>
-      <div class="agent"><div class="av"><svg><use href="#ic-robot"/></svg></div><div class="nm"><b>Orchestrator</b><span>Routing tasks</span></div><span class="st work">live</span></div>
-      <div class="agent"><div class="av"><svg><use href="#ic-search"/></svg></div><div class="nm"><b>Research Analyst</b><span>Idle — awaiting task</span></div><span class="st idle">idle</span></div>
-      <div class="agent"><div class="av"><svg><use href="#ic-code"/></svg></div><div class="nm"><b>Coding Agent</b><span>Ready</span></div><span class="st idle">idle</span></div>
-      <div class="agent"><div class="av"><svg><use href="#ic-shield"/></svg></div><div class="nm"><b>Reality Checker</b><span>Validating outputs</span></div><span class="st done">on</span></div>
+    <div class="box"><h4><svg><use href="#ic-robot"/></svg>Brain · Agent Roster</h4>
+      <div class="agent"><div class="av"><svg><use href="#ic-robot"/></svg></div><div class="nm"><b>Orchestrator</b><span id="brain-sub">Routing to capabilities</span></div><span class="st work">brain</span></div>
+      <div id="agent-list" class="agentlist"><p class="muted" style="font-size:.74rem;padding:6px 2px">Loading capabilities…</p></div>
     </div>
     <div class="box"><h4><svg><use href="#ic-activity"/></svg>Event Feed</h4>
       <div class="feed" id="event-feed"></div>
@@ -402,6 +400,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=14"></script>
+<script src="/ui/app.js?v=15"></script>
 </body>
 </html>
