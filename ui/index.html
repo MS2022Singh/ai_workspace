@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=21">
+<link rel="stylesheet" href="/ui/styles.css?v=22">
 </head>
 <body>
 
@@ -79,6 +79,7 @@
           <button class="cmode active" data-mode="chat"><svg><use href="#ic-chat"/></svg>Chat</button>
           <button class="cmode" data-mode="debate"><svg><use href="#ic-users"/></svg>Debate</button>
           <button class="cmode" data-mode="research"><svg><use href="#ic-search"/></svg>Research</button>
+          <select id="persona-select" class="persona-select" title="Which expert answers (Auto routes by the task)"><option value="auto">Auto · best expert</option></select>
           <span class="faint" id="converse-hint" style="margin-left:auto;font-size:.8rem;align-self:center">Ask anything — the brain routes it.</span>
           <button class="btn ghost sm" id="converse-history" title="Past conversations (saved on this device)"><svg><use href="#ic-activity"/></svg>History</button>
           <button class="btn ghost sm" id="converse-new" title="Start a new conversation">New</button>
@@ -478,6 +479,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=34"></script>
+<script src="/ui/app.js?v=35"></script>
 </body>
 </html>

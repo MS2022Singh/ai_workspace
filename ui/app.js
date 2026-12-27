@@ -196,7 +196,19 @@
     if ($("converse-hint")) $("converse-hint").textContent = CMODE_HINT[mode] || "";
     if ($("user-input")) $("user-input").placeholder = CMODE_PH[mode] || "";
     if ($("ground-toggle")) $("ground-toggle").style.display = mode === "chat" ? "" : "none";
+    if ($("persona-select")) $("persona-select").style.display = mode === "chat" ? "" : "none";
   }
+  // Professional expert personas (local; incorporated skill packs appended).
+  async function loadPersonas() {
+    const sel = $("persona-select"); if (!sel) return;
+    try {
+      const d = await api.get("/api/personas"); const ps = (d && d.personas) || [];
+      sel.innerHTML = '<option value="auto">Auto · best expert</option>' +
+        ps.filter((p) => p.id !== "generalist").map((p) =>
+          `<option value="${esc(p.id)}">${esc(p.name)}${p.incorporated ? " · skill" : ""}</option>`).join("");
+    } catch (e) {}
+  }
+  loadPersonas();
   document.querySelectorAll(".cmode").forEach((b) => b.onclick = () => setConverseMode(b.dataset.mode));
 
   // ---------- local conversation history (saved on this device only) ----------
@@ -271,8 +283,15 @@
       return;
     }
     // Streaming path: tokens render live, with an elapsed-time status while waiting.
-    setBusy("Orchestrating");
-    const m = addMsg("", "system", "Orchestrator"); const pElem = m.querySelector("p");
+    // Route to a professional expert persona first (explicit pick or auto).
+    let personaId = ($("persona-select") || {}).value || "auto", who = "Orchestrator";
+    if (personaId === "auto") {
+      try { const rt = await api.post("/api/personas/route", { prompt: text }); if (rt && rt.name) { who = rt.name; personaId = rt.id; } } catch (e) {}
+    } else {
+      const opt = $("persona-select").selectedOptions[0]; who = opt ? opt.textContent.replace(/ · skill$/, "") : "Expert";
+    }
+    setBusy(who);
+    const m = addMsg("", "system", who); const pElem = m.querySelector("p");
     const finishMd = () => { const d = document.createElement("div"); d.className = "md"; d.innerHTML = md(raw); pElem.replaceWith(d); addCopy(m, () => raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim()); chat.scrollTop = chat.scrollHeight; };
     BG() && BG().pulse && BG().pulse();
     const t0 = Date.now(); let raw = "", got = false;
@@ -285,7 +304,7 @@
       chat.scrollTop = chat.scrollHeight;
     }
     try {
-      const r = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text }) });
+      const r = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text, persona: personaId }) });
       if (!r.ok || !r.body) { raw = await r.text(); got = true; paint(); }
       else {
         const reader = r.body.getReader(), dec = new TextDecoder();
@@ -295,7 +314,7 @@
     finally {
       clearInterval(timer);
       if (!raw.trim()) pElem.textContent = "No response. (Is Ollama running? Try a faster model from the top-bar model menu.)";
-      else { finishMd(); rec("Orchestrator", raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim(), "assistant", true); }
+      else { finishMd(); rec(who, raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim(), "assistant", true); }
       clearBusy(); logEvent("chat", "done");
     }
   }

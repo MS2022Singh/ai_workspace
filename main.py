@@ -128,10 +128,46 @@ def api_chat_stream(payload: dict):
     if not prompt:
         return JSONResponse({"status": "error", "msg": "Empty prompt."})
     from core.llm.engine import generate_stream
+    # Route to a professional expert persona (explicit pick, or auto by content).
+    sys_prompt = None
+    try:
+        from core.personas import get_persona, select_persona
+        pid = (payload.get("persona") or "").strip()
+        persona = get_persona(pid) if (pid and pid != "auto") else select_persona(prompt)
+        sys_prompt = persona.get("system")
+    except Exception:
+        sys_prompt = None
     def gen():
-        for delta in generate_stream(prompt):
+        for delta in generate_stream(prompt, system_prompt=sys_prompt):
             yield delta
     return StreamingResponse(gen(), media_type="text/plain; charset=utf-8")
+
+
+@app.get("/api/personas")
+def api_personas():
+    """List the professional expert personas the brain can route to, including
+    any incorporated skill packs. Local only."""
+    try:
+        from core.personas import list_personas
+        items = [{"id": p["id"], "name": p["name"], "domain": p["domain"],
+                  "icon": p.get("icon", "ic-robot"),
+                  "incorporated": bool(p.get("incorporated"))}
+                 for p in list_personas()]
+        return {"status": "ok", "personas": items}
+    except Exception as e:
+        return {"status": "error", "msg": str(e), "personas": []}
+
+
+@app.post("/api/personas/route")
+def api_personas_route(payload: dict):
+    """Return which expert the auto-router would pick for a prompt, so the UI can
+    label the answer before streaming it."""
+    try:
+        from core.personas import select_persona
+        p = select_persona((payload or {}).get("prompt") or "")
+        return {"status": "ok", "id": p["id"], "name": p["name"], "icon": p.get("icon", "ic-robot")}
+    except Exception as e:
+        return {"status": "error", "msg": str(e), "id": "generalist", "name": "Generalist"}
 
 
 
