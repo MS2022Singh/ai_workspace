@@ -263,6 +263,12 @@ select option{background:var(--solid)}
 .modal label{font-size:.76rem;color:var(--muted);display:block;margin:10px 0 5px}
 .modal input{width:100%}
 .modal .actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.histlist{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.histitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;
+  padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);cursor:pointer}
+.histitem:hover{border-color:var(--accent);background:var(--panel-2,rgba(255,255,255,.03))}
+.histitem b{font-size:.84rem;font-weight:600}
+.histitem span{font-size:.72rem;color:var(--muted)}
 
 .iconbtn.on{background:rgba(56,189,248,.18)!important;border-color:rgba(56,189,248,.45)!important;color:var(--sky)!important}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;

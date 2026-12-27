@@ -200,13 +200,59 @@
     if ($("ground-toggle")) $("ground-toggle").style.display = mode === "chat" ? "" : "none";
   }
   document.querySelectorAll(".cmode").forEach((b) => b.onclick = () => setConverseMode(b.dataset.mode));
-  if ($("converse-clear")) $("converse-clear").onclick = () => { chat.innerHTML = ""; debateHistory = []; addMsg("Thread cleared.", "system", "System"); };
+
+  // ---------- local conversation history (saved on this device only) ----------
+  const HKEY = "aiws_convos";
+  const newConvo = () => ({ id: "c" + Date.now().toString(36), ts: Date.now(), mode: converseMode, title: "", turns: [] });
+  let convo = newConvo();
+  const loadConvos = () => { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } };
+  const saveConvos = (a) => { try { localStorage.setItem(HKEY, JSON.stringify(a.slice(0, 60))); } catch (e) {} };
+  function persistConvo() {
+    if (!convo.turns.length) return;
+    if (!convo.title) { const u = convo.turns.find((t) => t.cls === "user"); convo.title = (u && u.text ? u.text : "Conversation").slice(0, 60); }
+    const a = loadConvos().filter((c) => c.id !== convo.id); a.unshift({ ...convo }); saveConvos(a);
+  }
+  // Called at every turn boundary so the thread is recoverable.
+  function rec(who, text, cls, asMd) {
+    if (!text || !text.trim()) return;
+    convo.turns.push({ who, text, cls, md: !!asMd }); convo.mode = converseMode; persistConvo();
+  }
+  function startNewConvo(welcome) {
+    persistConvo(); convo = newConvo(); debateHistory = []; chat.innerHTML = "";
+    if (welcome) addMsg("New conversation. Every outbound capability stays OFF until you permit it.", "system", "Orchestrator");
+  }
+  if ($("converse-new")) $("converse-new").onclick = () => startNewConvo(true);
+  if ($("converse-clear")) $("converse-clear").onclick = () => { persistConvo(); convo = newConvo(); debateHistory = []; chat.innerHTML = ""; addMsg("Thread cleared.", "system", "System"); };
+
+  function openHistory() {
+    const list = $("history-list"), a = loadConvos();
+    list.innerHTML = a.length ? a.map((c) =>
+      `<button class="histitem" data-id="${esc(c.id)}"><b>${esc(c.title || "Conversation")}</b><span>${esc(new Date(c.ts).toLocaleString())} · ${c.turns.length} turns · ${esc(c.mode || "chat")}</span></button>`
+    ).join("") : '<p class="muted" style="padding:10px 2px">No saved conversations yet.</p>';
+    list.querySelectorAll(".histitem").forEach((b) => b.onclick = () => loadConvo(b.dataset.id));
+    $("history-overlay").classList.add("show");
+  }
+  function loadConvo(id) {
+    const c = loadConvos().find((x) => x.id === id); if (!c) return;
+    persistConvo(); convo = { ...c, turns: c.turns.slice() };
+    chat.innerHTML = ""; debateHistory = []; setConverseMode(c.mode || "chat");
+    c.turns.forEach((t) => {
+      const m = addMsg(t.text, t.cls === "user" ? "user" : "system", t.who, t.md);
+      if (t.cls !== "user") addCopy(m, () => t.text);
+      if (c.mode === "debate") debateHistory.push({ role: t.cls === "user" ? "user" : "panel", text: t.text });
+    });
+    $("history-overlay").classList.remove("show"); switchTab("chat"); toast("Reopened: " + (c.title || "conversation"));
+  }
+  if ($("converse-history")) $("converse-history").onclick = openHistory;
+  if ($("history-close")) $("history-close").onclick = () => $("history-overlay").classList.remove("show");
+  if ($("history-overlay")) $("history-overlay").onclick = (e) => { if (e.target.id === "history-overlay") e.currentTarget.classList.remove("show"); };
+  if ($("history-clear-all")) $("history-clear-all").onclick = () => { saveConvos([]); openHistory(); toast("History cleared"); };
 
   async function sendChat() {
     const inp = $("user-input"), text = inp.value.trim(); if (!text) return;
     if (converseMode === "debate") return sendDebate(text);
     if (converseMode === "research") return sendResearch(text);
-    addMsg(text, "user", "You"); inp.value = "";
+    addMsg(text, "user", "You"); inp.value = ""; rec("You", text, "user", false);
     logEvent("chat", text.slice(0, 40));
     // Web-grounded path (non-streaming — returns a cited answer).
     if (ground) {
@@ -215,6 +261,7 @@
         const d = await api.post("/api/web/answer", { query: text });
         load.remove();
         const m = addMsg(d.answer || "No answer.", "system", d.grounded ? "Grounded" : "Orchestrator", true);
+        rec(d.grounded ? "Grounded" : "Orchestrator", d.answer || "No answer.", "assistant", true);
         if (d.sources && d.sources.length) {
           const s = document.createElement("div"); s.className = "sources";
           s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">[${esc(x.n)}] ${esc(x.title || x.url)}</a>`).join("");
@@ -250,33 +297,33 @@
     finally {
       clearInterval(timer);
       if (!raw.trim()) pElem.textContent = "No response. (Is Ollama running? Try a faster model from the top-bar model menu.)";
-      else finishMd();
+      else { finishMd(); rec("Orchestrator", raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim(), "assistant", true); }
       clearBusy(); logEvent("chat", "done");
     }
   }
   // Debate mode: the user is a participant; each turn feeds the running transcript.
   async function sendDebate(text) {
     const inp = $("user-input"); addMsg(text, "user", "You"); inp.value = "";
-    debateHistory.push({ role: "user", text }); logEvent("debate", text.slice(0, 40));
+    debateHistory.push({ role: "user", text }); rec("You", text, "user", false); logEvent("debate", text.slice(0, 40));
     const load = addMsg("Agents debating…", "system", "Debate"); setBusy("Debate");
     try {
       const d = await api.post("/api/debate", { message: text, history: debateHistory });
       load.remove();
       const out = d.output || d.result || "(no response)";
       debateHistory.push({ role: "panel", text: out });
-      const m = addMsg(out, "system", "Debate", true); addCopy(m, () => out);
+      const m = addMsg(out, "system", "Debate", true); addCopy(m, () => out); rec("Debate", out, "assistant", true);
     } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
     finally { clearBusy(); }
   }
   // Research mode: structured, cited report rendered into the thread.
   async function sendResearch(text) {
-    const inp = $("user-input"); addMsg(text, "user", "You"); inp.value = "";
+    const inp = $("user-input"); addMsg(text, "user", "You"); inp.value = ""; rec("You", text, "user", false);
     logEvent("research", text.slice(0, 40));
     const load = addMsg("Researching via local LLM…", "system", "Research"); setBusy("Research");
     try {
       const d = await runPanel("research", text); load.remove();
       const txt = d.result || "(no result)";
-      const m = addMsg(txt, "system", "Research", true);
+      const m = addMsg(txt, "system", "Research", true); rec("Research", txt, "assistant", true);
       if (d.sources && d.sources.length) {
         const s = document.createElement("div"); s.className = "sources";
         s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => {

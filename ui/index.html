@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=19">
+<link rel="stylesheet" href="/ui/styles.css?v=20">
 </head>
 <body>
 
@@ -80,7 +80,9 @@
           <button class="cmode" data-mode="debate"><svg><use href="#ic-users"/></svg>Debate</button>
           <button class="cmode" data-mode="research"><svg><use href="#ic-search"/></svg>Research</button>
           <span class="faint" id="converse-hint" style="margin-left:auto;font-size:.8rem;align-self:center">Ask anything — the brain routes it.</span>
-          <button class="btn ghost sm" id="converse-clear" title="Clear the thread">Clear</button>
+          <button class="btn ghost sm" id="converse-history" title="Past conversations (saved on this device)"><svg><use href="#ic-activity"/></svg>History</button>
+          <button class="btn ghost sm" id="converse-new" title="Start a new conversation">New</button>
+          <button class="btn ghost sm" id="converse-clear" title="Clear the current thread">Clear</button>
         </div>
         <div class="chat-scroll" id="chat-container">
           <div class="msg system"><span class="who">Orchestrator</span><p>Welcome to AI Workspace OS. Every outbound capability is OFF until you permit it in <b>Permission Policy</b>. Type a command below to begin.</p></div>
@@ -410,14 +412,23 @@
         <span class="pdot" id="pdot-execute"><span class="d"></span>Execute</span>
       </div>
     </div>
-    <div class="box"><h4><svg><use href="#ic-robot"/></svg>Brain · Agent Roster</h4>
-      <div class="agent"><div class="av"><svg><use href="#ic-robot"/></svg></div><div class="nm"><b>Orchestrator</b><span id="brain-sub">Routing to capabilities</span></div><span class="st work">brain</span></div>
-      <div id="agent-list" class="agentlist"><p class="muted" style="font-size:.74rem;padding:6px 2px">Loading capabilities…</p></div>
-    </div>
     <div class="box"><h4><svg><use href="#ic-activity"/></svg>Event Feed</h4>
       <div class="feed" id="event-feed"></div>
     </div>
   </aside>
+</div>
+
+<!-- conversation history (saved locally, on this device only) -->
+<div class="overlay" id="history-overlay">
+  <div class="modal">
+    <h3>Conversation history</h3>
+    <p class="faint" style="font-size:.78rem;margin:-6px 0 10px">Saved on this device only — nothing leaves the machine. Click one to reopen it.</p>
+    <div class="histlist" id="history-list"></div>
+    <div class="actions">
+      <button class="btn ghost" id="history-clear-all">Delete all</button>
+      <button class="btn ghost" id="history-close">Close</button>
+    </div>
+  </div>
 </div>
 
 <!-- command palette -->
@@ -455,6 +466,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=32"></script>
+<script src="/ui/app.js?v=33"></script>
 </body>
 </html>
