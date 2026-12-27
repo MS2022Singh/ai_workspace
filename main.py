@@ -557,11 +557,18 @@ async def list_workflows():
 # --- SECURITY & OSINT ---
 @app.post("/api/security/scan")
 async def security_scan(payload: dict):
-    target = payload.get("target", "")
-    scan_type = payload.get("type", "recon")
-    if scan_type == "recon":
-        return {"result": f"Recon queued for: {target}\n\nAvailable tools (install to activate):\n- subfinder (subdomain discovery)\n- nmap (port scan)\n- theHarvester (email/domain OSINT)\n- sherlock (username search)\n- spiderfoot (automated OSINT)\n\nTo activate, install: pip install sherlock-project theHarvester"}
-    return {"result": f"Scan type '{scan_type}' queued for {target}"}
+    scan_type = (payload.get("type") or "posture").lower()
+    # Defensive, local-first: audit THIS device/project. External recon/attack
+    # tooling is deliberately not bundled.
+    if scan_type in ("posture", "local", "audit", "device"):
+        from core.security_audit import run_audit
+        return await run_in_threadpool(run_audit)
+    return {"status": "info",
+            "result": ("This workspace is defensive and local-first — it does not bundle external "
+                       "recon/OSINT/attack tooling or scan other people's systems.\n\n"
+                       "Use 'Local audit (this device)' to harden THIS machine: it checks your "
+                       "permission posture, finds accidentally exposed secrets, and reviews open "
+                       "listening ports.")}
 
 
 

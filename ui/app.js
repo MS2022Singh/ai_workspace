@@ -609,11 +609,41 @@
   };
 
   // SECURITY
+  const SEV_META = { crit: ["var(--bad)", "CRITICAL"], warn: ["var(--accent)", "WARNING"], info: ["var(--muted)", "INFO"], ok: ["var(--good)", "OK"] };
+  if ($("security-type")) {
+    $("security-type").onchange = () => {
+      $("security-target").style.display = $("security-type").value === "recon" ? "" : "none";
+    };
+  }
   $("security-scan-btn").onclick = async () => {
-    const target = $("security-target").value.trim(); if (!target) return;
-    $("security-output").textContent = "Scanning…"; setBusy("Security scan"); logEvent("security", target.slice(0, 40));
-    try { const d = await api.post("/api/security/scan", { target, type: $("security-type").value }); $("security-output").textContent = d.result || ""; }
-    catch (e) { $("security-output").textContent = "Error"; } finally { clearBusy(); }
+    const type = $("security-type").value;
+    const target = $("security-target").value.trim();
+    if (type === "recon" && !target) { toast("Enter a target, or switch to Local audit."); return; }
+    const scoreEl = $("security-score"), out = $("security-output");
+    scoreEl.style.display = "none";
+    out.innerHTML = '<p class="muted">Auditing…</p>'; setBusy("Security"); logEvent("security", type);
+    try {
+      const d = await api.post("/api/security/scan", { type, target });
+      if (d.findings) {
+        const lvlColor = d.level === "good" ? "var(--good)" : (d.level === "fair" ? "var(--accent)" : "var(--bad)");
+        scoreEl.style.display = ""; scoreEl.innerHTML =
+          `<div style="font-size:26px;font-weight:700;color:${lvlColor}">${esc(d.score)}<span style="font-size:14px;color:var(--muted)">/100 · ${esc((d.level||"").toUpperCase())}</span></div>`;
+        let groups = {};
+        d.findings.forEach((f) => { (groups[f.group] = groups[f.group] || []).push(f); });
+        out.innerHTML = Object.keys(groups).map((g) =>
+          `<div style="margin:10px 0 4px;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em">${esc(g)}</div>` +
+          groups[g].map((f) => {
+            const m = SEV_META[f.severity] || SEV_META.info;
+            return `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+              <span style="color:${m[0]};font-size:11px;font-weight:700;min-width:64px">${m[1]}</span>
+              <span><b>${esc(f.title)}</b><br><span class="faint" style="font-size:13px">${esc(f.detail)}</span></span></div>`;
+          }).join("")
+        ).join("");
+      } else {
+        out.innerHTML = `<p style="white-space:pre-wrap">${esc(d.result || "No result.")}</p>`;
+      }
+    } catch (e) { out.innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+    finally { clearBusy(); }
   };
 
   // PERMISSIONS

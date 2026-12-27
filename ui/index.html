@@ -334,13 +334,17 @@
 
       <!-- 15 SECURITY -->
       <section class="panel" id="tab-security">
-        <h2 class="ph"><small>Security &amp; OSINT</small></h2>
-        <div class="card"><div class="row">
-          <input class="grow" id="security-target" placeholder="Target (domain / IP / file)…">
-          <select id="security-type" class="btn ghost"><option value="recon">Recon</option><option value="vuln">Vulnerability</option><option value="osint">OSINT</option></select>
-          <button class="btn primary" id="security-scan-btn">Scan</button>
-        </div></div>
-        <div class="out"><pre id="security-output" class="muted">Scan results will appear here.</pre></div>
+        <h2 class="ph"><small>Security · defensive, local-first</small></h2>
+        <div class="card"><h3><svg><use href="#ic-shield"/></svg>Local Security Audit<small class="faint" style="font-weight:400;margin-left:auto">audits THIS device — nothing leaves it</small></h3>
+          <p class="muted" style="margin:4px 0 12px">Checks your permission posture, scans the project for accidentally exposed secrets, and reviews open listening ports. Read-only.</p>
+          <div class="row">
+            <select id="security-type" class="btn ghost"><option value="posture">Local audit (this device)</option><option value="recon">External target</option></select>
+            <input class="grow" id="security-target" placeholder="(external only) domain / IP — not bundled" style="display:none">
+            <button class="btn primary" id="security-scan-btn">Run audit</button>
+          </div>
+          <div id="security-score" style="margin-top:12px;display:none"></div>
+        </div>
+        <div class="out"><div id="security-output" class="muted">Run the audit to see your device's security posture.</div></div>
       </section>
 
       <!-- 16 PERMISSIONS -->
@@ -446,6 +450,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=24"></script>
+<script src="/ui/app.js?v=25"></script>
 </body>
 </html>
