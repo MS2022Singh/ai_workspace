@@ -120,6 +120,11 @@
           <button class="btn ghost" id="coding-save-btn" disabled><svg><use href="#ic-download"/></svg>Save .py</button>
         </div></div>
         <textarea class="out code-area" id="coding-output" placeholder="Generated code will appear here…"></textarea>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <input id="coding-filename" class="grow" placeholder="apply as… e.g. tools/helper.py or scripts/run.sh">
+          <button class="btn ghost" id="coding-apply-btn" disabled><svg><use href="#ic-wrench"/></svg>Apply to workspace</button>
+        </div>
+        <span id="coding-apply-status" class="faint" style="font-size:.8rem;margin-top:6px;display:block"></span>
       </section>
 
       <!-- 5 COMPUTER -->
@@ -157,6 +162,19 @@
           <button class="btn ghost" id="download-file-btn" disabled><svg><use href="#ic-download"/></svg>Download</button>
         </div></div>
         <div class="dropzone" id="drop-zone"><p>Drag &amp; drop files here, or use Upload.</p></div>
+        <div class="card" style="margin-top:14px">
+          <h3><svg><use href="#ic-file"/></svg>Edit document<small class="faint" style="font-weight:400;margin-left:auto">text files · local only</small></h3>
+          <div class="row" style="margin:8px 0">
+            <select id="editor-file" class="grow"><option value="">Select a document…</option></select>
+            <button class="btn ghost" id="editor-refresh"><svg><use href="#ic-activity"/></svg>Refresh</button>
+            <input id="editor-newname" placeholder="or new-file.md" style="width:170px">
+          </div>
+          <textarea class="out code-area" id="editor-area" placeholder="Open a document to edit, or name a new file and Save." style="min-height:320px"></textarea>
+          <div class="row" style="margin-top:10px;align-items:center">
+            <button class="btn primary" id="editor-save"><svg><use href="#ic-check"/></svg>Save</button>
+            <span id="editor-status" class="faint" style="font-size:.8rem"></span>
+          </div>
+        </div>
       </section>
 
       <!-- 7 IMAGE -->
@@ -450,6 +468,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=28"></script>
+<script src="/ui/app.js?v=29"></script>
 </body>
 </html>

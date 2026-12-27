@@ -286,8 +286,27 @@
   $("coding-btn").onclick = async () => {
     const v = $("coding-input").value.trim(); if (!v) return;
     $("coding-output").value = "Generating code…";
-    try { const d = await runPanel("coding", v); $("coding-output").value = d.result; const b = $("coding-save-btn"); b.disabled = false; b.onclick = () => openSave($("coding-output").value, "generated_code.py"); }
+    try {
+      const d = await runPanel("coding", v); $("coding-output").value = d.result;
+      const b = $("coding-save-btn"); b.disabled = false; b.onclick = () => openSave($("coding-output").value, "generated_code.py");
+      const ab = $("coding-apply-btn"); if (ab) ab.disabled = false;
+    }
     catch (e) { $("coding-output").value = "Error: " + e.message; }
+  };
+  // Apply generated code into the workspace structure (needs Files access to
+  // write into the project; otherwise it lands in a sandbox folder).
+  if ($("coding-apply-btn")) $("coding-apply-btn").onclick = async () => {
+    const content = $("coding-output").value, fn = $("coding-filename").value.trim();
+    const st = $("coding-apply-status");
+    if (!content.trim()) { st.textContent = "Generate some code first."; return; }
+    if (!fn) { st.textContent = "Enter a filename/path to apply as."; return; }
+    st.textContent = "Applying…"; setBusy("Apply code");
+    try {
+      const d = await api.post("/api/code/apply", { filename: fn, content });
+      if (d.status === "ok") { st.innerHTML = `<span style="color:var(--good)">Saved → ${esc(d.saved_to)}</span>${d.note ? " · " + esc(d.note) : ""}`; }
+      else st.innerHTML = `<span style="color:var(--bad)">${esc(d.msg || "Could not apply.")}</span>`;
+    } catch (e) { st.innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; }
+    finally { clearBusy(); }
   };
 
   // IMAGE — generate + real Pillow editor
@@ -457,9 +476,45 @@
       if (!d.filename) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">${esc(d.msg || "Upload failed")}</p>`; return; }
       $("drop-zone").innerHTML = `<p style="color:var(--good)">Uploaded: ${esc(d.filename)} — now use Convert or Compress.</p>`;
       const b = $("download-file-btn"); b.disabled = false; b.onclick = () => window.open("/api/download/" + encodeURIComponent(d.filename), "_blank");
+      if (typeof editorRefresh === "function") editorRefresh();
     } catch (e) { $("drop-zone").innerHTML = `<p style="color:var(--bad)">Upload error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   }
   $("file-uploader").onchange = function () { if (this.files.length) doUpload(this.files[0]); };
+  // ---- document editor (text files in the workspace) ----
+  async function editorRefresh() {
+    const sel = $("editor-file"); if (!sel) return;
+    try {
+      const d = await api.get("/api/file/list"); const files = (d && d.files) || [];
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Select a document…</option>' +
+        files.map((f) => `<option value="${esc(f.name)}">${esc(f.name)} · ${esc(f.size)}b</option>`).join("");
+      if (cur) sel.value = cur;
+    } catch (e) {}
+  }
+  if ($("editor-file")) {
+    $("editor-refresh").onclick = editorRefresh;
+    $("editor-file").onchange = async () => {
+      const name = $("editor-file").value; const st = $("editor-status");
+      if (!name) { $("editor-area").value = ""; return; }
+      st.textContent = "Opening…";
+      try { const d = await api.get("/api/file/content?name=" + encodeURIComponent(name));
+        if (d.status === "ok") { $("editor-area").value = d.content; $("editor-newname").value = ""; st.textContent = "Editing " + name; }
+        else st.innerHTML = `<span style="color:var(--bad)">${esc(d.msg)}</span>`;
+      } catch (e) { st.innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+    };
+    $("editor-save").onclick = async () => {
+      const name = ($("editor-newname").value.trim() || $("editor-file").value); const st = $("editor-status");
+      if (!name) { st.textContent = "Pick a document or type a new file name."; return; }
+      st.textContent = "Saving…"; setBusy("Save document");
+      try {
+        const d = await api.post("/api/file/save", { name, content: $("editor-area").value });
+        if (d.status === "ok") { st.innerHTML = `<span style="color:var(--good)">Saved → ${esc(d.name)}</span>`; await editorRefresh(); $("editor-file").value = d.name; $("editor-newname").value = ""; }
+        else st.innerHTML = `<span style="color:var(--bad)">${esc(d.msg)}</span>`;
+      } catch (e) { st.innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+      finally { clearBusy(); }
+    };
+    editorRefresh();
+  }
   const dz = $("drop-zone");
   ["dragover", "dragenter"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("hover"); }));
   ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("hover"); }));
@@ -634,8 +689,27 @@
     $("scrape-output").innerHTML = '<p class="muted">Scraping…</p>'; setBusy("Scrape"); logEvent("web", url.slice(0, 40));
     try {
       const d = await api.post("/api/web/scrape", { url });
-      if (d.error) $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(d.error)}</p>`;
-      else $("scrape-output").innerHTML = `<h3 style="color:var(--sky)">${esc(d.title)}</h3><p class="faint">${esc(d.length)} bytes</p><p>${esc(d.snippet)}</p>`;
+      if (d.error) { $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(d.error)}</p>`; return; }
+      $("scrape-output").innerHTML = `<h3 style="color:var(--sky)">${esc(d.title)}</h3><p class="faint">${esc(d.length)} bytes</p><p>${esc(d.snippet)}</p>`;
+      // Offer to add this into the workspace (GitHub repo -> incorporate as a
+      // capability; any other page/skill -> save as a knowledge document).
+      const isRepo = /^https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?$/.test(url);
+      const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "12px";
+      const add = document.createElement("button"); add.className = "btn primary";
+      add.innerHTML = `<svg><use href="#ic-wrench"/></svg>${isRepo ? "Incorporate as capability" : "Add to workspace"}`;
+      const st = document.createElement("span"); st.className = "faint"; st.style.cssText = "font-size:.8rem;align-self:center";
+      add.onclick = async () => {
+        st.textContent = isRepo ? "Incorporating…" : "Adding…"; add.disabled = true; setBusy("Add to workspace");
+        try {
+          const r = await api.post("/api/web/add_to_workspace", { url, title: d.title, content: "" });
+          if (r.status === "ok" || r.status === "success") st.innerHTML = `<span style="color:var(--good)">${esc(r.message || ("Added → " + (r.saved_to || "workspace")))}</span>`;
+          else if (r.status === "denied") { st.innerHTML = `<span style="color:var(--bad)">${esc(r.message)}</span>`; }
+          else st.innerHTML = `<span style="color:var(--bad)">${esc(r.message || r.msg || "Could not add.")}</span>`;
+          loadAgents();
+        } catch (e) { st.innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; }
+        finally { add.disabled = false; clearBusy(); }
+      };
+      row.appendChild(add); row.appendChild(st); $("scrape-output").appendChild(row);
     } catch (e) { $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   };
 

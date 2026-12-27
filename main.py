@@ -729,6 +729,132 @@ async def incorporate_tool(payload: dict):
         return {"status": "error", "message": "Incorporation module unavailable: %s" % e}
 
 
+# ==========================================
+# DOCUMENT EDITING · CODE APPLY · SCRAPE→WORKSPACE
+# Local, path-confined. Nothing leaves the device; network paths stay gated.
+# ==========================================
+PROJECT_ROOT = os.path.abspath(os.path.dirname(__file__))
+DL_DIR = "workspace_downloads"
+TEXT_EXT = {".txt", ".md", ".markdown", ".py", ".js", ".ts", ".jsx", ".tsx", ".json",
+            ".html", ".css", ".csv", ".tsv", ".yml", ".yaml", ".xml", ".sh", ".bat",
+            ".toml", ".ini", ".cfg", ".log", ".rst", ".sql", ".env"}
+
+def _safe_join(base, rel):
+    """Join rel onto base and refuse anything that escapes base."""
+    rel = (rel or "").replace("\\", "/").lstrip("/")
+    p = os.path.abspath(os.path.join(base, rel))
+    b = os.path.abspath(base)
+    if p != b and not p.startswith(b + os.sep):
+        raise ValueError("path escapes base directory")
+    return p
+
+# ---- Document editing (text files inside workspace_downloads) ----
+@app.get("/api/file/list")
+def file_list():
+    os.makedirs(DL_DIR, exist_ok=True)
+    out = []
+    for root, _, files in os.walk(DL_DIR):
+        for f in files:
+            if os.path.splitext(f)[1].lower() in TEXT_EXT:
+                full = os.path.join(root, f)
+                out.append({"name": os.path.relpath(full, DL_DIR).replace("\\", "/"),
+                            "size": os.path.getsize(full)})
+    return {"status": "ok", "files": sorted(out, key=lambda x: x["name"])[:300]}
+
+@app.get("/api/file/content")
+def file_content(name: str):
+    try:
+        p = _safe_join(DL_DIR, name)
+        if not os.path.isfile(p):
+            return {"status": "error", "msg": "File not found."}
+        if os.path.getsize(p) > 2_000_000:
+            return {"status": "error", "msg": "File is larger than 2 MB — too large to edit here."}
+        with open(p, encoding="utf-8", errors="replace") as f:
+            return {"status": "ok", "name": name, "content": f.read()}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+@app.post("/api/file/save")
+def file_save(payload: dict):
+    name = (payload.get("name") or "").strip()
+    if not name:
+        return {"status": "error", "msg": "No filename given."}
+    if os.path.splitext(name)[1].lower() not in TEXT_EXT:
+        return {"status": "error", "msg": "Only text documents can be edited here."}
+    try:
+        os.makedirs(DL_DIR, exist_ok=True)
+        p = _safe_join(DL_DIR, name)
+        os.makedirs(os.path.dirname(p) or DL_DIR, exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(payload.get("content", ""))
+        return {"status": "ok", "name": name, "saved_to": os.path.relpath(p, PROJECT_ROOT).replace("\\", "/")}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+# ---- Coding agent: apply generated code into the workspace ----
+@app.post("/api/code/apply")
+def code_apply(payload: dict):
+    filename = (payload.get("filename") or "").strip()
+    content = payload.get("content", "")
+    if not filename:
+        return {"status": "error", "msg": "Provide a filename or path for the code."}
+    acc = get_device_access()
+    if acc.get("files"):
+        # Into the real project structure (Files access is ON).
+        try:
+            p = _safe_join(PROJECT_ROOT, filename)
+        except Exception:
+            return {"status": "error", "msg": "That path escapes the project folder."}
+        loc, note = "project", None
+    else:
+        # Sandbox fallback: write only inside workspace_downloads/generated.
+        base = os.path.join(DL_DIR, "generated")
+        p = _safe_join(base, os.path.basename(filename))
+        loc = "sandbox"
+        note = ("Saved to a sandbox folder. Turn on 'Files' access in Computer Control "
+                "to apply code directly into the project structure.")
+    try:
+        os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(content)
+        return {"status": "ok", "saved_to": os.path.relpath(p, PROJECT_ROOT).replace("\\", "/"),
+                "location": loc, "note": note}
+    except Exception as e:
+        return {"status": "error", "msg": str(e)}
+
+# ---- Web scraping: add a scraped repo/skill into the workspace ----
+@app.post("/api/web/add_to_workspace")
+async def web_add_to_workspace(payload: dict):
+    url = (payload.get("url") or "").strip()
+    if not url:
+        return {"status": "error", "message": "No URL provided."}
+    # A GitHub repo root -> incorporate it as a real capability (clone + register).
+    m = re.match(r"https?://github\.com/([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if m:
+        return await incorporate_tool({"url": "https://github.com/%s/%s" % (m.group(1), m.group(2))})
+    # Otherwise save the page/skill text as a knowledge document in the workspace.
+    perms = get_permissions()
+    if not perms.get("network", False):
+        return {"status": "denied", "message": "Enable Network access to fetch and add this."}
+    try:
+        title = (payload.get("title") or "scraped").strip()
+        content = payload.get("content") or ""
+        if not content:
+            headers = {"User-Agent": "Mozilla/5.0"}
+            content = requests.get(url, headers=headers, timeout=15).text
+        safe = re.sub(r"[^A-Za-z0-9_-]+", "_", title)[:60] or "scraped"
+        kdir = os.path.join(DL_DIR, "knowledge")
+        os.makedirs(kdir, exist_ok=True)
+        p = os.path.join(kdir, safe + ".md")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# %s\n\nSource: %s\n\n%s" % (title, url, content))
+        return {"status": "ok", "saved_to": os.path.relpath(p, PROJECT_ROOT).replace("\\", "/"),
+                "kind": "knowledge",
+                "message": "Saved to the workspace knowledge folder. It's now editable in File & Document."}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
 # === REAL-TIME BUG DETECTOR (local, read-only AST scan across workspace modules) =====
 @app.post("/api/bugs/scan")
 async def bugs_scan(payload: dict = None):
