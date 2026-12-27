@@ -122,7 +122,7 @@
       if (d.status === "ok") {
         const tierColor = d.tier === "capable" ? "var(--good)" : (d.tier === "moderate" ? "var(--accent)" : "var(--muted)");
         el.innerHTML = `<b>${esc(d.hostname)}</b> · ${esc(d.os)}<br>`
-          + `Python ${esc(d.python)} · ${esc(d.cpu_count)} CPUs · ${esc(d.ram_gb)} GB RAM · CPU ${esc(Math.round(d.cpu_pct))}% · RAM ${esc(Math.round(d.ram_pct))}%<br>`
+          + `Python ${esc(d.python)} · ${esc(d.cpu_count)} CPUs · ${esc(d.ram_gb)} GB RAM<br>`
           + `GPU: ${esc(d.gpu)}`
           + (d.tier_note ? `<br><span style="color:${tierColor}">● ${esc(d.tier_note)}</span>` : "");
       } else el.textContent = d.msg || "Device info unavailable.";
@@ -850,6 +850,7 @@
     } catch (e) {}
   }
   function reflectPerms(p) {
+    if ($("rail-perms-manage") && !$("rail-perms-manage").dataset.wired) { $("rail-perms-manage").dataset.wired = "1"; $("rail-perms-manage").onclick = () => switchTab("permissions"); }
     $("pdot-network").classList.toggle("on", !!p.network);
     $("pdot-delete").classList.toggle("on", !!p.delete);
     $("pdot-execute").classList.toggle("on", !!p.execute);
@@ -908,7 +909,6 @@
       const d = await api.get("/api/devices");
       if (typeof d.cpu === "number") { $("sys-cpu").textContent = d.cpu.toFixed(0) + "%"; $("cpu-meter").style.width = d.cpu + "%"; BG() && BG().setEnergy(d.cpu / 100); }
       if (typeof d.ram === "number") { $("sys-ram").textContent = d.ram.toFixed(0) + "%"; $("ram-meter").style.width = d.ram + "%"; }
-      if (d.os) $("sys-os").textContent = d.os;
     } catch (e) {}
   }
   async function pollHealth() {

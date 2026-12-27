@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=18">
+<link rel="stylesheet" href="/ui/styles.css?v=19">
 </head>
 <body>
 
@@ -180,7 +180,7 @@
             <small class="faint" id="image-engine-hint" style="font-weight:400;margin-left:auto">Procedural runs fully offline. For real AI, point this at a local Stable Diffusion server.</small>
           </div>
         </div>
-        <div class="card"><h3><svg><use href="#ic-image"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local — nothing leaves the device</small></h3>
+        <div class="card"><h3><svg><use href="#ic-image"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local</small></h3>
           <div class="row"><input type="file" id="image-edit-uploader" accept="image/*" class="grow"></div>
           <div class="editbar" id="image-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
             <button class="btn ghost sm" data-op="rotate" data-angle="-90">⟲ 90°</button>
@@ -215,7 +215,7 @@
             <small class="faint" id="video-engine-hint" style="font-weight:400;margin-left:auto">Procedural builds a looping clip offline via ffmpeg. For real text-to-video, point this at a local server.</small>
           </div>
         </div>
-        <div class="card"><h3><svg><use href="#ic-video"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg — nothing leaves the device</small></h3>
+        <div class="card"><h3><svg><use href="#ic-video"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg</small></h3>
           <div class="row"><input type="file" id="video-edit-uploader" accept="video/*" class="grow"></div>
           <div class="editbar" id="video-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
             <select id="video-fmt" class="btn ghost sm"><option value="">Convert to…</option><option value="mp4">MP4</option><option value="webm">WebM</option><option value="gif">GIF</option></select>
@@ -234,7 +234,7 @@
       <!-- 9 AUDIO -->
       <section class="panel" id="tab-audio">
         <h2 class="ph"><small>Audio engine · generate · transcribe · TTS · edit</small></h2>
-        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Generate music &amp; sound<small class="faint" style="font-weight:400;margin-left:auto">local synth — nothing leaves the device</small></h3>
+        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Generate music &amp; sound<small class="faint" style="font-weight:400;margin-left:auto">local synth</small></h3>
           <div class="row">
             <input class="grow" id="audio-gen-input" placeholder="Describe music or sound — e.g. 'calm ambient mandala', 'happy upbeat beat', 'dark epic'…">
             <button class="btn primary" id="audio-gen-btn">Generate</button>
@@ -262,7 +262,7 @@
             <div class="out" id="tts-output" style="margin-top:12px;min-height:60px"><p class="muted">Speech result appears here.</p></div>
           </div>
         </div>
-        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg — nothing leaves the device</small></h3>
+        <div class="card"><h3><svg><use href="#ic-audio"/></svg>Edit<small class="faint" style="font-weight:400;margin-left:auto">local · ffmpeg</small></h3>
           <div class="row"><input type="file" id="audio-edit-uploader" accept="audio/*" class="grow"></div>
           <div class="editbar" id="audio-editbar" style="margin-top:12px;opacity:.45;pointer-events:none">
             <select id="audio-fmt" class="btn ghost sm"><option value="">Convert to…</option><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG</option><option value="m4a">M4A</option><option value="flac">FLAC</option></select>
@@ -395,19 +395,20 @@
 
   <!-- ================= RIGHT RAIL ================= -->
   <aside class="rail">
-    <div class="box"><h4><svg><use href="#ic-cpu"/></svg>System Status</h4>
+    <div class="box"><h4><svg><use href="#ic-cpu"/></svg>Live Status</h4>
       <div class="statline"><span>State</span><b id="sys-state">IDLE</b></div>
       <div class="statline"><span>Event</span><b id="sys-event">None</b></div>
-      <div class="statline"><span>OS</span><b id="sys-os">—</b></div>
       <div class="statline"><span>CPU</span><b id="sys-cpu">—</b></div>
       <div class="meter"><i id="cpu-meter"></i></div>
       <div class="statline" style="margin-top:8px"><span>RAM</span><b id="sys-ram">—</b></div>
       <div class="meter"><i id="ram-meter"></i></div>
     </div>
-    <div class="box"><h4><svg><use href="#ic-shield"/></svg>Permissions</h4>
-      <div class="pdot warn" id="pdot-network"><span class="d"></span>Network</div>
-      <div class="pdot" id="pdot-delete"><span class="d"></span>File deletion</div>
-      <div class="pdot" id="pdot-execute"><span class="d"></span>System execution</div>
+    <div class="box"><h4><svg><use href="#ic-shield"/></svg>Permissions<button class="rail-link" id="rail-perms-manage">Manage</button></h4>
+      <div class="pstrip">
+        <span class="pdot warn" id="pdot-network"><span class="d"></span>Network</span>
+        <span class="pdot" id="pdot-delete"><span class="d"></span>Delete</span>
+        <span class="pdot" id="pdot-execute"><span class="d"></span>Execute</span>
+      </div>
     </div>
     <div class="box"><h4><svg><use href="#ic-robot"/></svg>Brain · Agent Roster</h4>
       <div class="agent"><div class="av"><svg><use href="#ic-robot"/></svg></div><div class="nm"><b>Orchestrator</b><span id="brain-sub">Routing to capabilities</span></div><span class="st work">brain</span></div>
@@ -454,6 +455,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=31"></script>
+<script src="/ui/app.js?v=32"></script>
 </body>
 </html>
