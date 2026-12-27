@@ -496,14 +496,21 @@ async def browse_downloads():
 # --- AUDIO ENGINE ---
 @app.post("/api/audio/transcribe")
 async def audio_transcribe(payload: dict):
-    """Placeholder for Whisper integration."""
-    # Real implementation: call whisper via subprocess
-    return {"status": "queued", "message": "Whisper transcription queued. Install openai-whisper and wire this endpoint.", "result": "Transcription requires local Whisper. Install via: pip install openai-whisper"}
+    """Transcribe an uploaded audio file locally via faster-whisper."""
+    src = os.path.basename((payload.get("source") or "").strip())
+    if not src:
+        return {"status": "error", "result": "Upload an audio file first, then click Transcribe."}
+    path = os.path.join("workspace_downloads", src)
+    if not os.path.exists(path):
+        return {"status": "error", "result": "Audio file not found: %s" % src}
+    from core.media.speech import transcribe_file
+    return await run_in_threadpool(transcribe_file, path)
 
 @app.post("/api/audio/tts")
 async def audio_tts(payload: dict):
-    text = payload.get("text", "")
-    return {"status": "queued", "message": f"TTS queued for {len(text)} characters. Wire to Coqui TTS or pyttsx3.", "result": "Audio engine requires Coqui TTS. Install: pip install TTS"}
+    """Synthesize speech locally (offline) via pyttsx3; returns an audio URL."""
+    from core.media.speech import tts_to_file
+    return await run_in_threadpool(tts_to_file, payload.get("text", ""))
 
 # --- BUSINESS & ERP ---
 @app.post("/api/business/invoice")

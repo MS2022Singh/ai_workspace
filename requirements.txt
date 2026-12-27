@@ -23,3 +23,9 @@ pypdf>=3.10.0
 beautifulsoup4>=4.12.0
 trafilatura>=1.6.0
 imageio-ffmpeg>=0.4.9
+
+# Optional, for offline audio I/O (Audio Engine):
+#   pyttsx3        - text-to-speech using your OS voices (no model download)
+#   faster-whisper - speech-to-text (downloads a small model on first use)
+pyttsx3
+faster-whisper

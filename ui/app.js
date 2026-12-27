@@ -441,9 +441,16 @@
   $("go-perms-btn").onclick = () => switchTab("permissions");
 
   // AUDIO
+  let transcribeSource = null;
   $("audio-uploader").onchange = async function () {
     if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]);
-    try { await fetch("/api/upload", { method: "POST", body: fd }); $("audio-transcript").innerHTML = '<p style="color:var(--good)">Audio uploaded. Click Transcribe.</p>'; }
+    try {
+      const r = await fetch("/api/upload", { method: "POST", body: fd }); const d = await r.json();
+      transcribeSource = d.filename || null;
+      $("audio-transcript").innerHTML = transcribeSource
+        ? '<p style="color:var(--good)">Audio uploaded. Click Transcribe.</p>'
+        : `<p style="color:var(--bad)">${esc(d.msg || "Upload failed")}</p>`;
+    }
     catch (e) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Upload failed</p>'; }
   };
   $("audio-gen-btn").onclick = async () => {
@@ -493,15 +500,29 @@
     };
   }
   $("audio-transcribe-btn").onclick = async () => {
-    $("audio-transcript").innerHTML = '<p class="muted">Processing…</p>'; setBusy("Transcribe");
-    try { const d = await api.post("/api/audio/transcribe", {}); $("audio-transcript").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "transcribe"); }
-    catch (e) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
+    if (!transcribeSource) { $("audio-transcript").innerHTML = '<p style="color:var(--bad)">Upload an audio file first.</p>'; return; }
+    $("audio-transcript").innerHTML = '<p class="muted">Transcribing… (first run may load the model)</p>'; setBusy("Transcribe");
+    try {
+      const d = await api.post("/api/audio/transcribe", { source: transcribeSource });
+      const color = d.status === "ok" ? "" : "color:var(--muted)";
+      $("audio-transcript").innerHTML = `<p style="white-space:pre-wrap;${color}">${esc(d.result || "No result.")}</p>`;
+      logEvent("audio", "transcribe");
+    } catch (e) { $("audio-transcript").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+    finally { clearBusy(); }
   };
   $("tts-btn").onclick = async () => {
     const t = $("tts-text").value.trim(); if (!t) return;
     $("tts-output").innerHTML = '<p class="muted">Generating speech…</p>'; setBusy("TTS");
-    try { const d = await api.post("/api/audio/tts", { text: t }); $("tts-output").innerHTML = `<p>${esc(d.result)}</p>`; logEvent("audio", "tts"); }
-    catch (e) { $("tts-output").innerHTML = '<p style="color:var(--bad)">Error</p>'; } finally { clearBusy(); }
+    try {
+      const d = await api.post("/api/audio/tts", { text: t });
+      if (d.url) {
+        $("tts-output").innerHTML = `<audio src="${esc(d.url)}?t=${Date.now()}" controls autoplay style="width:100%"></audio>`;
+      } else {
+        $("tts-output").innerHTML = `<p style="color:var(--muted);white-space:pre-wrap">${esc(d.result || "No audio.")}</p>`;
+      }
+      logEvent("audio", "tts");
+    } catch (e) { $("tts-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
+    finally { clearBusy(); }
   };
   // AUDIO EDITOR (ffmpeg): convert / trim / normalize / fade-in
   let audSource = null, audHist = [];
