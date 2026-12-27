@@ -463,12 +463,30 @@ async def execute_panel(payload: dict):
         "coding": "You are an expert software engineer. Output ONLY the code, no markdown formatting or explanations.",
     }
     sys_prompt = sys_map.get(panel, "You are a helpful AI assistant.")
+
+    # Research: when Network is permitted, pull real citations (arXiv + Europe PMC,
+    # both free & keyless) and ground the report in them. Offline -> local only.
+    real_sources = []
+    augmented = prompt
+    if panel == "research" and get_permissions().get("network", False):
+        try:
+            from core.sources import fetch_sources
+            found = await run_in_threadpool(fetch_sources, prompt, 4)
+            if found:
+                real_sources = [{"n": i + 1, "title": s["title"], "url": s["url"]} for i, s in enumerate(found)]
+                cite = "\n".join("[%d] %s — %s (%s)" % (i + 1, s["title"], s["url"], s["src"])
+                                 for i, s in enumerate(found))
+                augmented = (prompt + "\n\nGround your report in these real sources and cite them "
+                             "by their [number] inline:\n" + cite)
+        except Exception:
+            pass
+
     try:
         task = "code" if panel == "coding" else panel
-        text = await run_in_threadpool(generate_response, prompt, sys_prompt, "default", task)
+        text = await run_in_threadpool(generate_response, augmented, sys_prompt, "default", task)
         text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip() or text
         if panel == "research":
-            return {"result": text, "sources": ["Local LLM Knowledge Base"]}
+            return {"result": text, "sources": real_sources or ["Local LLM Knowledge Base"]}
         return {"result": text}
     except Exception as e:
         return {"result": f"Backend Error: {str(e)}"}

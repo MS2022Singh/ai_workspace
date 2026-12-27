@@ -26,7 +26,7 @@ from .image_gen import render_card, OUT, BASE
 CONFIG_PATH = os.path.join(BASE, "image_backend.json")
 
 DEFAULT_CONFIG = {
-    "mode": "procedural",                 # "procedural" | "sd_api"
+    "mode": "procedural",                 # "procedural" | "sd_api" | "free_cloud"
     "endpoint": "http://127.0.0.1:7860",  # A1111/ComfyUI-compatible base URL
     "auth_header": "Authorization",       # header name for the key (if any)
     "auth_prefix": "Bearer",              # prefix before the key value
@@ -35,8 +35,14 @@ DEFAULT_CONFIG = {
     "height": 512,
     "timeout": 180,
 }
-_ALLOWED_MODES = ("procedural", "sd_api")
+_ALLOWED_MODES = ("procedural", "sd_api", "free_cloud")
 _LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1", "0.0.0.0")
+
+# A free, no-key text-to-image service (from the public-apis ecosystem). GET the
+# prompt as a path and it returns the image bytes directly — no account, no key.
+# External, so it only runs when Network permission is ON; falls back to
+# procedural on any error. No paid provider is contacted.
+_FREE_CLOUD_BASE = "https://image.pollinations.ai/prompt/"
 
 
 def get_config():
@@ -100,8 +106,16 @@ def probe(network_allowed=False):
     reports the SD models it serves. Returns {reachable, detail}."""
     from . import net_util as net
     cfg = get_config()
+    if cfg["mode"] == "free_cloud":
+        if not network_allowed:
+            return {"reachable": False, "detail": "Network permission is OFF — the free cloud service is blocked. Turn it on in Permission Policy."}
+        try:
+            raw = _get_bytes(_FREE_CLOUD_BASE + urllib.parse.quote("a blue circle", safe="") + "?width=64&height=64&nologo=true", 15)
+            return {"reachable": bool(raw and len(raw) > 128), "detail": "Free cloud image service responded." if raw else "No image returned."}
+        except Exception as e:
+            return {"reachable": False, "detail": "Unreachable: %s" % str(e)[:120]}
     if cfg["mode"] != "sd_api":
-        return {"reachable": None, "detail": "Engine is Procedural (local). Switch to AI server to test a connection."}
+        return {"reachable": None, "detail": "Engine is Procedural (local). Switch to an AI engine to test a connection."}
     endpoint = (cfg["endpoint"] or "").rstrip("/")
     if not endpoint:
         return {"reachable": False, "detail": "No endpoint set."}
@@ -140,11 +154,44 @@ def _procedural(prompt, note=None):
     return out
 
 
+def _get_bytes(url, timeout):
+    req = urllib.request.Request(url, headers={"User-Agent": "AI-Workspace-OS"})
+    with urllib.request.build_opener().open(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def _free_cloud(prompt, cfg, network_allowed):
+    """Free, keyless cloud text-to-image. External -> needs Network permission."""
+    if not network_allowed:
+        return _procedural(prompt, "Network permission is OFF, so the free cloud image "
+                           "service is blocked. Used the local procedural generator.")
+    try:
+        w, h = int(cfg["width"]), int(cfg["height"])
+        url = (_FREE_CLOUD_BASE + urllib.parse.quote(prompt, safe="")
+               + "?width=%d&height=%d&nologo=true" % (w, h))
+        raw = _get_bytes(url, int(cfg["timeout"]))
+        if not raw or len(raw) < 128:
+            raise RuntimeError("empty image")
+        mime = "image/jpeg" if raw[:2] == b"\xff\xd8" else "image/png"
+        ext = "jpg" if mime == "image/jpeg" else "png"
+        path = os.path.join(OUT, "%s.%s" % (uuid.uuid4().hex, ext))
+        with open(path, "wb") as fh:
+            fh.write(raw)
+        return {"status": "ok",
+                "result": "data:%s;base64,%s" % (mime, base64.b64encode(raw).decode()),
+                "backend": "free_cloud", "endpoint": "external"}
+    except Exception as exc:
+        return _procedural(prompt, "Free cloud image service error (%s) — used local "
+                           "procedural instead." % str(exc)[:160])
+
+
 def generate(prompt, network_allowed=False):
     """Generate an image for `prompt`. Returns
     {status, result(data-uri), backend, note?}. Never raises."""
     prompt = (prompt or "untitled").strip() or "untitled"
     cfg = get_config()
+    if cfg["mode"] == "free_cloud":
+        return _free_cloud(prompt, cfg, network_allowed)
     if cfg["mode"] != "sd_api":
         return _procedural(prompt)
 

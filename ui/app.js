@@ -279,7 +279,11 @@
       const m = addMsg(txt, "system", "Research", true);
       if (d.sources && d.sources.length) {
         const s = document.createElement("div"); s.className = "sources";
-        s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => `<span style="display:block;font-size:.76rem;color:var(--muted)">${esc(typeof x === "string" ? x : (x.title || x.url || x))}</span>`).join("");
+        s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => {
+          if (typeof x === "string") return `<span style="display:block;font-size:.76rem;color:var(--muted)">${esc(x)}</span>`;
+          const label = `[${esc(x.n || "")}] ${esc(x.title || x.url || "")}`;
+          return x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${label}</a>` : `<span style="display:block;font-size:.76rem;color:var(--muted)">${label}</span>`;
+        }).join("");
         m.appendChild(s);
       }
       addCopy(m, () => txt);
@@ -362,29 +366,34 @@
     catch (e) { $("image-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
   };
   // Image engine (Layer 2 backend) selector
+  function applyImageEngineMode(mode, d) {
+    const ep = $("image-endpoint"), save = $("image-engine-save"), test = $("image-engine-test"), hint = $("image-engine-hint");
+    const isServer = mode === "sd_api";
+    ep.style.display = isServer ? "" : "none";
+    save.style.display = isServer ? "" : "none";
+    test.style.display = (mode === "sd_api" || mode === "free_cloud") ? "" : "none";
+    if (mode === "free_cloud")
+      hint.textContent = "Free cloud AI image — no key, no account. Needs Network permission ON; your prompt is sent to the service, and it falls back to the local generator if blocked.";
+    else if (isServer)
+      hint.textContent = (d && d.is_local) ? "Local AI server — free, private, no permission needed." + (d && d.key_set ? " Key set." : "")
+        : "External endpoint — needs Network permission ON" + (d && d.key_set ? " (key set via AIWS_IMAGE_KEY)." : " and a key via AIWS_IMAGE_KEY.");
+    else hint.textContent = "Procedural runs fully offline. Free cloud needs no setup; AI server points at a local Stable Diffusion.";
+  }
   async function loadImageEngine() {
     try {
       const d = await api.get("/api/image/backend");
-      const sel = $("image-engine"), ep = $("image-endpoint"), save = $("image-engine-save"), hint = $("image-engine-hint");
-      if (!sel) return;
-      sel.value = d.mode || "procedural"; ep.value = d.endpoint || "";
-      const on = sel.value === "sd_api";
-      ep.style.display = on ? "" : "none"; save.style.display = on ? "" : "none";
-      hint.textContent = on
-        ? (d.is_local ? "Local AI server — free, private, no permission needed." + (d.key_set ? " Key set." : "")
-                      : "External endpoint — needs Network permission ON" + (d.key_set ? " (key set via AIWS_IMAGE_KEY)." : " and a key via AIWS_IMAGE_KEY."))
-        : "Procedural runs fully offline. For real AI, point this at a local Stable Diffusion server.";
+      const sel = $("image-engine"); if (!sel) return;
+      sel.value = d.mode || "procedural"; $("image-endpoint").value = d.endpoint || "";
+      applyImageEngineMode(sel.value, d);
     } catch (e) {}
   }
   if ($("image-engine")) {
     $("image-engine").onchange = async () => {
-      const on = $("image-engine").value === "sd_api";
-      $("image-endpoint").style.display = on ? "" : "none"; $("image-engine-save").style.display = on ? "" : "none";
-      if (on) {
-        $("image-engine-hint").textContent = "Enter your AI server URL and Save. Local (127.0.0.1) needs no permission; an external host needs Network permission ON + a key via AIWS_IMAGE_KEY.";
-      } else {
-        await api.post("/api/image/backend", { mode: "procedural" }); loadImageEngine(); toast("Engine: local procedural (offline)");
-      }
+      const mode = $("image-engine").value;
+      applyImageEngineMode(mode, null);
+      if (mode === "procedural") { await api.post("/api/image/backend", { mode: "procedural" }); loadImageEngine(); toast("Engine: local procedural (offline)"); }
+      else if (mode === "free_cloud") { await api.post("/api/image/backend", { mode: "free_cloud" }); loadImageEngine(); toast("Engine: free cloud AI (needs Network permission)"); }
+      else $("image-engine-hint").textContent = "Enter your AI server URL and Save. Local (127.0.0.1) needs no permission; an external host needs Network permission ON + a key via AIWS_IMAGE_KEY.";
     };
     $("image-engine-save").onclick = async () => {
       const ep = $("image-endpoint").value.trim();
