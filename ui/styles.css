@@ -327,3 +327,12 @@ select option{background:var(--solid)}
 .copybtn:hover{background:rgba(120,160,220,.2);color:var(--text)}
 .copybtn svg{width:13px;height:13px}
 .msg .copybtn{margin-top:8px}
+
+/* ---- Converse mode bar (Chat · Debate · Research) ---- */
+.converse-modes{display:flex;align-items:center;gap:8px;padding:0 2px 12px;flex-wrap:wrap}
+.cmode{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-size:.84rem;font-weight:600;
+  color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;
+  transition:background .12s,color .12s,border-color .12s}
+.cmode svg{width:15px;height:15px}
+.cmode:hover{color:var(--text);background:rgba(120,160,220,.1)}
+.cmode.active{color:#f0f9ff;background:linear-gradient(145deg,#0ea5e9,#0284c7);border-color:transparent}

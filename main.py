@@ -267,7 +267,30 @@ def computer_cmd(payload: dict):
 @app.post("/api/research")
 def research(payload: dict): return {"status": "ok", "output": generate_response(f"PhD research on: {payload.get('topic')}")}
 @app.post("/api/debate")
-def debate(payload: dict): return {"status": "ok", "output": generate_response(f"3-agent debate on: {payload.get('topic')}")}
+async def debate(payload: dict):
+    """Interactive 3-agent debate. The user is a participant: given the running
+    transcript and their latest message, produce the next round reacting to it."""
+    history = payload.get("history") or []
+    msg = (payload.get("message") or payload.get("topic") or "").strip()
+    lines = []
+    for h in history[-12:]:
+        who = "User" if h.get("role") == "user" else "Debate"
+        lines.append("%s: %s" % (who, (h.get("text") or "").strip()))
+    transcript = "\n".join(lines)
+    sys = ("You are moderating a live 3-agent debate between Advocate (argues in favour), "
+           "Skeptic (argues against), and Synthesizer (weighs both). The USER is a participant, "
+           "not a spectator. React to the user's latest message: each agent gives ONE short, "
+           "reasoned point with evidence where possible, responding to the user and to each other. "
+           "Format with markdown bold labels **Advocate**, **Skeptic**, **Synthesizer**. "
+           "Do not repeat earlier points; advance the argument.")
+    prompt = (("Debate so far:\n%s\n\n" % transcript) if transcript else "") + \
+             ("User's latest message: %s\n\nContinue the debate." % msg)
+    try:
+        text = await run_in_threadpool(generate_response, prompt, sys)
+        text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip() or text
+        return {"status": "ok", "output": text}
+    except Exception as e:
+        return {"status": "error", "output": "Debate error: %s" % e}
 @app.post("/api/code")
 def code(payload: dict): return {"status": "ok", "output": generate_response(f"Code for: {payload.get('prompt')}")}
 @app.post("/api/audio")

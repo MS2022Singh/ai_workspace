@@ -63,9 +63,7 @@
   // ---------- navigation model ----------
   const NAV = [
     { g: "Converse", items: [
-      { id: "chat", t: "Interaction & Chat", ic: "ic-chat" },
-      { id: "discussion", t: "Discussion Stream", ic: "ic-users" },
-      { id: "research", t: "Research Agent", ic: "ic-search" },
+      { id: "chat", t: "Converse", ic: "ic-chat" },
       { id: "memory", t: "Memory & Knowledge", ic: "ic-brain" },
     ]},
     { g: "Create", items: [
@@ -182,8 +180,32 @@
     ground = !ground; $("ground-toggle").classList.toggle("on", ground);
     toast(ground ? "Web grounding ON — answers cite sources (needs Network permission)" : "Web grounding OFF");
   };
+  // ---------- Converse modes (Chat · Debate · Research) ----------
+  let converseMode = "chat", debateHistory = [];
+  const CMODE_HINT = {
+    chat: "Ask anything — the brain routes it.",
+    debate: "Pose a topic, then reply into the debate — the 3 agents respond to you.",
+    research: "Enter a topic — you'll get a structured, cited report.",
+  };
+  const CMODE_PH = {
+    chat: "Enter command or task — Enter to execute…",
+    debate: "Your point or topic — Enter to send into the debate…",
+    research: "Research topic or hypothesis — Enter to run…",
+  };
+  function setConverseMode(mode) {
+    converseMode = mode;
+    document.querySelectorAll(".cmode").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+    if ($("converse-hint")) $("converse-hint").textContent = CMODE_HINT[mode] || "";
+    if ($("user-input")) $("user-input").placeholder = CMODE_PH[mode] || "";
+    if ($("ground-toggle")) $("ground-toggle").style.display = mode === "chat" ? "" : "none";
+  }
+  document.querySelectorAll(".cmode").forEach((b) => b.onclick = () => setConverseMode(b.dataset.mode));
+  if ($("converse-clear")) $("converse-clear").onclick = () => { chat.innerHTML = ""; debateHistory = []; addMsg("Thread cleared.", "system", "System"); };
+
   async function sendChat() {
     const inp = $("user-input"), text = inp.value.trim(); if (!text) return;
+    if (converseMode === "debate") return sendDebate(text);
+    if (converseMode === "research") return sendResearch(text);
     addMsg(text, "user", "You"); inp.value = "";
     logEvent("chat", text.slice(0, 40));
     // Web-grounded path (non-streaming — returns a cited answer).
@@ -232,14 +254,49 @@
       clearBusy(); logEvent("chat", "done");
     }
   }
+  // Debate mode: the user is a participant; each turn feeds the running transcript.
+  async function sendDebate(text) {
+    const inp = $("user-input"); addMsg(text, "user", "You"); inp.value = "";
+    debateHistory.push({ role: "user", text }); logEvent("debate", text.slice(0, 40));
+    const load = addMsg("Agents debating…", "system", "Debate"); setBusy("Debate");
+    try {
+      const d = await api.post("/api/debate", { message: text, history: debateHistory });
+      load.remove();
+      const out = d.output || d.result || "(no response)";
+      debateHistory.push({ role: "panel", text: out });
+      const m = addMsg(out, "system", "Debate", true); addCopy(m, () => out);
+    } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
+    finally { clearBusy(); }
+  }
+  // Research mode: structured, cited report rendered into the thread.
+  async function sendResearch(text) {
+    const inp = $("user-input"); addMsg(text, "user", "You"); inp.value = "";
+    logEvent("research", text.slice(0, 40));
+    const load = addMsg("Researching via local LLM…", "system", "Research"); setBusy("Research");
+    try {
+      const d = await runPanel("research", text); load.remove();
+      const txt = d.result || "(no result)";
+      const m = addMsg(txt, "system", "Research", true);
+      if (d.sources && d.sources.length) {
+        const s = document.createElement("div"); s.className = "sources";
+        s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => `<span style="display:block;font-size:.76rem;color:var(--muted)">${esc(typeof x === "string" ? x : (x.title || x.url || x))}</span>`).join("");
+        m.appendChild(s);
+      }
+      addCopy(m, () => txt);
+      const sb = document.createElement("button"); sb.className = "copybtn";
+      sb.innerHTML = '<svg><use href="#ic-download"/></svg><span>Save</span>';
+      sb.onclick = () => openSave(txt, "research_report.md"); m.appendChild(sb);
+    } catch (e) { load.remove(); addMsg("Error: " + e.message, "system", "System"); }
+    finally { clearBusy(); }
+  }
   $("send-btn").onclick = sendChat;
   $("user-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
   // Enter in any panel's input triggers that panel's primary action (the button
   // the task is assigned to). In a <textarea>, Ctrl/Cmd+Enter submits so Enter
   // can still add a newline.
   const ENTER_MAP = {
-    "research-input": "research-btn", "coding-input": "coding-btn", "image-input": "image-btn",
-    "video-input": "video-btn", "discussion-input": "discussion-btn", "computer-input": "computer-run-btn",
+    "coding-input": "coding-btn", "image-input": "image-btn",
+    "video-input": "video-btn", "computer-input": "computer-run-btn",
     "security-target": "security-scan-btn", "audio-gen-input": "audio-gen-btn", "tts-text": "tts-btn",
     "scrape-url": "scrape-btn", "memory-input": "memory-add-btn", "incorporate-url": "incorporate-btn",
     "invoice-client": "invoice-gen-btn", "invoice-desc": "invoice-gen-btn",
@@ -262,25 +319,7 @@
   // ---------- generic panel runner (research/coding/image/video) ----------
   async function runPanel(panel, prompt) { setBusy(META[panel] ? META[panel].t : panel); logEvent(panel, prompt.slice(0, 40)); try { return await api.post("/api/execute_panel", { panel, prompt }); } finally { clearBusy(); } }
 
-  // DISCUSSION
-  $("discussion-btn").onclick = async () => {
-    const v = $("discussion-input").value.trim(); if (!v) return;
-    $("discussion-output").innerHTML = '<p class="muted">Agents debating…</p>'; setBusy("Debate"); logEvent("debate", v.slice(0, 40));
-    try { const d = await api.post("/api/debate", { topic: v }); const txt = d.output || d.result || ""; $("discussion-output").innerHTML = `<div class="md">${md(txt)}</div>`; addCopy($("discussion-output"), txt); }
-    catch (e) { $("discussion-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
-  };
-
-  // RESEARCH
-  $("research-btn").onclick = async () => {
-    const v = $("research-input").value.trim(); if (!v) return;
-    $("research-output").innerHTML = '<p class="muted">Researching via local LLM…</p>';
-    try {
-      const d = await runPanel("research", v);
-      $("research-output").innerHTML = `<div class="md">${md(d.result)}</div>`; addCopy($("research-output"), d.result);
-      $("research-sources").innerHTML = (d.sources || []).length ? d.sources.map((s) => `<div class="tile"><h4>${esc(s)}</h4></div>`).join("") : '<p class="faint">No sources.</p>';
-      const b = $("research-save-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "research_report.md");
-    } catch (e) { $("research-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
-  };
+  // Discussion + Research are now modes of Converse (see sendDebate / sendResearch).
 
   // CODING
   $("coding-btn").onclick = async () => {
@@ -939,7 +978,7 @@
   // ---------- agent roster (the brain's capabilities) ----------
   const AGENT_IC = { research: "search", coding: "code", web: "globe", image: "image", video: "video", audio: "audio", memory: "brain", business: "briefcase", security: "shield", computer: "monitor", file_document: "file", testing: "check", upgrade: "sparkle" };
   // Which panel each capability opens when its roster row is clicked.
-  const AGENT_TAB = { orchestrator: "chat", research: "research", coding: "coding", web: "web", image: "image", video: "video", audio: "audio", memory: "memory", business: "business", security: "security", computer: "computer", file_document: "files", testing: "bugs", upgrade: "toolhub" };
+  const AGENT_TAB = { orchestrator: "chat", research: "chat", coding: "coding", web: "web", image: "image", video: "video", audio: "audio", memory: "memory", business: "business", security: "security", computer: "computer", file_document: "files", testing: "bugs", upgrade: "toolhub" };
   async function loadAgents() {
     const list = $("agent-list"); if (!list) return;
     try {
