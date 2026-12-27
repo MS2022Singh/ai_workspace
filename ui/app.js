@@ -43,6 +43,22 @@
     return out.join("");
   }
   const BG = () => window.AIWS_BG;
+  // Append a Copy button that copies `getText()` to the clipboard.
+  function addCopy(hostEl, getText) {
+    if (!hostEl) return;
+    const btn = document.createElement("button");
+    btn.className = "copybtn"; btn.type = "button";
+    btn.innerHTML = '<svg><use href="#ic-file"/></svg><span>Copy</span>';
+    btn.onclick = async () => {
+      const t = typeof getText === "function" ? getText() : getText;
+      try { await navigator.clipboard.writeText(t || ""); } catch (e) {
+        const ta = document.createElement("textarea"); ta.value = t || ""; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (_) {} ta.remove();
+      }
+      const s = btn.querySelector("span"); if (s) { s.textContent = "Copied"; setTimeout(() => { s.textContent = "Copy"; }, 1200); }
+    };
+    hostEl.appendChild(btn); return btn;
+  }
 
   // ---------- navigation model ----------
   const NAV = [
@@ -190,7 +206,7 @@
     // Streaming path: tokens render live, with an elapsed-time status while waiting.
     setBusy("Orchestrating");
     const m = addMsg("", "system", "Orchestrator"); const pElem = m.querySelector("p");
-    const finishMd = () => { const d = document.createElement("div"); d.className = "md"; d.innerHTML = md(raw); pElem.replaceWith(d); chat.scrollTop = chat.scrollHeight; };
+    const finishMd = () => { const d = document.createElement("div"); d.className = "md"; d.innerHTML = md(raw); pElem.replaceWith(d); addCopy(m, () => raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim()); chat.scrollTop = chat.scrollHeight; };
     BG() && BG().pulse && BG().pulse();
     const t0 = Date.now(); let raw = "", got = false;
     const timer = setInterval(() => { if (!got) pElem.textContent = "Thinking… " + Math.round((Date.now() - t0) / 1000) + "s"; }, 500);
@@ -218,6 +234,24 @@
   }
   $("send-btn").onclick = sendChat;
   $("user-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+  // Enter in any panel's input triggers that panel's primary action (the button
+  // the task is assigned to). In a <textarea>, Ctrl/Cmd+Enter submits so Enter
+  // can still add a newline.
+  const ENTER_MAP = {
+    "research-input": "research-btn", "coding-input": "coding-btn", "image-input": "image-btn",
+    "video-input": "video-btn", "discussion-input": "discussion-btn", "computer-input": "computer-run-btn",
+    "security-target": "security-scan-btn", "audio-gen-input": "audio-gen-btn", "tts-text": "tts-btn",
+    "scrape-url": "scrape-btn", "memory-input": "memory-add-btn", "incorporate-url": "incorporate-btn",
+    "invoice-client": "invoice-gen-btn", "invoice-desc": "invoice-gen-btn",
+    "invoice-qty": "invoice-gen-btn", "invoice-rate": "invoice-gen-btn",
+  };
+  Object.entries(ENTER_MAP).forEach(([inId, btnId]) => {
+    const el = $(inId), btn = $(btnId); if (!el || !btn) return;
+    el.addEventListener("keydown", (e) => {
+      const isArea = el.tagName === "TEXTAREA";
+      if (e.key === "Enter" && (!isArea || e.ctrlKey || e.metaKey)) { e.preventDefault(); btn.click(); }
+    });
+  });
   $("chat-upload-btn").onclick = () => $("chat-file-uploader").click();
   $("chat-file-uploader").onchange = async function () {
     if (!this.files.length) return; const fd = new FormData(); fd.append("file", this.files[0]);
@@ -232,7 +266,7 @@
   $("discussion-btn").onclick = async () => {
     const v = $("discussion-input").value.trim(); if (!v) return;
     $("discussion-output").innerHTML = '<p class="muted">Agents debating…</p>'; setBusy("Debate"); logEvent("debate", v.slice(0, 40));
-    try { const d = await api.post("/api/debate", { topic: v }); $("discussion-output").innerHTML = `<div class="md">${md(d.output || d.result || "")}</div>`; }
+    try { const d = await api.post("/api/debate", { topic: v }); const txt = d.output || d.result || ""; $("discussion-output").innerHTML = `<div class="md">${md(txt)}</div>`; addCopy($("discussion-output"), txt); }
     catch (e) { $("discussion-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   };
 
@@ -242,7 +276,7 @@
     $("research-output").innerHTML = '<p class="muted">Researching via local LLM…</p>';
     try {
       const d = await runPanel("research", v);
-      $("research-output").innerHTML = `<div class="md">${md(d.result)}</div>`;
+      $("research-output").innerHTML = `<div class="md">${md(d.result)}</div>`; addCopy($("research-output"), d.result);
       $("research-sources").innerHTML = (d.sources || []).length ? d.sources.map((s) => `<div class="tile"><h4>${esc(s)}</h4></div>`).join("") : '<p class="faint">No sources.</p>';
       const b = $("research-save-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "research_report.md");
     } catch (e) { $("research-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }

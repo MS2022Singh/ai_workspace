@@ -319,3 +319,11 @@ select option{background:var(--solid)}
 .md strong{font-weight:700;color:var(--text)}
 .md a{color:var(--sky-2);text-decoration:none}.md a:hover{text-decoration:underline}
 .md hr{border:0;border-top:1px solid var(--line);margin:1em 0}
+
+/* ---- copy button on generated outputs ---- */
+.copybtn{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 10px;
+  font-size:.72rem;font-weight:600;color:var(--muted);background:rgba(120,160,220,.1);
+  border:1px solid var(--line);border-radius:7px;cursor:pointer;transition:background .12s,color .12s}
+.copybtn:hover{background:rgba(120,160,220,.2);color:var(--text)}
+.copybtn svg{width:13px;height:13px}
+.msg .copybtn{margin-top:8px}
