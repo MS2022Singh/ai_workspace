@@ -263,9 +263,6 @@ def computer_cmd(payload: dict):
     res = subprocess.run(payload.get("command", "dir"), shell=True, capture_output=True, text=True)
     return {"status": "ok", "output": res.stdout + res.stderr}
 
-# Fallback AI endpoints
-@app.post("/api/research")
-def research(payload: dict): return {"status": "ok", "output": generate_response(f"PhD research on: {payload.get('topic')}")}
 @app.post("/api/debate")
 async def debate(payload: dict):
     """Interactive 3-agent debate. The user is a participant: given the running
@@ -291,14 +288,6 @@ async def debate(payload: dict):
         return {"status": "ok", "output": text}
     except Exception as e:
         return {"status": "error", "output": "Debate error: %s" % e}
-@app.post("/api/code")
-def code(payload: dict): return {"status": "ok", "output": generate_response(f"Code for: {payload.get('prompt')}")}
-@app.post("/api/audio")
-def audio(payload: dict): return {"status": "ok", "output": generate_response(f"Audio analysis: {payload.get('prompt')}")}
-@app.post("/api/business")
-def business(payload: dict): return {"status": "ok", "output": generate_response(f"Business analysis: {payload.get('prompt')}")}
-@app.post("/api/scrape")
-def scrape(payload: dict): return {"status": "ok", "output": generate_response(f"Scraped content from: {payload.get('url')}")}
 
 @app.get("/")
 def root(): return FileResponse("ui/index.html")
