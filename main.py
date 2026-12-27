@@ -629,18 +629,50 @@ AGENT_ROLES = {
     "upgrade": "Self-upgrade engine",
 }
 
+def _detect_gpu():
+    """Best-effort local GPU name via nvidia-smi (read-only). "" if none."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=5)
+        if out.returncode == 0:
+            name = (out.stdout or "").strip().splitlines()
+            if name and name[0].strip():
+                return name[0].strip()
+    except Exception:
+        pass
+    return ""
+
+
+def _capability_tier(cpu_count, ram_gb, gpu):
+    """Device tier for generative work: which engine is practical here."""
+    if gpu:
+        return ("capable", "GPU detected — real AI generation is practical. Enable it per studio's Engine menu.")
+    if (ram_gb or 0) >= 16 and (cpu_count or 0) >= 8:
+        return ("moderate", "No GPU — procedural runs instantly; a local AI server would work but be slow.")
+    return ("light", "CPU-only device — procedural generation is the right fit. Add a GPU later to unlock real AI.")
+
+
 @app.get("/api/system")
 def system_info():
     import socket
     try:
+        ram_gb = round(psutil.virtual_memory().total / (1024 ** 3), 1)
+        cpu_count = psutil.cpu_count(logical=True)
+        gpu = _detect_gpu()
+        tier, tier_note = _capability_tier(cpu_count, ram_gb, gpu)
         return {
             "status": "ok",
             "hostname": socket.gethostname(),
             "os": platform.platform(),
             "python": platform.python_version(),
-            "cpu_count": psutil.cpu_count(logical=True),
+            "cpu_count": cpu_count,
             "cpu_pct": psutil.cpu_percent(interval=0.0),
             "ram_pct": psutil.virtual_memory().percent,
+            "ram_gb": ram_gb,
+            "gpu": gpu or "none detected",
+            "tier": tier,
+            "tier_note": tier_note,
         }
     except Exception as e:
         return {"status": "error", "msg": str(e)}
