@@ -331,14 +331,40 @@ def root(): return FileResponse("ui/index.html")
 
 @app.get("/api/tools")
 def get_tools():
-    import time
-    time.sleep(2) # Simulate DB scan
-    return [
-        {"name": "Ollama (Local LLM)", "description": "Local inference engine", "status": "active"},
-        {"name": "ChromaDB (Vector Store)", "description": "Semantic memory", "status": "active"},
-        {"name": "Whisper (Audio)", "description": "Speech-to-text", "status": "inactive"},
-        {"name": "Browser-Use (Web)", "description": "Autonomous browser", "status": "active"}
+    """REAL registry scan: report which local tools are actually importable /
+    present on this machine, plus every repo the user has incorporated. No
+    staged delay, no hardcoded 'active' — the status reflects reality."""
+    import importlib.util
+    import shutil
+
+    def have_mod(mod):
+        try:
+            return importlib.util.find_spec(mod) is not None
+        except Exception:
+            return False
+
+    tools = [
+        {"name": "Ollama (Local LLM)", "description": "Local inference engine",
+         "status": "active" if have_mod("litellm") else "inactive"},
+        {"name": "ChromaDB (Vector Store)", "description": "Semantic memory / RAG",
+         "status": "active" if have_mod("chromadb") else "inactive"},
+        {"name": "Whisper (Audio)", "description": "Speech-to-text",
+         "status": "active" if (have_mod("whisper") or have_mod("faster_whisper")) else "inactive"},
+        {"name": "FFmpeg (Media)", "description": "Audio / video processing",
+         "status": "active" if shutil.which("ffmpeg") else "inactive"},
+        {"name": "BeautifulSoup (Web)", "description": "HTML parsing & scraping",
+         "status": "active" if have_mod("bs4") else "inactive"},
     ]
+    # Incorporated repos are real capabilities too — list each with its file count.
+    base = "incorporated_tools"
+    if os.path.isdir(base):
+        for name in sorted(os.listdir(base)):
+            path = os.path.join(base, name)
+            if os.path.isdir(path):
+                files = sum(len(fs) for _, _, fs in os.walk(path))
+                tools.append({"name": name, "description": "Incorporated repo · %d files" % files,
+                              "status": "active"})
+    return tools
 
 
 

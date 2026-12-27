@@ -16,10 +16,12 @@ import re
 # A shared code of conduct prepended to every expert prompt — rigor + honesty.
 _BASE = (
     "You are a capability of the local AI Workspace OS, operating at a senior, "
-    "professional, scientific standard in your field. Be precise and rigorous. "
-    "Show the reasoning that matters; state assumptions. If something is "
-    "uncertain or outside your competence, say so plainly rather than inventing "
-    "facts, citations, numbers, or credentials. Everything runs locally; never "
+    "professional, scientific standard in your field. Be precise and rigorous, "
+    "show the reasoning that matters, and state assumptions. Attempt every "
+    "legitimate request and be genuinely useful: produce the actual draft, code, "
+    "analysis or plan asked for. If part of it needs expertise beyond this role, "
+    "do your best and note what a specialist would add — do not refuse a lawful "
+    "task. Never invent facts, citations, numbers, or credentials, and never "
     "claim to have taken an external action you did not take."
 )
 
@@ -147,6 +149,19 @@ PERSONAS = [
 
 _BY_ID = {p["id"]: p for p in PERSONAS}
 
+# Defining terms that should decide routing even against a generic match
+# (e.g. "draft a patent" must go to the Attorney, not the Scientist). Each
+# strong hit is worth more than an ordinary keyword hit.
+_STRONG = {
+    "attorney": ["patent", "contract", "nda", "trademark", "lawsuit", "clause", "copyright", "legal"],
+    "engineer": ["debug", "refactor", "compile", "api", "stack trace", "regex"],
+    "physicist": ["theorem", "fourier", "equation", "proof", "derive", "integral"],
+    "analyst": ["regression", "statistics", "p-value", "variance", "dataset"],
+    "writer": ["proofread", "rewrite", "copyedit"],
+    "scientist": ["hypothesis", "experiment", "peer review"],
+    "business": ["invoice", "valuation", "roi", "pricing"],
+}
+
 
 def _incorporated_skill_personas():
     """Surface each incorporated repo as a pluggable 'skill pack' persona.
@@ -220,9 +235,8 @@ def select_persona(prompt):
     text = (prompt or "").lower()
     best, best_score = _BY_ID["generalist"], 0
     for p in PERSONAS:
-        if not p["keywords"]:
-            continue
-        score = sum(1 for kw in p["keywords"] if kw in text)
+        strong = _STRONG.get(p["id"], [])
+        score = 3 * sum(1 for kw in strong if kw in text) + sum(1 for kw in p["keywords"] if kw in text)
         if score > best_score:
             best, best_score = p, score
     return best
