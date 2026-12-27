@@ -403,6 +403,98 @@ async def scrape_web(payload: dict):
     except Exception as e:
         return {"error": str(e)}
 
+
+@app.post("/api/ingest/url")
+async def ingest_url(payload: dict):
+    """Unified ingest: pull a URL of ANY type into the workspace. Network-gated.
+    Detects the kind by Content-Type and routes it:
+      - web page / text -> extract readable text (same as scrape)
+      - image / audio / video / other file -> saved locally under workspace_downloads
+    This is the one 'bring anything in' entry point for Knowledge & Tools."""
+    import mimetypes
+    from urllib.parse import urlparse, unquote
+
+    perms = get_permissions()
+    if not perms.get("network", False):
+        return {"status": "denied", "message": "Enable 'Allow Network Access' in Permission Policy to pull from a URL."}
+
+    url = ((payload or {}).get("url") or "").strip()
+    if not url.lower().startswith(("http://", "https://")):
+        return {"status": "error", "message": "Enter a full http(s) URL."}
+
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                             "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
+    try:
+        r = requests.get(url, headers=headers, timeout=25, stream=True)
+    except Exception as e:
+        return {"status": "error", "message": f"Fetch failed: {e}"}
+
+    ctype = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+
+    # --- Web page / text: extract readable content ---
+    if ctype in ("text/html", "application/xhtml+xml", "text/plain", "", "application/xml"):
+        try:
+            html = r.text
+            soup = BeautifulSoup(html, "html.parser")
+            title = soup.title.string if soup.title else None
+            if not title:
+                og = soup.find("meta", property="og:title")
+                if og:
+                    title = og.get("content")
+                elif soup.find("h1"):
+                    title = soup.find("h1").get_text(strip=True)[:100]
+            title = title or urlparse(url).netloc or "Page"
+            paras = [p.get_text(strip=True) for p in soup.find_all("p") if p.get_text(strip=True)]
+            if paras:
+                snippet = " ".join(paras)[:1200]
+            else:
+                body = soup.body.get_text(separator=" ", strip=True) if soup.body else ""
+                snippet = body[:1200]
+            return {"status": "ok", "kind": "page", "title": title,
+                    "snippet": snippet, "length": len(html)}
+        except Exception as e:
+            return {"status": "error", "message": f"Could not parse page: {e}"}
+
+    # --- Media / file: stream to disk with a size cap ---
+    if ctype.startswith("image/"):
+        kind = "image"
+    elif ctype.startswith("audio/"):
+        kind = "audio"
+    elif ctype.startswith("video/"):
+        kind = "video"
+    else:
+        kind = "file"
+
+    os.makedirs("workspace_downloads", exist_ok=True)
+    base = unquote(os.path.basename(urlparse(url).path)) or "download"
+    if not os.path.splitext(base)[1]:
+        base += (mimetypes.guess_extension(ctype) or "")
+    safe = "ing_%s_%s" % (uuid.uuid4().hex[:6], os.path.basename(base))[:120]
+    out_path = os.path.join("workspace_downloads", safe)
+
+    MAX = 60 * 1024 * 1024  # 60 MB cap for in-app ingest
+    size = 0
+    try:
+        with open(out_path, "wb") as f:
+            for chunk in r.iter_content(65536):
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > MAX:
+                    f.close()
+                    try:
+                        os.remove(out_path)
+                    except OSError:
+                        pass
+                    return {"status": "error", "message": "Source exceeds the 60 MB in-app ingest cap."}
+                f.write(chunk)
+    except Exception as e:
+        return {"status": "error", "message": f"Download failed: {e}"}
+
+    return {"status": "ok", "kind": kind, "filename": safe,
+            "url": "/downloads/%s" % safe, "bytes": size, "ctype": ctype}
+
+
 # 3. Real File Upload
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)):

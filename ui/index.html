@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Workspace OS</title>
-<link rel="stylesheet" href="/ui/styles.css?v=20">
+<link rel="stylesheet" href="/ui/styles.css?v=21">
 </head>
 <body>
 
@@ -294,41 +294,53 @@
       </section>
 
       <!-- 11 WEB -->
-      <section class="panel" id="tab-web">
-        <h2 class="ph"><small>Web &amp; scraping · requires Network permission</small></h2>
-        <div class="card"><div class="row">
-          <input class="grow" id="scrape-url" placeholder="https://example.com to scrape…">
-          <button class="btn primary" id="scrape-btn">Scrape</button>
-        </div></div>
-        <div class="out" id="scrape-output"><p class="muted">Scraped data will appear here.</p></div>
-      </section>
-
-      <!-- 12 MEMORY -->
-      <section class="panel" id="tab-memory">
-        <h2 class="ph"><small>Memory &amp; knowledge · <span id="mem-count">0</span> stored</small></h2>
-        <div class="card"><div class="row">
-          <input class="grow" id="memory-input" placeholder="Add a memory…">
-          <button class="btn primary" id="memory-add-btn">Add</button>
-          <button class="btn ghost" id="memory-refresh-btn">Refresh</button>
-        </div></div>
-        <div class="card"><h3><svg><use href="#ic-brain"/></svg>Learn / Knowledge Feed<small class="faint" style="font-weight:400;margin-left:auto"><span id="rag-count">0</span> chunks</small></h3>
-          <p class="faint" style="font-size:.78rem;margin-bottom:10px">Feed a source (PDF, TXT, docs…). It is parsed, embedded and kept, so answers can cite it. Stays local.</p>
-          <div class="row"><input type="file" id="learn-uploader" class="grow"><button class="btn primary" id="learn-btn">Learn</button></div>
-          <div id="learn-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+      <!-- 11–13 KNOWLEDGE & TOOLS (merged: Web+Scraping · Memory+Knowledge · Tool Hub) -->
+      <section class="panel" id="tab-knowledge">
+        <div class="converse-modes" id="kn-modes">
+          <button class="cmode active" data-kn="ingest"><svg><use href="#ic-globe"/></svg>Bring in</button>
+          <button class="cmode" data-kn="memory"><svg><use href="#ic-brain"/></svg>Memory</button>
+          <button class="cmode" data-kn="tools"><svg><use href="#ic-wrench"/></svg>Tools &amp; Repos</button>
+          <span class="faint" id="kn-hint" style="margin-left:auto;font-size:.8rem;align-self:center">Pull in a URL or file — text, image, audio or video. Remote sources need Network.</span>
         </div>
-        <div class="tilegrid" id="memory-list"><p class="muted">No memories yet.</p></div>
-      </section>
 
-      <!-- 13 TOOLHUB -->
-      <section class="panel" id="tab-toolhub">
-        <h2 class="ph"><small>Tool hub &amp; registry</small></h2>
-        <div class="card"><button class="btn primary" id="scan-tools-btn"><svg><use href="#ic-wrench"/></svg>Scan &amp; Load Tools</button></div>
-        <div class="card"><h3><svg><use href="#ic-download"/></svg>Incorporate a Tool / Repo</h3>
-          <p class="faint" style="font-size:.78rem;margin-bottom:10px">Paste a GitHub URL to clone &amp; register it. Outbound — requires Network permission.</p>
-          <div class="row"><input class="grow" id="incorporate-url" placeholder="https://github.com/owner/repo"><button class="btn primary" id="incorporate-btn">Incorporate</button></div>
-          <div id="incorporate-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+        <!-- BRING IN: one place to ingest anything -->
+        <div class="kn-sec" id="kn-ingest">
+          <div class="card"><h3><svg><use href="#ic-globe"/></svg>Ingest from URL</h3>
+            <p class="faint" style="font-size:.78rem;margin-bottom:10px">Paste any URL. The brain detects the type and extracts it — a web page's text, or an image, audio or video file saved locally. A GitHub repo can be incorporated as a capability. Requires Network permission.</p>
+            <div class="row"><input class="grow" id="ingest-url" placeholder="https://…  (page, image, audio, video, or GitHub repo)"><button class="btn primary" id="ingest-btn">Extract</button></div>
+            <div id="ingest-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+          </div>
+          <div class="out" id="scrape-output"><p class="muted">Extracted content appears here.</p></div>
+          <div class="card"><h3><svg><use href="#ic-file"/></svg>Learn from a file<small class="faint" style="font-weight:400;margin-left:auto"><span id="rag-count">0</span> chunks</small></h3>
+            <p class="faint" style="font-size:.78rem;margin-bottom:10px">Feed a source (PDF, TXT, docs…). It is parsed, embedded and kept locally, so answers can cite it.</p>
+            <div class="row"><input type="file" id="learn-uploader" class="grow"><button class="btn primary" id="learn-btn">Learn</button></div>
+            <div id="learn-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+          </div>
         </div>
-        <div class="tilegrid" id="tool-list"><p class="muted">Click “Scan &amp; Load Tools” to populate the registry.</p></div>
+
+        <!-- MEMORY -->
+        <div class="kn-sec" id="kn-memory" style="display:none">
+          <div class="card"><h3><svg><use href="#ic-brain"/></svg>Memory<small class="faint" style="font-weight:400;margin-left:auto"><span id="mem-count">0</span> stored</small></h3>
+            <div class="row">
+              <input class="grow" id="memory-input" placeholder="Add a memory…">
+              <button class="btn primary" id="memory-add-btn">Add</button>
+              <button class="btn ghost" id="memory-refresh-btn">Refresh</button>
+            </div>
+          </div>
+          <div class="tilegrid" id="memory-list"><p class="muted">No memories yet.</p></div>
+        </div>
+
+        <!-- TOOLS & REPOS -->
+        <div class="kn-sec" id="kn-tools" style="display:none">
+          <div class="card"><h3><svg><use href="#ic-download"/></svg>Incorporate a Tool / Repo</h3>
+            <p class="faint" style="font-size:.78rem;margin-bottom:10px">Paste a GitHub URL to clone it into <code>incorporated_tools/</code> and list it as a capability (source only — no auto-execution). Outbound — requires Network permission.</p>
+            <div class="row"><input class="grow" id="incorporate-url" placeholder="https://github.com/owner/repo"><button class="btn primary" id="incorporate-btn">Incorporate</button></div>
+            <div id="incorporate-status" class="faint" style="margin-top:10px;font-size:.8rem"></div>
+          </div>
+          <div class="card"><button class="btn ghost" id="scan-tools-btn"><svg><use href="#ic-wrench"/></svg>Scan &amp; Load Tools</button>
+            <p class="faint" style="font-size:.78rem;margin-top:8px">Capabilities the brain can route to, including repos you've incorporated.</p></div>
+          <div class="tilegrid" id="tool-list"><p class="muted">Click “Scan &amp; Load Tools” to populate the registry.</p></div>
+        </div>
       </section>
 
       <!-- 14 WORKFLOW -->
@@ -466,6 +478,6 @@
 <div class="toast" id="toast"><svg><use href="#ic-check"/></svg><span id="toast-txt"></span></div>
 
 <script src="/ui/living-bg.js?v=1"></script>
-<script src="/ui/app.js?v=33"></script>
+<script src="/ui/app.js?v=34"></script>
 </body>
 </html>

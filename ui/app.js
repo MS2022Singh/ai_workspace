@@ -64,7 +64,7 @@
   const NAV = [
     { g: "Converse", items: [
       { id: "chat", t: "Converse", ic: "ic-chat" },
-      { id: "memory", t: "Memory & Knowledge", ic: "ic-brain" },
+      { id: "knowledge", t: "Knowledge & Tools", ic: "ic-brain" },
     ]},
     { g: "Create", items: [
       { id: "coding", t: "Coding Agent", ic: "ic-code" },
@@ -75,10 +75,8 @@
     ]},
     { g: "Operate", items: [
       { id: "computer", t: "Computer Control", ic: "ic-monitor" },
-      { id: "web", t: "Web & Scraping", ic: "ic-globe" },
       { id: "workflow", t: "Workflow & DAG", ic: "ic-workflow" },
       { id: "business", t: "Business & ERP", ic: "ic-briefcase" },
-      { id: "toolhub", t: "Tool Hub & Registry", ic: "ic-wrench" },
     ]},
     { g: "Secure & System", items: [
       { id: "security", t: "Security & OSINT", ic: "ic-lock" },
@@ -112,7 +110,7 @@
     $("title-ic").innerHTML = `<use href="#${m.ic}"/>`;
     closeDrawer();
     if (id === "permissions") loadPermissions();
-    if (id === "memory") { loadMemory(); refreshRag(); }
+    if (id === "knowledge") { loadMemory(); refreshRag(); if (typeof loadAgents === "function") loadAgents(); }
     if (id === "computer") loadSystem();
   }
   async function loadSystem() {
@@ -349,7 +347,7 @@
     "coding-input": "coding-btn", "image-input": "image-btn",
     "video-input": "video-btn", "computer-input": "computer-run-btn",
     "security-target": "security-scan-btn", "audio-gen-input": "audio-gen-btn", "tts-text": "tts-btn",
-    "scrape-url": "scrape-btn", "memory-input": "memory-add-btn", "incorporate-url": "incorporate-btn",
+    "ingest-url": "ingest-btn", "memory-input": "memory-add-btn", "incorporate-url": "incorporate-btn",
     "invoice-client": "invoice-gen-btn", "invoice-desc": "invoice-gen-btn",
     "invoice-qty": "invoice-gen-btn", "invoice-rate": "invoice-gen-btn",
   };
@@ -779,34 +777,60 @@
   };
 
   // WEB
-  $("scrape-btn").onclick = async () => {
-    const url = $("scrape-url").value.trim(); if (!url) return;
-    $("scrape-output").innerHTML = '<p class="muted">Scraping…</p>'; setBusy("Scrape"); logEvent("web", url.slice(0, 40));
-    try {
-      const d = await api.post("/api/web/scrape", { url });
-      if (d.error) { $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(d.error)}</p>`; return; }
-      $("scrape-output").innerHTML = `<h3 style="color:var(--sky)">${esc(d.title)}</h3><p class="faint">${esc(d.length)} bytes</p><p>${esc(d.snippet)}</p>`;
-      // Offer to add this into the workspace (GitHub repo -> incorporate as a
-      // capability; any other page/skill -> save as a knowledge document).
-      const isRepo = /^https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?$/.test(url);
-      const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "12px";
-      const add = document.createElement("button"); add.className = "btn primary";
-      add.innerHTML = `<svg><use href="#ic-wrench"/></svg>${isRepo ? "Incorporate as capability" : "Add to workspace"}`;
-      const st = document.createElement("span"); st.className = "faint"; st.style.cssText = "font-size:.8rem;align-self:center";
-      add.onclick = async () => {
-        st.textContent = isRepo ? "Incorporating…" : "Adding…"; add.disabled = true; setBusy("Add to workspace");
-        try {
-          const r = await api.post("/api/web/add_to_workspace", { url, title: d.title, content: "" });
-          if (r.status === "ok" || r.status === "success") st.innerHTML = `<span style="color:var(--good)">${esc(r.message || ("Added → " + (r.saved_to || "workspace")))}</span>`;
-          else if (r.status === "denied") { st.innerHTML = `<span style="color:var(--bad)">${esc(r.message)}</span>`; }
-          else st.innerHTML = `<span style="color:var(--bad)">${esc(r.message || r.msg || "Could not add.")}</span>`;
-          loadAgents();
-        } catch (e) { st.innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; }
-        finally { add.disabled = false; clearBusy(); }
-      };
-      row.appendChild(add); row.appendChild(st); $("scrape-output").appendChild(row);
-    } catch (e) { $("scrape-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  // ---------- Knowledge & Tools: sub-tab switching ----------
+  const KN_HINT = {
+    ingest: "Pull in a URL or file — text, image, audio or video. Remote sources need Network.",
+    memory: "Short facts the brain keeps and can recall. Stays on this device.",
+    tools: "Clone a GitHub repo as a capability, or scan the local registry.",
   };
+  function setKnSec(kn) {
+    document.querySelectorAll("#kn-modes .cmode").forEach((b) => b.classList.toggle("active", b.dataset.kn === kn));
+    document.querySelectorAll(".kn-sec").forEach((s) => s.style.display = (s.id === "kn-" + kn) ? "" : "none");
+    if ($("kn-hint")) $("kn-hint").textContent = KN_HINT[kn] || "";
+    if (kn === "memory") { loadMemory(); }
+    if (kn === "tools" && typeof loadAgents === "function") loadAgents();
+  }
+  document.querySelectorAll("#kn-modes .cmode").forEach((b) => b.onclick = () => setKnSec(b.dataset.kn));
+
+  // ---------- Unified ingest: any URL type (page / image / audio / video / repo) ----------
+  async function ingestFromUrl() {
+    const url = $("ingest-url").value.trim(); if (!url) return;
+    const out = $("scrape-output"), stA = $("ingest-status");
+    if (!/^https?:\/\//i.test(url)) { stA.innerHTML = '<span style="color:var(--bad)">Enter a full http(s) URL.</span>'; return; }
+    const isRepo = /^https?:\/\/github\.com\/[^/\s]+\/[^/\s]+\/?$/.test(url);
+    out.innerHTML = '<p class="muted">Extracting…</p>'; stA.textContent = ""; setBusy("Ingest"); logEvent("web", url.slice(0, 40));
+    try {
+      const d = await api.post("/api/ingest/url", { url });
+      if (d.status === "denied") { out.innerHTML = `<p style="color:var(--bad)">${esc(d.message)}</p>`; switchTab("permissions"); return; }
+      if (d.status === "error" || d.error) { out.innerHTML = `<p style="color:var(--bad)">Error: ${esc(d.message || d.error)}</p>`; return; }
+      const kind = d.kind || "page", u = esc(d.url || "");
+      if (kind === "image") out.innerHTML = `<p class="faint">Image · ${esc(d.bytes || "?")} bytes</p><img src="${u}" alt="ingested image" style="max-width:100%;border-radius:12px;border:1px solid var(--line-2)">`;
+      else if (kind === "audio") out.innerHTML = `<p class="faint">Audio · ${esc(d.bytes || "?")} bytes</p><audio controls src="${u}" style="width:100%"></audio>`;
+      else if (kind === "video") out.innerHTML = `<p class="faint">Video · ${esc(d.bytes || "?")} bytes</p><video controls src="${u}" style="max-width:100%;border-radius:12px"></video>`;
+      else if (kind === "file") out.innerHTML = `<p class="faint">File saved · ${esc(d.bytes || "?")} bytes</p><a class="btn ghost" href="${u}" target="_blank" rel="noopener"><svg><use href="#ic-download"/></svg>Open ${esc(d.filename || "file")}</a>`;
+      else out.innerHTML = `<h3 style="color:var(--sky)">${esc(d.title || "Page")}</h3><p class="faint">${esc(d.length || 0)} bytes</p><div class="md">${md(d.snippet || "")}</div>`;
+      // For a page or a repo, offer to pull it into the workspace.
+      if (kind === "page" || isRepo) {
+        const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "12px";
+        const add = document.createElement("button"); add.className = "btn primary";
+        add.innerHTML = `<svg><use href="#ic-wrench"/></svg>${isRepo ? "Incorporate as capability" : "Add to workspace"}`;
+        const st = document.createElement("span"); st.className = "faint"; st.style.cssText = "font-size:.8rem;align-self:center";
+        add.onclick = async () => {
+          st.textContent = isRepo ? "Incorporating…" : "Adding…"; add.disabled = true; setBusy("Add to workspace");
+          try {
+            const r = await api.post("/api/web/add_to_workspace", { url, title: d.title || "", content: "" });
+            if (r.status === "ok" || r.status === "success") st.innerHTML = `<span style="color:var(--good)">${esc(r.message || ("Added → " + (r.saved_to || "workspace")))}</span>`;
+            else if (r.status === "denied") st.innerHTML = `<span style="color:var(--bad)">${esc(r.message)}</span>`;
+            else st.innerHTML = `<span style="color:var(--bad)">${esc(r.message || r.msg || "Could not add.")}</span>`;
+            if (typeof loadAgents === "function") loadAgents();
+          } catch (e) { st.innerHTML = `<span style="color:var(--bad)">Error: ${esc(e.message)}</span>`; }
+          finally { add.disabled = false; clearBusy(); }
+        };
+        row.appendChild(add); row.appendChild(st); out.appendChild(row);
+      }
+    } catch (e) { out.innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
+  }
+  if ($("ingest-btn")) $("ingest-btn").onclick = ingestFromUrl;
 
   // MEMORY
   async function loadMemory() {
@@ -1034,7 +1058,7 @@
   // ---------- agent roster (the brain's capabilities) ----------
   const AGENT_IC = { research: "search", coding: "code", web: "globe", image: "image", video: "video", audio: "audio", memory: "brain", business: "briefcase", security: "shield", computer: "monitor", file_document: "file", testing: "check", upgrade: "sparkle" };
   // Which panel each capability opens when its roster row is clicked.
-  const AGENT_TAB = { orchestrator: "chat", research: "chat", coding: "coding", web: "web", image: "image", video: "video", audio: "audio", memory: "memory", business: "business", security: "security", computer: "computer", file_document: "files", testing: "bugs", upgrade: "toolhub" };
+  const AGENT_TAB = { orchestrator: "chat", research: "chat", coding: "coding", web: "knowledge", image: "image", video: "video", audio: "audio", memory: "knowledge", business: "business", security: "security", computer: "computer", file_document: "files", testing: "bugs", upgrade: "knowledge" };
   async function loadAgents() {
     const list = $("agent-list"); if (!list) return;
     try {
