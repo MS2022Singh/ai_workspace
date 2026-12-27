@@ -10,6 +10,38 @@
     async post(u, b) { const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) }); return r.json(); },
   };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // Minimal, safe markdown -> HTML. Escapes first, so no raw HTML can slip through.
+  function md(src) {
+    let s = String(src == null ? "" : src).replace(/\r\n/g, "\n").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    const blocks = [];
+    // fenced code blocks -> placeholder so inline rules skip them
+    s = s.replace(/```([\w-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      blocks.push(`<pre class="md-pre"><code>${esc(code.replace(/\n$/, ""))}</code></pre>`);
+      return "\u0000B" + (blocks.length - 1) + "\u0000";
+    });
+    const inline = (t) => esc(t)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+      .replace(/\b_([^_\n]+)_\b/g, "<em>$1</em>")
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const lines = s.split("\n"); let out = [], list = null, para = [];
+    const flushP = () => { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } };
+    const flushL = () => { if (list) { out.push("<" + list.tag + ">" + list.items.map((x) => "<li>" + inline(x) + "</li>").join("") + "</" + list.tag + ">"); list = null; } };
+    for (const ln of lines) {
+      const b = ln.match(/^\u0000B(\d+)\u0000$/);
+      if (b) { flushP(); flushL(); out.push(blocks[+b[1]]); continue; }
+      if (!ln.trim()) { flushP(); flushL(); continue; }
+      let m;
+      if ((m = ln.match(/^(#{1,4})\s+(.*)$/))) { flushP(); flushL(); out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); }
+      else if (/^(---|\*\*\*|___)\s*$/.test(ln)) { flushP(); flushL(); out.push("<hr>"); }
+      else if ((m = ln.match(/^\s*[-*+]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ul") { flushL(); list = { tag: "ul", items: [] }; } list.items.push(m[1]); }
+      else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (!list || list.tag !== "ol") { flushL(); list = { tag: "ol", items: [] }; } list.items.push(m[1]); }
+      else { flushL(); para.push(ln.trim()); }
+    }
+    flushP(); flushL();
+    return out.join("");
+  }
   const BG = () => window.AIWS_BG;
 
   // ---------- navigation model ----------
@@ -123,9 +155,10 @@
 
   // ---------- CHAT ----------
   const chat = $("chat-container");
-  function addMsg(text, type, who) {
+  function addMsg(text, type, who, asMd) {
     const m = document.createElement("div"); m.className = "msg " + type;
-    m.innerHTML = `<span class="who">${esc(who)}</span><p>${esc(text)}</p>`;
+    const body = asMd ? `<div class="md">${md(text)}</div>` : `<p>${esc(text)}</p>`;
+    m.innerHTML = `<span class="who">${esc(who)}</span>${body}`;
     chat.appendChild(m); chat.scrollTop = chat.scrollHeight; return m;
   }
   let ground = false;
@@ -143,7 +176,7 @@
       try {
         const d = await api.post("/api/web/answer", { query: text });
         load.remove();
-        const m = addMsg(d.answer || "No answer.", "system", d.grounded ? "Grounded" : "Orchestrator");
+        const m = addMsg(d.answer || "No answer.", "system", d.grounded ? "Grounded" : "Orchestrator", true);
         if (d.sources && d.sources.length) {
           const s = document.createElement("div"); s.className = "sources";
           s.innerHTML = '<div class="lbl">Sources</div>' + d.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">[${esc(x.n)}] ${esc(x.title || x.url)}</a>`).join("");
@@ -157,6 +190,7 @@
     // Streaming path: tokens render live, with an elapsed-time status while waiting.
     setBusy("Orchestrating");
     const m = addMsg("", "system", "Orchestrator"); const pElem = m.querySelector("p");
+    const finishMd = () => { const d = document.createElement("div"); d.className = "md"; d.innerHTML = md(raw); pElem.replaceWith(d); chat.scrollTop = chat.scrollHeight; };
     BG() && BG().pulse && BG().pulse();
     const t0 = Date.now(); let raw = "", got = false;
     const timer = setInterval(() => { if (!got) pElem.textContent = "Thinking… " + Math.round((Date.now() - t0) / 1000) + "s"; }, 500);
@@ -178,6 +212,7 @@
     finally {
       clearInterval(timer);
       if (!raw.trim()) pElem.textContent = "No response. (Is Ollama running? Try a faster model from the top-bar model menu.)";
+      else finishMd();
       clearBusy(); logEvent("chat", "done");
     }
   }
@@ -197,7 +232,7 @@
   $("discussion-btn").onclick = async () => {
     const v = $("discussion-input").value.trim(); if (!v) return;
     $("discussion-output").innerHTML = '<p class="muted">Agents debating…</p>'; setBusy("Debate"); logEvent("debate", v.slice(0, 40));
-    try { const d = await api.post("/api/debate", { topic: v }); $("discussion-output").innerHTML = `<p style="white-space:pre-wrap">${esc(d.output || d.result || "")}</p>`; }
+    try { const d = await api.post("/api/debate", { topic: v }); $("discussion-output").innerHTML = `<div class="md">${md(d.output || d.result || "")}</div>`; }
     catch (e) { $("discussion-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; } finally { clearBusy(); }
   };
 
@@ -207,7 +242,7 @@
     $("research-output").innerHTML = '<p class="muted">Researching via local LLM…</p>';
     try {
       const d = await runPanel("research", v);
-      $("research-output").innerHTML = `<p style="white-space:pre-wrap">${esc(d.result)}</p>`;
+      $("research-output").innerHTML = `<div class="md">${md(d.result)}</div>`;
       $("research-sources").innerHTML = (d.sources || []).length ? d.sources.map((s) => `<div class="tile"><h4>${esc(s)}</h4></div>`).join("") : '<p class="faint">No sources.</p>';
       const b = $("research-save-btn"); b.disabled = false; b.onclick = () => openSave(d.result, "research_report.md");
     } catch (e) { $("research-output").innerHTML = `<p style="color:var(--bad)">Error: ${esc(e.message)}</p>`; }
@@ -795,6 +830,8 @@
 
   // ---------- agent roster (the brain's capabilities) ----------
   const AGENT_IC = { research: "search", coding: "code", web: "globe", image: "image", video: "video", audio: "audio", memory: "brain", business: "briefcase", security: "shield", computer: "monitor", file_document: "file", testing: "check", upgrade: "sparkle" };
+  // Which panel each capability opens when its roster row is clicked.
+  const AGENT_TAB = { orchestrator: "chat", research: "research", coding: "coding", web: "web", image: "image", video: "video", audio: "audio", memory: "memory", business: "business", security: "security", computer: "computer", file_document: "files", testing: "bugs", upgrade: "toolhub" };
   async function loadAgents() {
     const list = $("agent-list"); if (!list) return;
     try {
@@ -803,8 +840,10 @@
       list.innerHTML = agents.map((a) => {
         const ic = a.kind === "incorporated" ? "wrench" : (AGENT_IC[a.name] || "robot");
         const badge = a.kind === "incorporated" ? '<span class="st done">repo</span>' : '<span class="st idle">ready</span>';
-        return `<div class="agent"><div class="av"><svg><use href="#ic-${ic}"/></svg></div><div class="nm"><b>${esc(title(a.name))}</b><span>${esc(a.role)}</span></div>${badge}</div>`;
+        const tab = AGENT_TAB[a.name] || "";
+        return `<div class="agent${tab ? " clickable" : ""}"${tab ? ` data-tab="${tab}" title="Open ${esc(title(a.name))}"` : ""}><div class="av"><svg><use href="#ic-${ic}"/></svg></div><div class="nm"><b>${esc(title(a.name))}</b><span>${esc(a.role)}</span></div>${badge}</div>`;
       }).join("") || '<p class="muted" style="font-size:.74rem;padding:6px 2px">No capabilities found.</p>';
+      list.querySelectorAll(".agent[data-tab]").forEach((el) => el.onclick = () => switchTab(el.dataset.tab));
       if ($("brain-sub")) $("brain-sub").textContent = "Routing to " + (d.count || agents.length) + " capabilities";
     } catch (e) {
       list.innerHTML = '<p class="muted" style="font-size:.74rem;padding:6px 2px">Roster loads when the backend is live.</p>';
